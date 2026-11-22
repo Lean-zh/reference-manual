@@ -52,11 +52,11 @@ instance $[(priority := $p:prio)]? $_? $_
 
 使用显式项定义的实例通常包含以下两种：要么是包装着方法实现的匿名构造器（{keywordOf Lean.Parser.Term.anonymousCtor}`⟨...⟩`），要么是在定义相等的类型上调用 {name}`inferInstanceAs`。
 
-实例的精译过程几乎与普通定义的精译相同，除了以下记录的一些注意事项。
+实例的详译过程几乎与普通定义的详译相同，除了以下记录的一些注意事项。
 如果没有提供名称，系统将自动创建一个。
 可以直接引用这个生成的名称，但用于生成名称的算法过去曾经改变过，将来也可能还会改变。
 对于将要被直接引用的实例，最好对其进行显式命名。
-精译之后，新实例会被注册为实例搜索的一个候选者。
+详译之后，新实例会被注册为实例搜索的一个候选者。
 将 {attr}`instance` 属性添加到一个名称上，可以用来将任何其他已定义的名称标记为候选。
 
 ::::keepEnv
@@ -255,7 +255,7 @@ inductive StringList where
   | nil
   | cons (hd : String) (tl : StringList)
 ```
-在下述定义 {name}`DecidableEq` 实例的尝试中，精译内部的 {keywordOf termIfThenElse}`if` 时调用的实例合成失败了，因为该实例在其自身的定义期间不能用于实例合成：
+在下述定义 {name}`DecidableEq` 实例的尝试中，详译内部的 {keywordOf termIfThenElse}`if` 时调用的实例合成失败了，因为该实例在其自身的定义期间不能用于实例合成：
 ```lean +error (name := stringListNoRec) -keep
 instance : DecidableEq StringList
   | .nil, .nil => .isTrue rfl

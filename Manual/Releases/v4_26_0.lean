@@ -241,7 +241,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___26___0-_LPAR_2025-1
 
 * [#11146](https://github.com/leanprover/lean4/pull/11146) 修复了 #11125 中的一个问题。这次还添加了测试……
 
-* [#11150](https://github.com/leanprover/lean4/pull/11150) 新增了一个目前未激活也未使用的 `doElem_elab` 属性，未来允许用户以新类型 `DoElab` 的形式为 `doElem` 注册自定义精译器。旧 `do` 精译器默认仍启用，但可通过关闭新选项 `backward.do.legacy` 来停用。
+* [#11150](https://github.com/leanprover/lean4/pull/11150) 新增了一个目前未激活也未使用的 `doElem_elab` 属性，未来允许用户以新类型 `DoElab` 的形式为 `doElem` 注册自定义详译器。旧 `do` 详译器默认仍启用，但可通过关闭新选项 `backward.do.legacy` 来停用。
 
 * [#11161](https://github.com/leanprover/lean4/pull/11161) 为 DTreeMap 添加了 getEntry/getEntry?/getEntry!/getEntryD 操作。
 
@@ -330,7 +330,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___26___0-_LPAR_2025-1
 
 * [#11139](https://github.com/leanprover/lean4/pull/11139) 取代了 #11138。#11138 只是为 `Int.pow` 添加了 `@[csimp]` 引理，而这次则真正替换了其定义。这意味着我们不仅获得更快的运行时行为，也能利用内核对 `Nat.pow` 的特殊支持。
 
-* [#11150](https://github.com/leanprover/lean4/pull/11150) 新增了一个目前未激活也未使用的 `doElem_elab` 属性，未来允许用户以新类型 `DoElab` 的形式为 `doElem` 注册自定义精译器。旧 `do` 精译器默认仍启用，但可通过关闭新选项 `backward.do.legacy` 来停用。
+* [#11150](https://github.com/leanprover/lean4/pull/11150) 新增了一个目前未激活也未使用的 `doElem_elab` 属性，未来允许用户以新类型 `DoElab` 的形式为 `doElem` 注册自定义详译器。旧 `do` 详译器默认仍启用，但可通过关闭新选项 `backward.do.legacy` 来停用。
 
 * [#11152](https://github.com/leanprover/lean4/pull/11152) 将 `String.Iterator` 重命名为 `String.Legacy.Iterator`。
 

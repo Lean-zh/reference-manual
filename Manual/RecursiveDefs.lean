@@ -32,14 +32,14 @@ file := "Recursive-Definitions"
 直接禁止递归函数定义将大幅降低 Lean 的实用性：{tech (key := "inductive types")}[归纳类型]是定义谓词与数据的关键，而它们本身具有递归结构。
 此外，多数有用的递归函数并不威胁自洽性，而无限循环通常意味着定义有误而非有意为之。
 Lean 并未一禁了之，而是要求每个递归函数都以安全的方式定义。
-在精译递归定义的过程中，Lean 的精译器还会同时给出该定义安全的理由。{margin}[可参阅精译概览中的 {ref "elaboration-results"}[精译器的输出]一节，了解递归定义精译在整体精译流程中的位置。]
+在详译递归定义的过程中，Lean 的详译器还会同时给出该定义安全的理由。{margin}[可参阅详译概览中的 {ref "elaboration-results"}[详译器的输出]一节，了解递归定义详译在整体详译流程中的位置。]
 
 可以定义的递归函数主要有六类：
 
 : 结构递归函数
 
   结构递归函数接收某个实参，并且仅在该实参的真子项上进行递归调用。{margin}[严格来说，类型为 {tech (key := "indexed families")}[索引族] 的实参会与其索引成组，把整个集合视作一个整体。]
-  精译器会把递归翻译成对该实参的 {tech (key := "recursor")}[递归器] 的调用。
+  详译器会把递归翻译成对该实参的 {tech (key := "recursor")}[递归器] 的调用。
   由于每个类型正确的递归器使用都保证避免无限回归，这样的翻译即构成函数终止性的证据。
   通过递归器定义的函数应用在定义上等同于递归结果，并且在内核中通常较为高效。
 
@@ -96,14 +96,14 @@ Lean 并未一禁了之，而是要求每个递归函数都以安全的方式定
 :::
 
 
-如{ref "elaboration-results"}[精译器输出概览]所述，递归函数的精译分为两个阶段：
- 1. 先假定 Lean 的内核类型论允许递归定义，对定义进行精译。
-    除递归调用外，这个临时定义已被完整精译；编译器也从这些临时定义生成代码。
+如{ref "elaboration-results"}[详译器输出概览]所述，递归函数的详译分为两个阶段：
+ 1. 先假定 Lean 的内核类型论允许递归定义，对定义进行详译。
+    除递归调用外，这个临时定义已被完整详译；编译器也从这些临时定义生成代码。
 
  2. 随后进行终止性分析，尝试使用五种技术向 Lean 内核说明该函数是安全的。
     若定义标有 {keywordOf Lean.Parser.Command.declaration}`unsafe` 或 {keywordOf Lean.Parser.Command.declaration}`partial`，则采用相应技术。
     若存在显式的 {keywordOf Lean.Parser.Command.declaration}`termination_by`、{keywordOf Lean.Parser.Command.declaration}`partial_fixpoint`、{keywordOf Lean.Parser.Command.declaration}`coinductive_fixpoint` 或 {keywordOf Lean.Parser.Command.declaration}`inductive_fixpoint` 子句，则只尝试该子句指定的技术。
-    若不存在这些子句，精译器会进行搜索：依次把函数的每个形参作为结构递归候选，并尝试寻找一个在每次递归调用时沿良基关系递减的度量。
+    若不存在这些子句，详译器会进行搜索：依次把函数的每个形参作为结构递归候选，并尝试寻找一个在每次递归调用时沿良基关系递减的度量。
 
 本节描述支配递归函数的规则。介绍互递归之后，将逐一说明五种递归定义技术，并讨论各自推理能力与灵活性之间的权衡。
 
@@ -177,12 +177,12 @@ end
 :::
 
 
-递归定义的精译总是在互递块这一粒度上进行；即便某个声明并不处在互递块中，也会好比其周围包了一层单元素的互递块。
+递归定义的详译总是在互递块这一粒度上进行；即便某个声明并不处在互递块中，也会好比其周围包了一层单元素的互递块。
 通过 {keywordOf Lean.Parser.Term.letrec}`let rec` 与
 {keywordOf Lean.Parser.Command.declaration}`where` 引入的局部定义会被从其上下文提升出去；必要时为捕获到的自由变量引入参数；并被视作 {keywordOf Lean.Parser.Command.mutual}`mutual` 块中的独立定义。 {TODO}[在此处或项相关章节中更详细地解释这一机制。]
 因此，写在 {keywordOf Lean.Parser.Command.declaration}`where` 块中的辅助定义，既可以彼此互递归，也可以和所在的主体定义互递归，但它们不能在彼此的类型签名中相互引用。
 
-在精译的第一步结束后（此时定义仍是递归的），在使用上述技术消解递归之前，Lean 会在互递块中的这些定义里识别出真正（互相）递归的团簇{TODO}[定义这一术语，它很有用]，并按照依赖顺序分别处理它们。
+在详译的第一步结束后（此时定义仍是递归的），在使用上述技术消解递归之前，Lean 会在互递块中的这些定义里识别出真正（互相）递归的团簇{TODO}[定义这一术语，它很有用]，并按照依赖顺序分别处理它们。
 
 {include 0 Manual.RecursiveDefs.Structural}
 
@@ -214,7 +214,7 @@ tag := "partial-functions"
 {keyword}`partial` 修饰符只能用于函数定义。
 偏函数无需展示终止性，Lean 也不会尝试证明它终止。
 之所以称为“偏”，是因为它们未必为定义域中的每个元素指定到余域元素的映射：对某些（乃至所有）输入，它们可能无法终止。
-这类定义会被精译为包含显式递归的 {tech (key := "pre-definitions")}[预定义] 并由内核进行类型检查；不过在逻辑层面它们随后会被当作不透明常量。
+这类定义会被详译为包含显式递归的 {tech (key := "pre-definitions")}[预定义] 并由内核进行类型检查；不过在逻辑层面它们随后会被当作不透明常量。
 
 函数的返回类型必须是可被占据的；这可确保自洽性。
 否则，偏函数就可能拥有诸如 {lean}`Unit → Empty` 的类型。
@@ -229,7 +229,7 @@ tag := "partial-functions"
 尽管递归定义不是内核类型论的一部分，仍然可以用内核来检查定义体是否具有正确的类型。
 其工作方式与其他函数式语言相同：在一个“该定义已与其类型绑定”的环境中检查定义体，从而为递归的使用做类型检查。
 一旦确认通过类型检查，定义体会被丢弃，内核仅保留那个不透明常量。
-与所有 Lean 函数一样，编译器会基于精译得到的 {tech (key := "pre-definition")}[预定义] 生成代码。
+与所有 Lean 函数一样，编译器会基于详译得到的 {tech (key := "pre-definition")}[预定义] 生成代码。
 
 即便内核不会对偏函数展开，仍可以在不依赖其具体实现的前提下，对调用它们的其他函数开展推理。
 
@@ -396,13 +396,13 @@ htmlSplit := .never
 
 
 在检查证明与程序时，Lean 会考虑 {deftech (key := "reducibility")}_可约性_，它也称为_透明性_。
-定义的可约性决定精译和证明执行过程中可以在哪些上下文展开它。
+定义的可约性决定详译和证明执行过程中可以在哪些上下文展开它。
 
 可约性分为五个等级：
 
 : {deftech (key := "Irreducible")}[不可约]
 
-  在精译过程中，不可约定义完全不会被展开。
+  在详译过程中，不可约定义完全不会被展开。
   对定义应用 {attr}`irreducible` 属性可使其不可约。
 
 : {deftech (key := "Semireducible")}[半可约]
@@ -440,7 +440,7 @@ def Clause := String
 def Utterance := String
 ```
 
-在精译器进行定义相等检查时，可约与半可约别名会被展开，从而被视为与 {lean}`String` 等价：
+在详译器进行定义相等检查时，可约与半可约别名会被展开，从而被视为与 {lean}`String` 等价：
 ```lean
 def hello : Phrase := "Hello"
 
@@ -678,7 +678,7 @@ tag := "The-Lean-Language-Reference--Definitions--Recursive-Definitions--Control
 %%%
 
 
-出于性能考虑，精译器与许多策略会构建索引与缓存。
+出于性能考虑，详译器与许多策略会构建索引与缓存。
 其中不少会考虑可约性；而一旦全局改变了可约性，就无法使这些索引/缓存失效并重新生成。
 默认情况下，会禁止对可约性进行可能带来不可预测结果的不安全修改；不过，可通过 {option}`allowUnsafeReducibility` 选项启用之。
 

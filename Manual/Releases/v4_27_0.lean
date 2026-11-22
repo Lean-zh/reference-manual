@@ -241,7 +241,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___27___0-_LPAR_2026-0
 
 * [#11221](https://github.com/leanprover/lean4/pull/11221) 让 `realizeConst` 使用 `withDeclNameForAuxNaming`，从而使其中创建的辅助定义获得不冲突的名字。
 
-* [#11222](https://github.com/leanprover/lean4/pull/11222) 实现了 `elabToSyntax`，用于为任意精译器 `el : Option Expr -> TermElabM Expr` 创建带作用域的语法 `s : Syntax`，满足 `elabTerm s = el`。
+* [#11222](https://github.com/leanprover/lean4/pull/11222) 实现了 `elabToSyntax`，用于为任意详译器 `el : Option Expr -> TermElabM Expr` 创建带作用域的语法 `s : Syntax`，满足 `elabTerm s = el`。
 
 * [#11236](https://github.com/leanprover/lean4/pull/11236) 从 `Match.MatchEqs` 中抽取出两个模块，为 #11220 做准备，并借助模块系统更清晰地划分这里的关注点边界。
 
@@ -334,7 +334,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___27___0-_LPAR_2026-0
 
 * [#11493](https://github.com/leanprover/lean4/pull/11493) 让 `Match.MatchEqs` 成为叶子模块，从而减少我们在其中能使用哪些特性的限制。
 
-* [#11502](https://github.com/leanprover/lean4/pull/11502) 新增两个用于精译大量 `Nat` 字面量 match 语句的基准测试：一个不生成分支器，另一个生成分支器。
+* [#11502](https://github.com/leanprover/lean4/pull/11502) 新增两个用于详译大量 `Nat` 字面量 match 语句的基准测试：一个不生成分支器，另一个生成分支器。
 
 * [#11508](https://github.com/leanprover/lean4/pull/11508) 在对值做匹配时，若无需生成假设（例如存在兜底分支，因此不需要完备性检查），就避免生成这些假设。
 
@@ -436,7 +436,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___27___0-_LPAR_2026-0
 
 * [#11218](https://github.com/leanprover/lean4/pull/11218) 将 `String.offsetOfPos` 重命名为 `String.Pos.Raw.offsetOfPos`，以与其他 `String.Pos.Raw` 操作保持一致。
 
-* [#11222](https://github.com/leanprover/lean4/pull/11222) 实现了 `elabToSyntax`，用于为任意精译器 `el : Option Expr -> TermElabM Expr` 创建带作用域的语法 `s : Syntax`，满足 `elabTerm s = el`。
+* [#11222](https://github.com/leanprover/lean4/pull/11222) 实现了 `elabToSyntax`，用于为任意详译器 `el : Option Expr -> TermElabM Expr` 创建带作用域的语法 `s : Syntax`，满足 `elabTerm s = el`。
 
 * [#11223](https://github.com/leanprover/lean4/pull/11223) 为 `DHashMap`/`HashMap`/`HashSet` 补充了 `emptyWithCapacity`/`empty` 与 `toList`/`keys`/`values` 之间缺失的引理。
 
@@ -534,7 +534,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___27___0-_LPAR_2026-0
 * [#11465](https://github.com/leanprover/lean4/pull/11465) 修复了代码库中文档和注释里的多个拼写错误。
 
 * [#11503](https://github.com/leanprover/lean4/pull/11503) 将 `Char -> Bool` 模式标记为字符串搜索的默认实例。
-  这意味着诸如 `" ".find (·.isWhitespace)` 这样的表达式现在可以无错精译。
+  这意味着诸如 `" ".find (·.isWhitespace)` 这样的表达式现在可以无错详译。
 
 * [#11521](https://github.com/leanprover/lean4/pull/11521) 修复了一个分段错误：当初始化新计时器的同时调用 reset 时会触发该错误。
 
@@ -942,7 +942,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___27___0-_LPAR_2026-0
 * [#11164](https://github.com/leanprover/lean4/pull/11164) 确保对未知标识符给出的代码操作会在 `module` 中正确插入 `public` 和/或 `meta`。
 
 * [#11577](https://github.com/leanprover/lean4/pull/11577) 修复了策略框架报告文件进度条范围时会覆盖嵌套在策略组合子里的策略块内部进度的问题。
-  这只是纯粹的视觉改动；受支持组合子内部的增量重新精译不受影响。
+  这只是纯粹的视觉改动；受支持组合子内部的增量重新详译不受影响。
 
 ```
 
@@ -971,7 +971,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___27___0-_LPAR_2026-0
 
 ````markdown
 
-* [#11328](https://github.com/leanprover/lean4/pull/11328) 修复了在某些精译负载下，语言服务器为每个文档版本意外保留的内存无法释放的问题。该问题肯定自 4.18.0 起就已存在。
+* [#11328](https://github.com/leanprover/lean4/pull/11328) 修复了在某些详译负载下，语言服务器为每个文档版本意外保留的内存无法释放的问题。该问题肯定自 4.18.0 起就已存在。
 
 * [#11437](https://github.com/leanprover/lean4/pull/11437) 添加了记录功能，使 `shake` 能更精确地跟踪一个导入是否仅仅因为它的 `attribute` 命令而必须保留。
 

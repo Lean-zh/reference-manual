@@ -30,7 +30,7 @@ Lean 的交互功能基于另一种范式。
 Lean 并不在程序之外提供单独的命令提示符，而是在源文件的上下文中提供 {tech (key := "commands")}[命令]来完成相同的任务。
 依照惯例，供交互使用、而非作为持久代码制品一部分的命令，都以 {keyword}`#` 为前缀。
 
-Lean 命令产生的信息可在{deftech (key := "message log")}_消息日志_中查看；该日志会累积{tech (key := "Lean elaborator")}[精译器]的输出。
+Lean 命令产生的信息可在{deftech (key := "message log")}_消息日志_中查看；该日志会累积{tech (key := "Lean elaborator")}[详译器]的输出。
 消息日志中的每个条目都与一段特定的源代码范围相关联，并具有一个{deftech (key := "severity")}_严重程度_。
 严重程度共有三级：{lean  (type := "Lean.MessageSeverity")}`information` 用于不表示存在问题的消息，{lean  (type := "Lean.MessageSeverity")}`warning` 表示潜在问题，而 {lean  (type := "Lean.MessageSeverity")}`error` 表示确定存在的问题。
 对于交互式命令，结果通常作为信息消息返回，并与该命令开头的关键字相关联。
@@ -58,7 +58,7 @@ tag := "hash-eval"
 
 :::
 
-{keywordOf Lean.Parser.Command.eval}`#eval` 总会先由 Lean 的{tech (key := "Lean elaborator")}[精译器]精译所提供的项，再进行编译。
+{keywordOf Lean.Parser.Command.eval}`#eval` 总会先由 Lean 的{tech (key := "Lean elaborator")}[详译器]详译所提供的项，再进行编译。
 随后，它会检查该项是否传递依赖于任何 {lean}`sorry`；若存在此类依赖，除非以 {keywordOf Lean.Parser.Command.eval}`#eval!` 形式调用命令，否则求值将终止。
 这是因为编译后的代码可能依赖编译期不变量（例如数组查找不能越界），而这些不变量由适当命题的证明保证；运行包含不完整证明的代码（或使用 {lean}`sorry`“证明”错误命题的代码）可能导致 Lean 自身崩溃。
 
@@ -82,7 +82,7 @@ open Lean.Elab.Command (CommandElabM)
  * 如果项的类型不位于任何受支持的单子中，则将它视为纯值。
   编译后的代码会被运行，并显示结果。
 
-精译 {keywordOf Lean.Parser.Command.eval}`#eval` 中的项所产生的辅助定义或其他环境修改都会被丢弃。
+详译 {keywordOf Lean.Parser.Command.eval}`#eval` 中的项所产生的辅助定义或其他环境修改都会被丢弃。
 如果该项是元编程单子中的动作，那么运行此单子动作对环境所做的更改会被保留。
 :::
 
@@ -94,7 +94,7 @@ end
 在{tech (key := "module")}[模块]中使用时，{keywordOf Lean.Parser.Command.eval}`#eval` 会揭示 Lean 语言服务器与 Lean 编译器处理文件方式之间的差异。
 由于 {keywordOf Lean.Parser.Command.eval}`#eval` 会在编译期运行代码，因此要求其代码在{tech (key := "meta phase")}[元阶段]可用。
 为便于对模块进行实验，语言服务器会让所有已导入模块在元阶段可用，而编译器则严格遵守 {keywordOf Lean.Parser.Module.import}`meta` 声明。
-因此，使用 {keywordOf Lean.guardMsgsCmd}`#guard_msgs` 与 {keywordOf Lean.Parser.Command.eval}`#eval` 嵌入轻量测试的模块，可能在语言服务器中精译成功，却在构建期间失败。
+因此，使用 {keywordOf Lean.guardMsgsCmd}`#guard_msgs` 与 {keywordOf Lean.Parser.Command.eval}`#eval` 嵌入轻量测试的模块，可能在语言服务器中详译成功，却在构建期间失败。
 要修复此问题，可以在包含测试的模块中使用 {keywordOf Lean.Parser.Module.import}`meta import` 导入这些定义：
 
 ::::example "求值与元阶段"
@@ -232,7 +232,7 @@ tag := "hash-reduce"
 fun x => x.succ
 ```
 
-在另一些情况下，则会暴露诸如加法这类函数被精译到 Lean 核心逻辑中的细节，参见{ref "elab-as-course-of-values"}[函数的精译]：
+在另一些情况下，则会暴露诸如加法这类函数被详译到 Lean 核心逻辑中的细节，参见{ref "elab-as-course-of-values"}[函数的详译]：
 ```lean (name := onePlus)
 #reduce (fun x => 1 + x)
 ```
@@ -249,19 +249,19 @@ tag := "hash-check"
 
 :::syntax command (title := "检查类型")
 
-{keyword}`#check` 可用于精译一个项并检查其类型。
+{keyword}`#check` 可用于详译一个项并检查其类型。
 
 ```grammar
 #check $t
 ```
 
 如果所提供的项是一个标识符，且它是某个全局常量的名称，那么 {keyword}`#check` 会打印其签名。
-否则，该项会被精译为 Lean 项，并打印其类型。
+否则，该项会被详译为 Lean 项，并打印其类型。
 :::
 
-{keywordOf Lean.Parser.Command.check}`#check` 对项的精译并不要求该项被完全精译；其中可以包含元变量。
-只要按原样书写的项_可能_具有某个类型，精译就会成功。
-如果某个必需的实例绝无可能合成，则精译失败；由元变量导致的合成问题不会阻止精译。
+{keywordOf Lean.Parser.Command.check}`#check` 对项的详译并不要求该项被完全详译；其中可以包含元变量。
+只要按原样书写的项_可能_具有某个类型，详译就会成功。
+如果某个必需的实例绝无可能合成，则详译失败；由元变量导致的合成问题不会阻止详译。
 
 
 :::example "{keyword}`#check` 与未确定的类型"
@@ -288,9 +288,9 @@ fun x => x + x : (x : ?m.12) → ?m.19 x
 ```grammar
 #check_failure $t
 ```
-{keywordOf Lean.Parser.Command.check}`#check` 的这一变体使用与 {keywordOf Lean.Parser.Command.check}`#check` 相同的过程来精译该项。
-如果精译成功，则报错；如果精译失败，则不报错。
-部分精译后的项以及所发现的任何类型信息都会添加到{tech (key := "message log")}[消息日志]中。
+{keywordOf Lean.Parser.Command.check}`#check` 的这一变体使用与 {keywordOf Lean.Parser.Command.check}`#check` 相同的过程来详译该项。
+如果详译成功，则报错；如果详译失败，则不报错。
+部分详译后的项以及所发现的任何类型信息都会添加到{tech (key := "message log")}[消息日志]中。
 :::
 
 
@@ -306,7 +306,7 @@ failed to synthesize instance of type class
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
-尽管如此，仍可得到一个部分精译的项：
+尽管如此，仍可得到一个部分详译的项：
 ```leanOutput oneOne
 "one" + 1 : ?m.32
 ```
@@ -552,7 +552,7 @@ tag := "hash-guard_msgs"
 %%%
 
 {keywordOf Lean.guardMsgsCmd}`#guard_msgs` 命令可用于确保某条命令输出的消息符合预期。
-配合本节中的交互命令，可以构造一个仅在输出符合预期时才会精译成功的文件；这样的文件可在 {ref "lake"}[Lake] 中用作{tech (key := "test driver")}[测试驱动程序]。
+配合本节中的交互命令，可以构造一个仅在输出符合预期时才会详译成功的文件；这样的文件可在 {ref "lake"}[Lake] 中用作{tech (key := "test driver")}[测试驱动程序]。
 
 :::syntax command (title := "记录预期输出")
 ```grammar

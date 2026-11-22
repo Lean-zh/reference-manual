@@ -160,7 +160,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-05-26_RPAR_--Highlights--Other-Language-Improvements"
 %%%
 
-- [#13011](https://github.com/leanprover/lean4/pull/13011) 添加了 `@[deprecated_arg]`，这是一个用于弃用单个函数参数的新属性。当调用者使用旧的参数名称时，精译器会发出带有代码操作提示的弃用警告。
+- [#13011](https://github.com/leanprover/lean4/pull/13011) 添加了 `@[deprecated_arg]`，这是一个用于弃用单个函数参数的新属性。当调用者使用旧的参数名称时，详译器会发出带有代码操作提示的弃用警告。
 - [#12756](https://github.com/leanprover/lean4/pull/12756) 添加了 `deriving noncomputable instance Foo for Bar` 语法，以便可以将增量派生实例标记为不可计算。
 - [#13117](https://github.com/leanprover/lean4/pull/13117) 通过在 olean 序列化时计算公理依赖关系来重新启用模块系统下的 `#print axioms`。
 - [#12866](https://github.com/leanprover/lean4/pull/12866) 向 `doPatDecl` 解析器添加 `optType` 支持，允许在 do 表示法中使用 `let ⟨width, height⟩ : Nat × Nat ← action`。
@@ -231,10 +231,10 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
   扩展 `missingDocs` 检查器来检测和警告空文档字符串（例如 `/---/` 或 `/-- -/`）以及丢失的文档字符串。以前，空的文档注释会使检查器静音，即使它不提供任何文档价值。现在，空文档字符串会产生明显的“空文档字符串...”警告，而 `@[inherit_doc]` 仍然像以前一样抑制警告。
 
 - [#13192](https://github.com/leanprover/lean4/pull/13192)
-修复了使用新的 do 精译器时 `do` 块内匿名相关 `if` (`if _ : cond then ... else ...`) 的处理。
+修复了使用新的 do 详译器时 `do` 块内匿名相关 `if` (`if _ : cond then ... else ...`) 的处理。
 
 - [#13011](https://github.com/leanprover/lean4/pull/13011)
-  添加 `@[deprecated_arg]` 属性，将各个函数参数标记为已弃用。当调用者使用旧的参数名称时，精译器会发出弃用警告，并带有代码操作提示以重命名或删除参数，并以静默方式将值转发到正确的绑定器。
+  添加 `@[deprecated_arg]` 属性，将各个函数参数标记为已弃用。当调用者使用旧的参数名称时，详译器会发出弃用警告，并带有代码操作提示以重命名或删除参数，并以静默方式将值转发到正确的绑定器。
 
 - [#13153](https://github.com/leanprover/lean4/pull/13153)
   将新的 `spec_invariant_type` 属性与旧属性一起注册
@@ -301,7 +301,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
   导致钻石导入时出现“环境已包含”错误。
 
 - [#12881](https://github.com/leanprover/lean4/pull/12881)
-  添加 `Invariant.withEarlyReturnNewDo`、`StringInvariant.withEarlyReturnNewDo` 和 `StringSliceInvariant.withEarlyReturnNewDo`，它们使用 `Prod` 而不是 `MProd` 作为状态元组，匹配新的 do 精译器的输出。现有的 `withEarlyReturn` 定义将恢复为 `MProd` 以向后兼容旧版 do 精译器。测试和不变建议已更新为使用 `NewDo` 变体。
+  添加 `Invariant.withEarlyReturnNewDo`、`StringInvariant.withEarlyReturnNewDo` 和 `StringSliceInvariant.withEarlyReturnNewDo`，它们使用 `Prod` 而不是 `MProd` 作为状态元组，匹配新的 do 详译器的输出。现有的 `withEarlyReturn` 定义将恢复为 `MProd` 以向后兼容旧版 do 详译器。测试和不变建议已更新为使用 `NewDo` 变体。
 
 - [#12880](https://github.com/leanprover/lean4/pull/12880)
   将 `@[mvcgen_invariant_type]` 应用到 `Std.Do.Invariant` 并删除 `isMVCGenInvariantType` 中引导所需的硬编码回退（参见#12874）。它还提取 `StringInvariant` 和 `StringSliceInvariant` 作为用 `@[mvcgen_invariant_type]` 标记的命名缩写，以便 `mvcgen` 正确分类字符串和字符串切片循环不变量。
@@ -333,10 +333,10 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
   改变 `linter.unusedSimpArgs` 的检查从环境中获取值的方式。这是通过使用 `Lean.Linter.Basic` 中定义的适当辅助函数来实现的。
 
 - [#11427](https://github.com/leanprover/lean4/pull/11427)
-  修改 `#eval e` 以使用范围内的节变量精译 `e`。虽然不可能使用自由变量评估表达式，但这可以让 `#eval` 给出比“未知标识符”更好的错误消息。
+  修改 `#eval e` 以使用范围内的节变量详译 `e`。虽然不可能使用自由变量评估表达式，但这可以让 `#eval` 给出比“未知标识符”更好的错误消息。
 
 - [#12841](https://github.com/leanprover/lean4/pull/12841)
-  更改了 `structure`/`class` 命令的精译，以便默认值在上下文中也具有后续字段。这允许字段默认值取决于它们之前和之后的字段。虽然继承字段在某种程度上已经是这种情况，但现在它统一适用于所有字段。此外，在精译字段的默认值时，将从上下文中清除依赖于该字段的所有字段，以避免默认值依赖于其自身的情况。
+  更改了 `structure`/`class` 命令的详译，以便默认值在上下文中也具有后续字段。这允许字段默认值取决于它们之前和之后的字段。虽然继承字段在某种程度上已经是这种情况，但现在它统一适用于所有字段。此外，在详译字段的默认值时，将从上下文中清除依赖于该字段的所有字段，以避免默认值依赖于其自身的情况。
 
 - [#12749](https://github.com/leanprover/lean4/pull/12749)
   将内部文档、错误消息、元编程接口和内核中的“类似结构”术语更改为“非递归结构”，以阐明 Lean 的类型理论。 *结构* 是一种没有索引的单构造函数归纳类型 - 这些可以通过 `structure` 或 `inductive` 命令创建 - 并且受原始 `Expr.proj` 投影支持。只有*非递归*结构才有 η 转换规则。 PR 描述包含已重命名的接口。
@@ -369,7 +369,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
   为 `generate` 函数的“将 @Foo 应用到目标”跟踪节点提供自己的跟踪子类 `Meta.synthInstance.apply`，而不是共享父类 `Meta.synthInstance` 。
 
 - [#12701](https://github.com/leanprover/lean4/pull/12701)
-  修复了结构精译过程中如何将 `@[implicit_reducible]` 分配给父投影的差距。
+  修复了结构详译过程中如何将 `@[implicit_reducible]` 分配给父投影的差距。
 
 - [#12719](https://github.com/leanprover/lean4/pull/12719)
   将 `levelZero` 和 `Level.ofNat` 标记为 `@[implicit_reducible]`，以便当定义相等性检查器尊重透明度注释时 `Level.ofNat 0 =?= Level.zero` 成功。如果没有这个，带有隐式 `Level` 参数的结构之间的强制转换就会失败，正如 @FLDutchmann 在 [Zulip](https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/backward.2EisDefEq.2ErespectTransparency/near/576131374) 上所报告的那样。
@@ -398,13 +398,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
 
 - [#12647](https://github.com/leanprover/lean4/pull/12647)
   将缺少的 `popScopes` 调用添加到 `withNamespace`，之前的
-  只从精译器的 `Command.State` 中删除了范围，但没有弹出
+  只从详译器的 `Command.State` 中删除了范围，但没有弹出
   环境的 `ScopedEnvExtension` 状态堆栈。这导致了作用域语法
   当 `withNamespace` 有时声明将关键字泄漏到其名称空间之外
   被召唤。
 
 - [#12673](https://github.com/leanprover/lean4/pull/12673)
-  允许在新的 `do` 精译器中使用依赖 `match` 的轻量级版本：判别式类型比以前的判别式更抽象。匹配结果类型和本地上下文仍然不考虑抽象。例如，如果 `i : Nat` 和 `h : i < len` 都是判别式，那么如果替代项将 `i` 与 `0` 匹配，我们也有 `h : 0 < len`：
+  允许在新的 `do` 详译器中使用依赖 `match` 的轻量级版本：判别式类型比以前的判别式更抽象。匹配结果类型和本地上下文仍然不考虑抽象。例如，如果 `i : Nat` 和 `h : i < len` 都是判别式，那么如果替代项将 `i` 与 `0` 匹配，我们也有 `h : 0 < len`：
 
   ```lean
   example {α : Type u} {β : Type v} {m : Type v → Type w} [Monad m] (as : Array α) (b : β) (f : (a : α) → a ∈ as → β → m (ForInStep β)) : m β :=
@@ -428,7 +428,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
   修复了以 `do` 表示法表示的非原子匹配判别式中使用的变量的虚假未使用变量警告。例如，在 `match Json.parse s >>= fromJson? with` 中，变量 `s` 将被报告为未使用。
 
 - [#12661](https://github.com/leanprover/lean4/pull/12661)
-  使用新的 do 精译器修复了在 `try`/`catch` 块内重新分配的可变变量的误报“未使用变量”警告。
+  使用新的 do 详译器修复了在 `try`/`catch` 块内重新分配的可变变量的误报“未使用变量”警告。
 
 ````
 
@@ -707,7 +707,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
 向 `register_sym_simp` 命令添加验证：
 
 - 拒绝重复的变体名称
-- 通过 `elabSymSimproc` 详细精译`pre`/`post`语法来验证它们
+- 通过 `elabSymSimproc` 详细详译`pre`/`post`语法来验证它们
 在最小的`GrindTacticM`上下文中，捕获未知的定理名称
 和未知定理在注册时设置参考
 
@@ -726,7 +726,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
 修复了#12842，其中`grind`在涉及高次多项式的目标上耗尽内存，例如`(x + y)^2 = x^128 + y^2`超过`Fin 2`。
 
 - [#13031](https://github.com/leanprover/lean4/pull/13031)
-添加了 #13026 中引入的 `sym_simproc` 和 `sym_discharger` DSL 语法类别的内置精译器。
+添加了 #13026 中引入的 `sym_simproc` 和 `sym_discharger` DSL 语法类别的内置详译器。
 
 - [#13027](https://github.com/leanprover/lean4/pull/13027)
 修复了 `grind` 中由 `BEq`/`Hashable` 不变量引起的不确定性崩溃
@@ -830,7 +830,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
 将预传递简化过程 `simpOr` 和 `simpAnd` 添加到 `cbv` 策略中，首先仅评估 `Or`/`And` 的左侧参数，在确定结果而不评估右侧时短路。以前，`cbv` 通过同余处理 `Or`/`And`，它总是评估两个参数。对于像 `decide (m < n ∨ expensive)` 这样的表达式，当 `m < n` 为 true 时，现在会完全跳过昂贵的右侧。
 
 - [#12607](https://github.com/leanprover/lean4/pull/12607)
-修复了 `withLocation` 未保存信息上下文的问题，这意味着使用 `at *` 位置语法并进行术语精译的策略将保存信息树，但会恢复元上下文，如果该策略在某些位置失败但在其他位置成功，则会导致 Infoview 消息，例如“更新错误：获取目标时出错：Rpc 错误：内部错误：未知元变量”。
+修复了 `withLocation` 未保存信息上下文的问题，这意味着使用 `at *` 位置语法并进行术语详译的策略将保存信息树，但会恢复元上下文，如果该策略在某些位置失败但在其他位置成功，则会导致 Infoview 消息，例如“更新错误：获取目标时出错：Rpc 错误：内部错误：未知元变量”。
 
 ```
 
@@ -993,7 +993,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
 - [#12654](https://github.com/leanprover/lean4/pull/12654)
   修复了私人姓名打印美观的两个方面。
   1. 名称未解析。现在私有名称不是特殊大小写的：私有前缀被剥离并添加 `_root_` 前缀，然后它尝试解析结果的所有后缀。这足以处理新模块系统中导入的私有名称。 （此外，未解析现在考虑了宏观范围。）
-  2. 详细精译。不可访问的私有名称使用确定性算法将私有前缀转换为宏范围。其效果是，在同一精心设计的表达式中多次出现的同一私有名称现在每次都具有相同的 `✝` 后缀。它曾经在每次出现时使用新的宏范围。
+  2. 详细详译。不可访问的私有名称使用确定性算法将私有前缀转换为宏范围。其效果是，在同一精心设计的表达式中多次出现的同一私有名称现在每次都具有相同的 `✝` 后缀。它曾经在每次出现时使用新的宏范围。
 
 - [#12606](https://github.com/leanprover/lean4/pull/12606)
   添加漂亮打印机选项 `pp.mdata`，这会导致漂亮打印机使用存在的任何元数据来注释术语。例如，
@@ -1022,7 +1022,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___30___0-_LPAR_2026-0
 重写 `Lean.ReducibilityHints` 上的文档字符串以准确描述
 内核的惰性增量减少策略：比较两个时哪一侧展开
 定义、如何计算定义高度以及提示如何与
-`@[reducible]`/`@[irreducible]` 精译器属性。
+`@[reducible]`/`@[irreducible]` 详译器属性。
 
 - [#12959](https://github.com/leanprover/lean4/pull/12959)
 修复了文档字符串中的一系列错误。

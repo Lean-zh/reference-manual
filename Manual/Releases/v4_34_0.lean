@@ -49,7 +49,7 @@ tag := "Lean-__________________--____________--Lean-4___34___0-_LPAR_2026-09-14_
 %%%
 
 延续 v4.33.0 的内核工作，本版本封堵了三条构造 `False` 证明的路径——两条在内核本身，一条在运行时引用计数中——并添加了一轮防御性检查。
-三者均由 Daniel Selsam（OpenAI）使用内部模型报告，且都需要精心构造的输入，而非普通源代码：它们影响检查不可信来源的证明，并不影响只精译自身代码的开发。
+三者均由 Daniel Selsam（OpenAI）使用内部模型报告，且都需要精心构造的输入，而非普通源代码：它们影响检查不可信来源的证明，并不影响只详译自身代码的开发。
 
 * [#14806](https://github.com/leanprover/lean4/pull/14806) 使 `is_def_eq` 缓存不再依赖查询顺序。
   内核以并查集缓存成功查询；由于实现的检查可靠但不完备，因而不满足传递性，并查集计算的传递闭包使查询答案依赖此前查询的顺序。
@@ -163,7 +163,7 @@ tag := "Lean-__________________--____________--Lean-4___34___0-_LPAR_2026-09-14_
 %%%
 
 两项变更扩展了检查器的能力。
-[#14357](https://github.com/leanprover/lean4/pull/14357) 引入*有状态*检查器：状态在命令精译之间保留，也可读取其他检查器的状态；采用早期/晚期两阶段架构，通过 `initialize` 块注册。
+[#14357](https://github.com/leanprover/lean4/pull/14357) 引入*有状态*检查器：状态在命令详译之间保留，也可读取其他检查器的状态；采用早期/晚期两阶段架构，通过 `initialize` 块注册。
 [#14402](https://github.com/leanprover/lean4/pull/14402) 允许检查器产生代码操作，使警告可附带在编辑器中点击即可应用的修复。
 
 v4.31.0 引入的弃用报告进一步完善。
@@ -240,9 +240,9 @@ tag := "Lean-__________________--____________--Lean-4___34___0-_LPAR_2026-09-14_
 %%%
 
 [#14520](https://github.com/leanprover/lean4/pull/14520) 修复 `instantiateMVars` 在反复引用由 `MVarId.assert`/`intro` 引入假设的证明项上指数增长的问题；`MVarId.note`、`replaceLocalDecl` 和 `simp at h` 都会产生这种引用。
-替换值的提升现在会在整个处理过程中记忆化并规范化，恢复线性行为：[问题 #14329](https://github.com/leanprover/lean4/issues/14329) 的复现从使用超过 41GB 内存改善为约 1.2 秒完成精译，一个 Mathlib 模块减少了 260 亿条指令（下降 55%）。
+替换值的提升现在会在整个处理过程中记忆化并规范化，恢复线性行为：[问题 #14329](https://github.com/leanprover/lean4/issues/14329) 的复现从使用超过 41GB 内存改善为约 1.2 秒完成详译，一个 Mathlib 模块减少了 260 亿条指令（下降 55%）。
 
-[#14397](https://github.com/leanprover/lean4/pull/14397) 使 `set_option ... in` 策略增量精译：在块内编辑时，复用未改动前导策略的结果，而不重新运行整个块。
+[#14397](https://github.com/leanprover/lean4/pull/14397) 使 `set_option ... in` 策略增量详译：在块内编辑时，复用未改动前导策略的结果，而不重新运行整个块。
 为诊断时间开销，[#14386](https://github.com/leanprover/lean4/pull/14386) 添加 `store_traces_as name in cmd`：运行 `cmd`，照常报告追踪，并以 `name` 将追踪树保存在内存中；同时提供 `#postprocess_traces name post`，用任意后处理器重新查看该树。
 v4.33.0 的 `postprocess_traces` 在追踪产生时变换它，而此功能将生成与查看分开；命令本身要运行一分钟时，这一点很重要。
 
@@ -340,7 +340,7 @@ tag := "Manual-Releases-v4_34_0-Language"
 让 `def` 契约的 `ensures` 子句可以像 `fun` 一样分情况书写，从而按结果的形状陈述后置条件：`ensures | none => False | some v => 2 * v ≤ n`。契约子句现在也会像源码中那样，在格式化输出时另起一行。
 
 - [#14686](https://github.com/leanprover/lean4/pull/14686)
-使 `requires`、`ensures` 和 `invariant` 子句像 `fun` 一样接受绑定器上的类型标注：`requires s : Nat => s = 0` 现在会按绑定器形式精译，而不再被视为普通项。如果一个类型标注覆盖了 `invariant` 子句的全部绑定器，则会报错，因为前两个绑定器分别表示循环已经处理的前缀和尚未处理的后缀。
+使 `requires`、`ensures` 和 `invariant` 子句像 `fun` 一样接受绑定器上的类型标注：`requires s : Nat => s = 0` 现在会按绑定器形式详译，而不再被视为普通项。如果一个类型标注覆盖了 `invariant` 子句的全部绑定器，则会报错，因为前两个绑定器分别表示循环已经处理的前缀和尚未处理的后缀。
 
 - [#14682](https://github.com/leanprover/lean4/pull/14682)
 允许解构绑定器的 `for` 循环携带 `invariant` 子句，因此遍历映射时可以绑定 `(k, v)` 并同时声明不变量。如果某种容器无法用该子句验证，错误会直接在子句出现的位置报告，并指出缺少哪个 `PureForIn` 实例，而不会稍后才表现为缺少适用规范的 `vcgen` 辅助机制。
@@ -422,7 +422,7 @@ tag := "Manual-Releases-v4_34_0-Language"
 将 `Lean.Environment.replay` 重构为 `Lean.Kernel.Environment.replay`，以便环境在 `Kernel.Environment` 而不是 `Environment` 上重放工作，避免使用不稳定的 `Environment.ofKernelEnv`。有关更多背景信息，请参阅#13783。
 
 - [#14357](https://github.com/leanprover/lean4/pull/14357)
-引入了有状态的检查器，它允许检查器在命令精译中持久保存并共享状态。
+引入了有状态的检查器，它允许检查器在命令详译中持久保存并共享状态。
 
 - [#14418](https://github.com/leanprover/lean4/pull/14418)
 更改 `checkUnivs` 检查器的行为，以在计算不单独出现的宇宙时采用所有声明和构造函数（如果处理归纳类型）。
@@ -517,7 +517,7 @@ tag := "Manual-Releases-v4_34_0-Library"
 使 `Selectable.one` 和其他相关函数处理错误并通过在 `one` 和 `combine` 上使用 `Selector` 来简化错误。
 
 - [#14502](https://github.com/leanprover/lean4/pull/14502)
-将 `Lean.Order.instCCPO_std` 范围限定为 `Std.Internal.Do` ，因此霍尔三重表示法（将异常后置条件默认为 `⊥` ）在 `open Std.Internal.Do` 之后进行精译，而无需 `open Lean.Order` 。
+将 `Lean.Order.instCCPO_std` 范围限定为 `Std.Internal.Do` ，因此霍尔三重表示法（将异常后置条件默认为 `⊥` ）在 `open Std.Internal.Do` 之后进行详译，而无需 `open Lean.Order` 。
 
 - [#12166](https://github.com/leanprover/lean4/pull/12166)
 删除 `pairwise_iff_getElem` 对 `Init.Data.List.Nat.TakeDrop` 的依赖并实现 `nodup_iff_getElem_inj`。

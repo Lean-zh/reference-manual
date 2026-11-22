@@ -48,7 +48,7 @@ tag := "Manual-Releases-v4_36_0-Language"
   为“`[deprecated]` 属性应指定开始弃用的日期或库版本”警告添加提示与代码操作。
 
 - [#15499](https://github.com/leanprover/lean4/pull/15499)
-  使生成的方程引理（`f.eq_1`、`f.eq_2` 等）的陈述不依赖首次请求方程时的选项。此前首个使用方程的证明中的局部 `set_option` 可能改变陈述；由于证明并行精译，同一文件不同构建的陈述可能不同，导致某些线程数下编译成功、另一些下失败。
+  使生成的方程引理（`f.eq_1`、`f.eq_2` 等）的陈述不依赖首次请求方程时的选项。此前首个使用方程的证明中的局部 `set_option` 可能改变陈述；由于证明并行详译，同一文件不同构建的陈述可能不同，导致某些线程数下编译成功、另一些下失败。
 
 - [#15485](https://github.com/leanprover/lean4/pull/15485)
   命令存在语法错误且禁用 `showPartialSyntaxErrors` 时，跳过无状态检查器。
@@ -93,28 +93,28 @@ tag := "Manual-Releases-v4_36_0-Language"
   改进 `rfl` 等因定义相等性检查失败而失败的策略的错误消息。此前已能分析需显式显示项的哪些部分才能揭示不匹配，但有时采用错误配置；现修复这些问题。
 
 - [#15242](https://github.com/leanprover/lean4/pull/15242)
-  去除构造 `brecOn` 应用中不影响结果的工作，加速结构递归定义的精译。
+  去除构造 `brecOn` 应用中不影响结果的工作，加速结构递归定义的详译。
 
 - [#15240](https://github.com/leanprover/lean4/pull/15240)
   使 `Meta.isProofQuick` 对类型为 `motive` 变量应用于实参的 `match` 辅助函数、`casesOn`、`brecOn` 和递归器等应用给出确定答案。此前会进入 `isProof` 的慢路径，推断类型并归约到 sort。
 
 - [#15239](https://github.com/leanprover/lean4/pull/15239)
-  精译结构递归定义时移除冗余的 `abstractNestedProofs` 处理，减少含大量此类定义的文件的精译时间。
+  详译结构递归定义时移除冗余的 `abstractNestedProofs` 处理，减少含大量此类定义的文件的详译时间。
 
 - [#15238](https://github.com/leanprover/lean4/pull/15238)
   移除 #15232 在 LCNF 声明扩展引入的逐声明开销；它在编译大量声明的模块时耗费约 1% 指令，同时保留已实现化常量的线性时间重放。
 
 - [#15232](https://github.com/leanprover/lean4/pull/15232)
-  使常量实现化的代价（例如 `simp only [f]` 所需方程引理）不再依赖当前文件大小。此前包含大量实现化的文件会出现二次减速；4000 对定义/定理的文件精译从 99 秒降至 32 秒，每对耗时现在恒定。
+  使常量实现化的代价（例如 `simp only [f]` 所需方程引理）不再依赖当前文件大小。此前包含大量实现化的文件会出现二次减速；4000 对定义/定理的文件详译从 99 秒降至 32 秒，每对耗时现在恒定。
 
 - [#15230](https://github.com/leanprover/lean4/pull/15230)
-  加速含 `match` 的定义及使用 `mkAuxDefinition`、`mkAuxTheorem` 且 `zetaDelta := false` 创建的辅助定义的精译。在含 12800 个小模式匹配定义的文件中，累积精译时间从约 19 秒降至约 17 秒。
+  加速含 `match` 的定义及使用 `mkAuxDefinition`、`mkAuxTheorem` 且 `zetaDelta := false` 创建的辅助定义的详译。在含 12800 个小模式匹配定义的文件中，累积详译时间从约 19 秒降至约 17 秒。
 
 - [#15228](https://github.com/leanprover/lean4/pull/15228)
   修复前端逐命令开销随命令在文件中位置线性增长，导致多命令文件二次增长的问题。
 
 - [#15223](https://github.com/leanprover/lean4/pull/15223)
-  修复大量递归定义文件精译的二次减速：定义精译中的 `share common exprs` 每次递归调用都对完整输入文件哈希，数千个结构递归或良基递归定义的文件可能将大部分时间耗在此处。
+  修复大量递归定义文件详译的二次减速：定义详译中的 `share common exprs` 每次递归调用都对完整输入文件哈希，数千个结构递归或良基递归定义的文件可能将大部分时间耗在此处。
 
 - [#15091](https://github.com/leanprover/lean4/pull/15091)
   为 `def` 契约添加位于 `ensures` 后的 `throws e => R` 子句，陈述生成规约定理的异常后置条件。它绑定抛出的异常，若为状态单子还绑定抛出时状态。`throws (e : ε) s => R` 的类型标注选择 `ε` 类型异常层；无标注则选择最外层。未提及异常层保持后置条件 `⊥`，因此仍排除其异常；省略 `ensures` 则保持后置条件 `⊤`。
@@ -184,7 +184,7 @@ tag := "Manual-Releases-v4_36_0-Library"
   使 `Std.Http` 服务器在无时区数据库的系统（如不带 `tzdata` 的 `ubuntu:24.04` Docker 镜像）上也能发送响应。此前生成 `Date` 头时需在 zoneinfo 文件中查找 `UTC`，导致每次连接均不返回响应就关闭。
 
 - [#15517](https://github.com/leanprover/lean4/pull/15517)
-  将 `Lean.Order.iSup`、`Lean.Order.iInf` 的索引改为 `{ι : Sort v}`，使对命题 `P` 的 `⨆ h : P, f h` 可精译。`le_iSup`、`iSup_le`、`iInf_le`、`le_iInf`、`iSup_apply`、`iInf_apply` 使用相同的 `Sort` 索引。
+  将 `Lean.Order.iSup`、`Lean.Order.iInf` 的索引改为 `{ι : Sort v}`，使对命题 `P` 的 `⨆ h : P, f h` 可详译。`le_iSup`、`iSup_le`、`iInf_le`、`le_iInf`、`iSup_apply`、`iInf_apply` 使用相同的 `Sort` 索引。
 
 - [#15175](https://github.com/leanprover/lean4/pull/15175)
   修复 `Loop.configure` 泄漏，并在分配巨大数组前拒绝超过 2^31-1 的 `System.random` 值。
@@ -430,7 +430,7 @@ tag := "Manual-Releases-v4_36_0-Tactics"
   修复 `Sym.simp` 的 `arith` simproc 在 `a + f (b + 0)` 等项上的共享违规；启用 `sym.debug` 时会在 `assertShared` 中 panic。
 
 - [#15322](https://github.com/leanprover/lean4/pull/15322)
-  使 `Sym.intros` 像精译器一样，将名称以 `__` 开头的绑定作为实现细节局部变量引入。`vcgen` 通过 `Sym.intros` 引入 `do` 块的汇合点 `__do_jp`，因此验证条件局部上下文中不再显示汇合点及其主体。
+  使 `Sym.intros` 像详译器一样，将名称以 `__` 开头的绑定作为实现细节局部变量引入。`vcgen` 通过 `Sym.intros` 引入 `do` 块的汇合点 `__do_jp`，因此验证条件局部上下文中不再显示汇合点及其主体。
 
 - [#15389](https://github.com/leanprover/lean4/pull/15389)
   修复 `Sym.dsimp` 深入 `fun`、`∀`、`let` 绑定且绑定变量出现在主体或后续绑定类型时的共享违规；启用 `sym.debug` 时原先在 `assertShared` 中 panic。
@@ -672,7 +672,7 @@ tag := "Lean-__________________--____________--Lean-4___36___0-rc2-_LPAR_2026-10
 ```markdown
 
 - [#15002](https://github.com/leanprover/lean4/pull/15002)
-  为 `Lean.Data.Html.Syntax` 添加类似 HTML 的语法及将其精译到 `Lean.Data.Html` 的精译器。
+  为 `Lean.Data.Html.Syntax` 添加类似 HTML 的语法及将其详译到 `Lean.Data.Html` 的详译器。
 
 - [#14935](https://github.com/leanprover/lean4/pull/14935)
   新增表示 HTML 森林的 `Lean.Data.Html` 类型，主要面向 HTML 编写（而非网络服务器内部表示等），并提供产生 `String` 的渲染器。

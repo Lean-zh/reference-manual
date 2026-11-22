@@ -228,7 +228,7 @@ grind_propagator ↑x(y) := _
 ```
 
 {tactic}`grind` 仍在积极开发中，其实现很可能还会变化。
-在 API 稳定之前，我们建议_不要编写自定义精译器或卫星求解器_。
+在 API 稳定之前，我们建议_不要编写自定义详译器或卫星求解器_。
 如果项目本地确实需要自定义传播器，那么应使用 {keywordOf «command_Grind_propagator___(_):=_»}`grind_propagator` 命令来定义，而不是使用 {keywordOf «command_Builtin_grind_propagator____:=_»}`builtin_grind_propagator`（后者保留给 Lean 自身代码使用）。
 添加新传播器时，应保持其*小而正交*——它们应在 ≤1 µs 内触发，并且要么推进一个事实，要么关闭目标。
 这样可以让传播阶段的行为更可预测，也更容易调试。

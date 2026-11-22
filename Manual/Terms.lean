@@ -30,7 +30,7 @@ file := some "Terms"
 
 
 {deftech (key := "Terms")}_项_是在 Lean 中书写数学和程序的主要手段。
-{deftech (key := "Lean elaborator")}[精译器]将它们翻译为 Lean 的最小核心语言，随后由内核检查并编译执行。
+{deftech (key := "Lean elaborator")}[详译器]将它们翻译为 Lean 的最小核心语言，随后由内核检查并编译执行。
 项的语法可以{ref "syntax-ext"}[任意扩展]；本章介绍 Lean 原生提供的项语法。
 
 # 标识符
@@ -58,7 +58,7 @@ $x:ident
  * 若命名空间 `Q` 已打开，则可能指上述任一带 `Q` 前缀的含义，例如命名空间 `Q.A.B.C.D.e` 中的名称 `f`
 
 此列表并不穷尽所有可能。
-给定一个标识符，精译器必须找出它指向哪个或哪些名称，并判断末尾的组成部分中是否有字段，或通过字段表示法应用的函数。
+给定一个标识符，详译器必须找出它指向哪个或哪些名称，并判断末尾的组成部分中是否有字段，或通过字段表示法应用的函数。
 这称为对名称进行{deftech (key := "resolve")}_解析_。
 
 全局环境中的某些声明会在首次被引用时惰性创建。
@@ -68,7 +68,7 @@ $x:ident
 名称解析受以下因素影响：
  * 附加到标识符上的{tech (key := "pre-resolved identifier")}[预解析名称]
  * 附加到标识符上的{tech (key := "macro scopes")}[宏作用域]
- * 作用域内的局部绑定，包括精译 {keywordOf Lean.Parser.Term.letrec}`let rec` 时创建的辅助定义
+ * 作用域内的局部绑定，包括详译 {keywordOf Lean.Parser.Term.letrec}`let rec` 时创建的辅助定义
  * 当前模块传递导入的模块中用 {keywordOf Lean.Parser.Command.export}`export` 创建的别名
  * 当前{tech (key := "section scope")}[节作用域]，尤其是{tech (key := "current namespace")}[当前命名空间]、已打开的命名空间和节变量
 
@@ -84,7 +84,7 @@ $x:ident
  4. 通过 {keywordOf Lean.Parser.Command.open}`open` 命令引入作用域、且与标识符前缀相同的全局名称
 
 
-若标识符解析为多个名称，精译器会尝试使用其中每一个。
+若标识符解析为多个名称，详译器会尝试使用其中每一个。
 若恰好只有一个成功，就将其作为该标识符的含义。
 若成功者不止一个，或全部失败，都会报错。
 
@@ -238,7 +238,7 @@ tag := "The-Lean-Language-Reference--Terms--Identifiers--Leading--___"
 file := "Leading `.`"
 %%%
 
-当标识符以点（`.`）开头时，会使用精译器对表达式的预期类型来解析它，而不是使用当前命名空间和已打开命名空间的集合。
+当标识符以点（`.`）开头时，会使用详译器对表达式的预期类型来解析它，而不是使用当前命名空间和已打开命名空间的集合。
 {tech (key := "Generalized field notation")}[广义字段表示法]与此相关：这种{deftech (key := "leading dot notation")}_前导点表示法_使用标识符的预期类型将其解析为名称，而字段表示法使用紧邻点之前的项的推断类型。
 
 带前导 `.` 的标识符会在{deftech (key := "expected type's namespace")}_预期类型的命名空间_中查找。
@@ -281,7 +281,7 @@ file := some "Function-Types"
 %%%
 
 Lean 的函数类型所描述的不只是函数的定义域和值域。
-它们还为应用处的精译提供指令：某些参数应通过合一或{ref "instance-synth"}[类型类合成]自动确定，某些参数是带默认值的可选参数，还有一些参数应使用自定义策略脚本合成。
+它们还为应用处的详译提供指令：某些参数应通过合一或{ref "instance-synth"}[类型类合成]自动确定，某些参数是带默认值的可选参数，还有一些参数应使用自定义策略脚本合成。
 此外，其语法还支持简写{tech (key := "currying")}[柯里化]函数。
 
 :::syntax term (title := "函数类型")
@@ -358,7 +358,7 @@ file := some "Functions"
 fun $x:ident => $t
 ```
 
-精译时，Lean 必须能够确定函数的定义域。
+详译时，Lean 必须能够确定函数的定义域。
 类型标注是提供这一信息的一种方式：
 
 ```grammar
@@ -410,7 +410,7 @@ Lean 支持函数的隐式参数。
 
     普通{deftech (key := "implicit")}[隐式]参数是应由 Lean 通过合一确定其值的函数参数。
     换言之，每个调用处都应恰好存在一个候选实参值，使整个函数调用良类型。
-    每次函数出现时，Lean 精译器都会尝试为所有隐式实参寻找值。
+    每次函数出现时，Lean 详译器都会尝试为所有隐式实参寻找值。
     普通隐式参数写在花括号（`{` 和 `}`）中。
 
   : 严格隐式参数
@@ -434,7 +434,7 @@ def f ⦃α : Type⦄ : α → α := fun x => x
 def g {α : Type} : α → α := fun x => x
 ```
 
-应用于具体实参时，这两个函数的精译结果相同：
+应用于具体实参时，这两个函数的详译结果相同：
 ```lean
 example : f 2 = g 2 := rfl
 ```
@@ -443,7 +443,7 @@ example : f 2 = g 2 := rfl
 ```lean
 example := f
 ```
-但使用 `g` 的确要求求解它；若可用信息不足，精译就会失败：
+但使用 `g` 的确要求求解它；若可用信息不足，详译就会失败：
 ```lean +error (name := noAlpha)
 example := g
 ```
@@ -506,7 +506,7 @@ $x:ident
 
 
 Lean 的核心语言不区分隐式参数、实例参数和显式参数：各种函数及函数类型在定义上相等。
-这些区别只能在精译过程中观察到。
+这些区别只能在详译过程中观察到。
 
 ```lean -show
 -- 上一段论述的佐证
@@ -566,7 +566,7 @@ file := some "Function-Application"
 多个实参通过柯里化表示。
 
 高层项语言将函数及其一个或多个实参视为一个整体，除普通位置实参外，还支持隐式实参、可选实参和具名实参等附加功能。
-精译器会将这些转换为核心类型论中更简单的模型。
+详译器会将这些转换为核心类型论中更简单的模型。
 
 :::freeSyntax term (title := "函数应用")
 函数应用由一个项后接一个或多个实参组成；也可以后接零个或多个实参，并以{deftech (key := "ellipsis")}[省略号]结尾。
@@ -598,7 +598,7 @@ $e:term
  * 若参数是{tech (key := "implicit")}[隐式]参数，则创建并选择一个具有该参数类型的新元变量。
  * 若参数是{tech (key := "instance implicit")}[实例隐式]参数，则创建并插入一个具有该参数类型的新实例元变量。实例元变量会被安排稍后合成。
  * 若参数是{tech (key := "strict implicit")}[严格隐式]参数，且仍有尚未选择的具名或位置实参，则创建并选择一个具有该参数类型的新元变量。
- * 若参数是显式参数，则选择并精译下一个位置实参。若没有位置实参：
+ * 若参数是显式参数，则选择并详译下一个位置实参。若没有位置实参：
    * 若参数声明为{tech (key := "optional parameter")}[可选参数]，则选择其默认值作为实参。
    * 若参数是{tech (key := "automatic parameter")}[自动参数]，则执行其关联的策略脚本来构造实参。
    * 若参数既非可选也非自动，且没有省略号，则选择一个新变量作为实参。若有省略号，则像实参为隐式的一样选择一个新元变量。
@@ -611,7 +611,7 @@ $e:term
 最后调用实例合成，并尽可能求解更多元变量：
  1. 推断整个函数应用的类型。类型推断期间发生的合一可能会求解某些元变量。
  2. 合成实例元变量。仅当推断类型是某个实例的输出参数元变量时，才使用{tech (key := "Default instances")}[默认实例]。
- 3. 若存在预期类型，则将其与推断类型合一；但会丢弃此次合一产生的错误。若预期类型与推断类型可能相等，合一就能求解剩余的隐式实参元变量。若二者不可能相等，也不会抛出错误，因为外围精译器或许能插入{tech (key := "coercions")}[强制转换]或{tech (key := "lift")}[单子提升]。
+ 3. 若存在预期类型，则将其与推断类型合一；但会丢弃此次合一产生的错误。若预期类型与推断类型可能相等，合一就能求解剩余的隐式实参元变量。若二者不可能相等，也不会抛出错误，因为外围详译器或许能插入{tech (key := "coercions")}[强制转换]或{tech (key := "lift")}[单子提升]。
 
 
 ::::keepEnv
@@ -750,7 +750,7 @@ $e:term.$f:ident
 
 找到函数后，点号前的项会成为该函数的一个参数。
 具体而言，它会成为第一个不会导致类型错误的显式参数。
-除此之外，该应用会照常精译。
+除此之外，该应用会照常详译。
 
 :::example "广义字段表示法" (file := "Generalized Field Notation")
 类型 {lean}`Username` 是常量，因此可以用广义字段表示法，将 {name}`Username` 命名空间中的函数应用于类型为 {lean}`Username` 的项。
@@ -1149,7 +1149,7 @@ else
 ::::keepEnv
 :::example "检查数组边界" (file := "Checking Array Bounds")
 
-数组索引要求有证据表明相应索引位于数组边界内，因此 {name}`getThird` 无法精译。
+数组索引要求有证据表明相应索引位于数组边界内，因此 {name}`getThird` 无法详译。
 
 ```lean +error -keep (name := getThird1)
 def getThird (xs : Array α) : α := xs[2]
@@ -1662,7 +1662,7 @@ file := "Explicit Motives"
 模式匹配并不是 Lean 的内建原语。
 相反，它通过{tech (key := "auxiliary matching functions")}[辅助匹配函数]翻译成对{tech (key := "recursors")}[递归器]的应用。
 二者都需要一个{tech (key := "motive")}_动机_来说明判别式与结果类型之间的关系。
-通常，{keywordOf Lean.Parser.Term.match}`match` 精译器能够合成适当的动机，而模式匹配过程中发生的类型精化正是所选动机的结果。
+通常，{keywordOf Lean.Parser.Term.match}`match` 详译器能够合成适当的动机，而模式匹配过程中发生的类型精化正是所选动机的结果。
 在某些特殊情况下，可能需要不同的动机；可以使用 {keywordOf Lean.Parser.Term.match}`match` 的 `(motive := …)` 语法显式提供它。
 该动机应当是函数类型，并且至少接受与判别式数量相同的参数。
 依次将这种类型的函数应用于各判别式所得的类型，就是整个 {keywordOf Lean.Parser.Term.match}`match` 项的类型；将它应用于每个分支中的所有模式所得的类型，则是该分支{tech (key := "right-hand side")}[右侧]的类型。
@@ -1728,7 +1728,7 @@ tag := "match-generalization"
 file := "Generalization"
 %%%
 
-模式匹配精译器通过在预期类型中查找判别式的出现位置，自动确定动机；它在后续判别式的类型中泛化这些出现位置，以便代入相应的模式。
+模式匹配详译器通过在预期类型中查找判别式的出现位置，自动确定动机；它在后续判别式的类型中泛化这些出现位置，以便代入相应的模式。
 此外，默认情况下，上下文中变量类型里出现的判别式也会被泛化并替换。
 向 {keywordOf Lean.Parser.Term.match}`match` 传入 `(generalizing := false)` 标志可以关闭后一行为。
 
@@ -1967,7 +1967,7 @@ example : x = "Hello" → x = "world" → False := nofun
 :::
 ::::
 
-## 精译模式匹配
+## 详译模式匹配
 %%%
 tag := "pattern-match-elaboration"
 draft := true
@@ -1975,7 +1975,7 @@ file := "Elaborating Pattern Matching"
 %%%
 
 :::planned 209
-规定如何把模式匹配精译为{deftech (key := "auxiliary match functions")}[辅助匹配函数]。
+规定如何把模式匹配详译为{deftech (key := "auxiliary match functions")}[辅助匹配函数]。
 :::
 
 # 空洞
@@ -1984,7 +1984,7 @@ tag := "The-Lean-Language-Reference--Terms--Holes"
 file := "Holes"
 %%%
 
-{deftech (key := "hole")}_空洞_或{deftech (key := "placeholder term")}_占位项_是一种表示没有向精译器提供指令的项。{index}[占位项]{index (subterm := "占位符")}[项]
+{deftech (key := "hole")}_空洞_或{deftech (key := "placeholder term")}_占位项_是一种表示没有向详译器提供指令的项。{index}[占位项]{index (subterm := "占位符")}[项]
 在项中，如果周围上下文只允许在空洞处写下一个类型正确的项，空洞就可以自动填充。
 否则，空洞会导致错误。
 在模式中，空洞表示可以匹配任何值的全匹配模式。
@@ -2118,9 +2118,9 @@ example := show StateM String _ from do
 :::
 
 后缀类型标注与 {keywordOf Lean.Parser.Term.show}`show` 之间有一项重要区别。
-普通后缀类型标注会改变项的预期类型，从而可能改变项的精译方式。
-然而，精译之后，Lean 会推断所得项的类型，并将该推断类型用于后续精译任务。
-另一方面，{keywordOf Lean.Parser.Term.show}`show` 会精译为一个推断类型就是所标注类型的项。
+普通后缀类型标注会改变项的预期类型，从而可能改变项的详译方式。
+然而，详译之后，Lean 会推断所得项的类型，并将该推断类型用于后续详译任务。
+另一方面，{keywordOf Lean.Parser.Term.show}`show` 会详译为一个推断类型就是所标注类型的项。
 使用{tech (key := "generalized field notation")}[广义字段表示法]时可以观察到这一区别：只有使用 {keywordOf Lean.Parser.Term.show}`show`，才能保证以所标注类型解析字段。
 
 ::::example "后缀标注与 `show`" (file := "Postfix Ascription vs `show`")
@@ -2143,7 +2143,7 @@ def Colors := List String
 :::
 
 :::paragraph
-另一方面，使用 {keywordOf Lean.Parser.Term.show}`show` 时，精译后的项会以一种使其推断类型为 {lean}`Colors` 的方式构造：
+另一方面，使用 {keywordOf Lean.Parser.Term.show}`show` 时，详译后的项会以一种使其推断类型为 {lean}`Colors` 的方式构造：
 ```lean (name := nil2)
 #check (show Colors from [])
 ```

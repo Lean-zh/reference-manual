@@ -47,7 +47,7 @@ Lean 使用多种机制解决记法可扩展性问题，每种机制负责问题
  * {ref "parser"}_可扩展解析器_ {index}[parser] 能以声明式方式实现种类繁多的记法惯例，并灵活地将它们组合起来。
  * {ref "macro-and-elab"}[宏]可以轻松地把新语法映射到现有语法，这是为新构造赋予含义的一种简单方法。
   得益于{tech (key := "hygiene")}[卫生性]和源位置的自动传播，这一过程不会干扰 Lean 的交互功能。
- * {ref "macro-and-elab"}[精译器]在宏的表达能力不足时，为新语法提供与 Lean 自身语法所用相同的工具。
+ * {ref "macro-and-elab"}[详译器]在宏的表达能力不足时，为新语法提供与 Lean 自身语法所用相同的工具。
  * {ref "notations"}[记法]可同时定义解析器扩展、宏和美化打印器。
    定义中缀、前缀或后缀运算符时，{ref "operators"}[自定义运算符]会自动处理优先级与结合性。
  * 底层解析器扩展能够以修改词法单元和空白规则的方式扩展解析器，甚至可以完全替换 Lean 的语法。这是一个需要熟悉 Lean 内部机制的高级主题；尽管如此，无需修改编译器便能做到这一点仍十分重要。本参考手册正是使用一种语言扩展编写的：它以类似 Markdown 的文档语言替换 Lean 的具体语法，但源文件仍然是 Lean 文件。
@@ -66,10 +66,10 @@ tag := "macros"
 file := "Macros"
 %%%
 
-{deftech (key := "Macros")}_宏_是从 {name Lean.Syntax}`Syntax` 到 {name Lean.Syntax}`Syntax` 的变换，发生在{tech (key := "elaborator") -normalize}[精译]期间以及{ref "tactic-macros"}[策略执行]期间。
+{deftech (key := "Macros")}_宏_是从 {name Lean.Syntax}`Syntax` 到 {name Lean.Syntax}`Syntax` 的变换，发生在{tech (key := "elaborator") -normalize}[详译]期间以及{ref "tactic-macros"}[策略执行]期间。
 用宏变换所得的结果替换语法，称为{deftech (key := "macro expansion")}_宏展开_。
 一个{tech (key := "syntax kind")}[语法种类]可以关联多个宏，Lean 会按定义顺序尝试它们。
-宏在一种{tech (key := "monad")}[单子]中运行；该单子可访问一些编译期元数据，并能发出错误消息或委托给后续宏，但宏单子的能力远弱于精译单子。
+宏在一种{tech (key := "monad")}[单子]中运行；该单子可访问一些编译期元数据，并能发出错误消息或委托给后续宏，但宏单子的能力远弱于详译单子。
 
 ```lean -show
 section
@@ -97,7 +97,7 @@ macro_rules
     pure e
 ```
 
-应用于语法形式不是数值五的项时，精译成功：
+应用于语法形式不是数值五的项时，详译成功：
 ```lean (name := notFiveAdd)
 #eval notFive (2 + 3)
 ```
@@ -115,24 +115,24 @@ macro_rules
 :::
 ::::
 
-精译一段语法之前，精译器会检查其{tech (key := "syntax kind")}[语法种类]是否关联了宏。
+详译一段语法之前，详译器会检查其{tech (key := "syntax kind")}[语法种类]是否关联了宏。
 这些宏会依次尝试。
 如果某个宏成功，并可能返回了不同种类的语法，则会重复检查并继续展开宏，直到语法最外层不再是宏。
-随后便可继续精译或执行策略。
+随后便可继续详译或执行策略。
 只有语法的最外层（通常是一个 {name Lean.Syntax.node}`node`）会被展开，而宏展开的输出可能包含本身也是宏的嵌套语法。
-精译器到达这些嵌套宏时，会依次将其展开。
+详译器到达这些嵌套宏时，会依次将其展开。
 
 具体而言，Lean 中会在三种情形下进行宏展开：
 
- 1. 在项精译期间，精译器会先展开待精译语法最外层的宏，再调用{ref "elaborators"}[该语法的项精译器]。
+ 1. 在项详译期间，详译器会先展开待详译语法最外层的宏，再调用{ref "elaborators"}[该语法的项详译器]。
 
- 2. 在命令精译期间，精译器会先展开待精译语法最外层的宏，再调用{ref "elaborators"}[该语法的命令精译器]。
+ 2. 在命令详译期间，详译器会先展开待详译语法最外层的宏，再调用{ref "elaborators"}[该语法的命令详译器]。
 
  3. 在策略执行期间，最外层语法中的宏会在{ref "tactic-macros"}[将该语法作为策略执行之前]展开。
 
 
 ```lean -keep -show
--- 检验上一段的论断：宏可以在精译前放弃处理
+-- 检验上一段的论断：宏可以在详译前放弃处理
 syntax "doubled " term:arg : term
 
 macro_rules
@@ -180,7 +180,7 @@ Lean 具有自动卫生机制：在几乎所有情况下，宏都会自动保持
 同理，宏生成代码中的全局名称使用处不会被展开上下文中的局部绑定捕获，因为这些使用处带有绑定出现处所没有的宏作用域。
 为防止新引入的全局名称造成捕获，宏体生成代码中的潜在全局名称引用会被标注上引用时所有匹配全局名称的集合。
 带有潜在指称对象标注的标识符称为{deftech (key := "pre-resolved identifiers")}_预解析标识符_；{name}`Syntax.ident` 构造器上的 {lean}`Syntax.Preresolved` 字段用于存储这些潜在指称对象。
-精译期间，如果一个标识符关联了预解析的全局名称，那么其他全局名称不会被视为有效的引用目标。
+详译期间，如果一个标识符关联了预解析的全局名称，那么其他全局名称不会被视为有效的引用目标。
 
 在生成语法中引入宏作用域和预解析标识符发生于{tech (key := "quotation")}[引用]期间。
 不通过引用来构造语法的宏也应以其他方式确保卫生性。
@@ -193,7 +193,7 @@ tag := "macro-monad"
 
 宏单子 {name Lean.MacroM}`MacroM` 的能力足以实现卫生性并报告错误。
 宏展开不能直接修改环境、执行合一、检查当前局部上下文，也不能进行任何只在某个特定上下文中才有意义的操作。
-因此，同一套宏机制可以贯穿 Lean 使用，也使宏比{tech (key := "elaborators")}[精译器]更容易编写。
+因此，同一套宏机制可以贯穿 Lean 使用，也使宏比{tech (key := "elaborators")}[详译器]更容易编写。
 
 {zhdocstring Lean.MacroM Manual.ZhDocString.NotationsMacros.Core.MacroM}
 
@@ -252,7 +252,7 @@ tag := "quotation"
 %%%
 
 {deftech (key := "Quotation")}_引用_把代码标记为以 {name}`Syntax` 类型的数据表示。
-被引用的代码会被解析，但不会被精译——它必须在语法上正确，却不必有意义。
+被引用的代码会被解析，但不会被详译——它必须在语法上正确，却不必有意义。
 引用让以编程方式生成代码容易得多：无需逆向推导 Lean 解析器会产生的 {name Lean.Syntax.node}`node` 值的具体嵌套结构，而可以直接调用解析器来创建它们。
 这种方式面对语法重构也更稳健；重构可能改变解析树的内部结构，却不影响用户可见的具体语法。
 Lean 中的引用由 `` `( `` 和 `)` 包围。
@@ -288,7 +288,7 @@ in the application
   cmd1.raw
 ```
 
-引用的类型（{lean}``MacroM (TSyntax `command)``）不会用于选择结果，因为语法优先级先于精译应用。
+引用的类型（{lean}``MacroM (TSyntax `command)``）不会用于选择结果，因为语法优先级先于详译应用。
 此处，指定反引用为命令即可消除歧义，因为函数应用要求这些位置是项：
 ```lean
 example (cmd1 cmd2 : TSyntax `command) : MacroM (TSyntax `command) :=
@@ -400,7 +400,7 @@ open Lean.Elab.Tactic (TacticM)
 引用的类型不是 {name}`Syntax`，而是类型为 {lean}`m Syntax` 的单子动作。
 引用之所以是单子的，是因为它会如{ref "macro-hygiene"}[卫生性一节]所述，通过添加{tech (key := "macro scopes")}[宏作用域]和预解析标识符来实现{tech (key := "hygiene")}[卫生性]。
 要使用的具体单子是引用的隐式参数；只要某单子具有 {name}`MonadQuotation` 类型类的实例，就可以使用。
-{name}`MonadQuotation` 扩展了 {name}`MonadRef`，后者使引用能够访问宏展开器或精译器当前正在处理的语法的源位置。{name}`MonadQuotation` 还提供了向标识符添加{tech (key := "macro scopes")}[宏作用域]以及为子任务使用新宏作用域的能力。
+{name}`MonadQuotation` 扩展了 {name}`MonadRef`，后者使引用能够访问宏展开器或详译器当前正在处理的语法的源位置。{name}`MonadQuotation` 还提供了向标识符添加{tech (key := "macro scopes")}[宏作用域]以及为子任务使用新宏作用域的能力。
 支持引用的单子包括 {name}`MacroM`、{name}`TermElabM`、{name}`CommandElabM` 和 {name}`TacticM`。
 
 ```lean -show
@@ -1132,7 +1132,7 @@ macro_rules
   | `(arbitrary! (Array $_)) => throwUnsupported
 ```
 
-{lean}`List Nat` 分支精译失败，因为宏展开没有把 {keywordOf arbitrary!}`arbitrary!` 语法翻译为精译器支持的内容。
+{lean}`List Nat` 分支详译失败，因为宏展开没有把 {keywordOf arbitrary!}`arbitrary!` 语法翻译为详译器支持的内容。
 ```lean (name := arb3) +error
 #eval arbitrary! (List Nat)
 ```

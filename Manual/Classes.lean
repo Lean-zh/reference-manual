@@ -141,7 +141,7 @@ deriving DecidableEq
 
   {name}`outParam` 和 {name}`semiOutParam` {tech (key := "gadgets")}[小工具]在结构体定义中没有意义，但它们在类定义中用于控制实例搜索。
 
-虽然在类定义中允许 {keywordOf Lean.Parser.Command.declaration}`deriving` 子句，以保持类和结构体精译过程的平行，但它们并不常用，且应被视为高级特性。
+虽然在类定义中允许 {keywordOf Lean.Parser.Command.declaration}`deriving` 子句，以保持类和结构体详译过程的平行，但它们并不常用，且应被视为高级特性。
 
 :::example "非类的实例不存在"
 
@@ -250,8 +250,8 @@ C2.Monoid.mk.{u} {α : Type u}
 ```
 ::::
 
-类型类的参数可以用 {deftech (key := "gadgets")}[小工具]标记，小工具是恒等函数的特殊版本，会导致精译器对值的处理方式有所不同。
-小工具从不改变项的_含义_，但可能会让精译时的搜索过程对其采取不同的处理。
+类型类的参数可以用 {deftech (key := "gadgets")}[小工具]标记，小工具是恒等函数的特殊版本，会导致详译器对值的处理方式有所不同。
+小工具从不改变项的_含义_，但可能会让详译时的搜索过程对其采取不同的处理。
 小工具 {name}`outParam` 和 {name}`semiOutParam` 会影响{ref "instance-synth"}[实例合成]，因此它们在对应小节记录。
 
 某个类型是不是类对定义相等没有任何影响。

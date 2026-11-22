@@ -38,7 +38,7 @@ Lean 4.31.0 是一个整合性很强的版本：除了一些新的面向用户�
 
 _此亮点部分由 Juanjo Madrigal 贡献。_
 
-## `do` 符号：新循环形式和新精译器
+## `do` 符号：新循环形式和新详译器
 %%%
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-06-13_RPAR_--Highlights--do--Notation___-New-Loop-Forms-and-New-Elaborator"
 %%%
@@ -55,7 +55,7 @@ while let .ok line ← readLine? do
 
 `repeat`/`while` 循环也变得*可验证*（[#13209](https://github.com/leanprover/lean4/pull/13209)）。 `whileM` 是 `Lean.Loop.forIn` 的对应项，它承认一步展开引理 `whileM_eq`。现有的 `repeat`/`while` 循环现在可以在不更改源的情况下通过 `whileM` 进行扩展，并且随附的 `@[spec]` 定理允许 `mvcgen`/`mvcgen'` 在给定终止措施和不变量的情况下释放循环体。另请参见 [#13689](https://github.com/leanprover/lean4/pull/13689) / [#13442](https://github.com/leanprover/lean4/pull/13442) / [#13447](https://github.com/leanprover/lean4/pull/13447)。
 
-与此同时，新的 `do` 精译器（可通过 `set_option backward.do.legacy false` 访问）也在开发中：除了可扩展性之外，它已经产生了更精确、更可操作的诊断：
+与此同时，新的 `do` 详译器（可通过 `set_option backward.do.legacy false` 访问）也在开发中：除了可扩展性之外，它已经产生了更精确、更可操作的诊断：
 
 ```lean (name := newDo)
 set_option backward.do.legacy false in
@@ -67,7 +67,7 @@ example : IO Nat := do
 This `do` element and its control-flow region are dead code. Consider removing it.
 ```
 
-相反，遗留的精译器拒绝了相同的程序，但有一个更粗略的、纯粹的结构错误：
+相反，遗留的详译器拒绝了相同的程序，但有一个更粗略的、纯粹的结构错误：
 
 ```lean +error (name := oldDo)
 set_option backward.do.legacy true in
@@ -135,7 +135,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   deprecated_module "use NewModule instead" (since := "2026-03-30")
   ```
 
-- [#13108](https://github.com/leanprover/lean4/pull/13108) 添加了一个 `deprecated_syntax` 命令，该命令将语法类型标记为已弃用，并在精译已弃用的语法（包括通过宏扩展）时发出检查器警告。
+- [#13108](https://github.com/leanprover/lean4/pull/13108) 添加了一个 `deprecated_syntax` 命令，该命令将语法类型标记为已弃用，并在详译已弃用的语法（包括通过宏扩展）时发出检查器警告。
 - [#13195](https://github.com/leanprover/lean4/pull/13195) 允许将选项标记为已弃用，并在 `set_option` 使用时发出警告（由 `linter.deprecated.options` 控制）。
 
 一组相关的新检查器会警告冗余修饰符：`linter.redundantVisibility` 表示与默认值 ([#13132](https://github.com/leanprover/lean4/pull/13132)) 匹配的 `private`/`public`，`linter.redundantExpose` 表示无操作 `@[expose]`/`@[no_expose]` ([#13359](https://github.com/leanprover/lean4/pull/13359))，以及针对带有变量或无法识别的 `@[simp]` 定理的警告头部符号 ([#13325](https://github.com/leanprover/lean4/pull/13325))。
@@ -159,7 +159,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
 - [#13545](https://github.com/leanprover/lean4/pull/13545) 将捆绑编译器工具链从 LLVM 19 升级到 LLVM 22，根据基准测试，指令总体改进高达 5%。
 - [#13788](https://github.com/leanprover/lean4/pull/13788) 为已知形状的值生成专门的 `dec` 代码，[#13669](https://github.com/leanprover/lean4/pull/13669) 优化 `lean_dec_ref_cold` 冷路径。
 - [#13796](https://github.com/leanprover/lean4/pull/13796) 将 `String.compare` 简化为单个 `memcmp`，并且 [#13235](https://github.com/leanprover/lean4/pull/13235) 使用 `memcmp` 来实现 {name}`ByteArray` 相等。
-- [#13651](https://github.com/leanprover/lean4/pull/13651) 将策略配置精译系统替换为直接构造配置对象并可以完全跳过术语精译的系统；配置评估现在花费的时间大约是以前的 6.2%。新系统还支持 {tactic}`simp` （例如 `(user.optionName := …)`）的自定义配置语法和用户配置选项。
+- [#13651](https://github.com/leanprover/lean4/pull/13651) 将策略配置详译系统替换为直接构造配置对象并可以完全跳过术语详译的系统；配置评估现在花费的时间大约是以前的 6.2%。新系统还支持 {tactic}`simp` （例如 `(user.optionName := …)`）的自定义配置语法和用户配置选项。
 - Elaboration 本身对于具有许多字段的结构实例表示法 ([#13760](https://github.com/leanprover/lean4/pull/13760)) 和常见情况下的 `Expr.instantiateBetaRevRange` ([#13758](https://github.com/leanprover/lean4/pull/13758)) 来说更快。
 
 ## 库亮点
@@ -194,8 +194,8 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
 
 除了上述与透明度相关的更改外，请注意以下事项：
 
-- [#13807](https://github.com/leanprover/lean4/pull/13807) 使应用程序精译器 β-reduce 参数，同时将它们替换为以后预期的类型，与 `inferType` 和 `instantiateMVars` 一致。 *重大更改：*一些策略证明可能需要删除不必要的步骤，例如`dsimp only` 以前仅存在的步骤用于执行这些 β 减少。相关地， [#13528](https://github.com/leanprover/lean4/pull/13528) 更改元变量簿记，以便元程序不再仅仅因为分配了元变量而假设 `MVarId` 发生更改（例如，当 `change` 的唯一效果是附带赋值时，该命令不再更改 `MVarId`）；它还揭示了许多 `dsimp` 没有执行任何操作并且可以删除。
-- [#13243](https://github.com/leanprover/lean4/pull/13243) 在*作为模式*精译结构实例表示法时，不再应用结构的默认值（例如 `s matches { x := 1 }`）。*重大变更：*此类模式现在可能报告“缺少字段”错误，需要提供缺失字段或添加 `..`。
+- [#13807](https://github.com/leanprover/lean4/pull/13807) 使应用程序详译器 β-reduce 参数，同时将它们替换为以后预期的类型，与 `inferType` 和 `instantiateMVars` 一致。 *重大更改：*一些策略证明可能需要删除不必要的步骤，例如`dsimp only` 以前仅存在的步骤用于执行这些 β 减少。相关地， [#13528](https://github.com/leanprover/lean4/pull/13528) 更改元变量簿记，以便元程序不再仅仅因为分配了元变量而假设 `MVarId` 发生更改（例如，当 `change` 的唯一效果是附带赋值时，该命令不再更改 `MVarId`）；它还揭示了许多 `dsimp` 没有执行任何操作并且可以删除。
+- [#13243](https://github.com/leanprover/lean4/pull/13243) 在*作为模式*详译结构实例表示法时，不再应用结构的默认值（例如 `s matches { x := 1 }`）。*重大变更：*此类模式现在可能报告“缺少字段”错误，需要提供缺失字段或添加 `..`。
 - [#13476](https://github.com/leanprover/lean4/pull/13476) 在计算 `apply`/`rewrite` 子目标标签之前过滤分配的元变量，因此单个剩余目标现在继承输入目标的标签。 *重大更改：*依赖先前标签名称的脚本（例如 `funext` 之后的 `case h => …`）可能需要更新。
 - [#13030](https://github.com/leanprover/lean4/pull/13030) 更改级别元变量漂亮打印以使用每个定义索引。 *破坏性元编程更改：*级别漂亮打印应使用 `delabLevel` 或 `MessageData.ofLevel`； `format`/`toString` 无法访问索引，并将原始内部标识符打印为 `?_mvar.nnn`。由于索引记录分配，一些测试需要 `maxHeartbeats` 提高 20-50%。
 - [#13627](https://github.com/leanprover/lean4/pull/13627) 将 `UInt8.ofNatTruncate` 重命名为 `UInt8.ofNatClamp` （以及其他宽度变体），以便与 `UIntX` 接口的其余部分保持一致。
@@ -243,7 +243,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   提高了具有大量字段的结构实例表示法的精细化性能。它还使用结构参数的 β 减少替换，这已经是结构字段的情况。
 
 - [#13807](https://github.com/leanprover/lean4/pull/13807)
-  将应用程序精译器修改为 β 减少参数，同时将它们替换为后续参数的预期类型。这使得它与 `inferType` 和 `instantiateMVars` 一致，这两个测试版都减少了替换。特别是，此更改可确保应用程序精译器的行为就像为每个参数创建元变量并将详细参数分配给元变量一样。 **重大变化：**可能需要修改策略证明以删除不必要的步骤，例如`dsimp only` 之前用于减少 β 的步骤。
+  将应用程序详译器修改为 β 减少参数，同时将它们替换为后续参数的预期类型。这使得它与 `inferType` 和 `instantiateMVars` 一致，这两个测试版都减少了替换。特别是，此更改可确保应用程序详译器的行为就像为每个参数创建元变量并将详细参数分配给元变量一样。 **重大变化：**可能需要修改策略证明以删除不必要的步骤，例如`dsimp only` 之前用于减少 β 的步骤。
 
 - [#13808](https://github.com/leanprover/lean4/pull/13808)
   强制 Verso 文档字符串扩展在属性应用程序时应始终是元的，从而提供更好的错误消息，并确保生成的参数解析器帮助程序也是元的并且具有相同的可见性。
@@ -252,16 +252,16 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   向 `DoOps`、`splitMonadApp?` 和 `mkMonadApp` 添加两个新字段，以便 `elabDoWith` 的调用者可以使用默认 `m α` 分解无法处理的索引单子 `Measure α`（其中 `Measure : (α : Type u) → [MeasureSpace α] → Type u` 携带实例参数）。现有行为移至 `DoOps.default`。
 
 - [#13800](https://github.com/leanprover/lean4/pull/13800)
-  将 `do` 精译器的 `mkMonadicType` 重命名为 `mkMonadApp`，使其与 `DoOps` 中现有的 `mkPureApp` / `mkBindApp` 命名约定保持一致。
+  将 `do` 详译器的 `mkMonadicType` 重命名为 `mkMonadApp`，使其与 `DoOps` 中现有的 `mkPureApp` / `mkBindApp` 命名约定保持一致。
 
 - [#13780](https://github.com/leanprover/lean4/pull/13780)
-  是 #13779 的第 2 部分。它完成了配置评估元程序到内置精译器的转变。
+  是 #13779 的第 2 部分。它完成了配置评估元程序到内置详译器的转变。
 
 - [#13779](https://github.com/leanprover/lean4/pull/13779)
-  使用于配置评估元编程的命令精译器成为内置的，以避免由于解释器在运行所有内置初始化程序之前评估精译器的大部分而导致核心 Lean 中的引导 ABI 问题。 （这是第 1 部分；#13780 将在 stage0 更新后应用。）
+  使用于配置评估元编程的命令详译器成为内置的，以避免由于解释器在运行所有内置初始化程序之前评估详译器的大部分而导致核心 Lean 中的引导 ABI 问题。 （这是第 1 部分；#13780 将在 stage0 更新后应用。）
 
 - [#13762](https://github.com/leanprover/lean4/pull/13762)
-  对函数应用程序精译器进行了一些重构，并改进了 `trace.Elab.app` 跟踪。它还通过更仔细地将参数替换为函数的类型以及更改命名参数依赖抑制的实现方式来提高渐近复杂性。对于点表示法，它现在直接构建基本投影，而不是使用应用程序精译器。它修复了 η args 功能中的一个错误，即比预期更显式的参数将转换为隐式参数，并且它通过遵循主应用程序精译器的规则来改进预期的类型传播。
+  对函数应用程序详译器进行了一些重构，并改进了 `trace.Elab.app` 跟踪。它还通过更仔细地将参数替换为函数的类型以及更改命名参数依赖抑制的实现方式来提高渐近复杂性。对于点表示法，它现在直接构建基本投影，而不是使用应用程序详译器。它修复了 η args 功能中的一个错误，即比预期更显式的参数将转换为隐式参数，并且它通过遵循主应用程序详译器的规则来改进预期的类型传播。
 
 - [#13772](https://github.com/leanprover/lean4/pull/13772)
 通过在 `Config.toKey` 中包含 `Config.zetaUnused` 来关闭 https://github.com/leanprover/lean4/issues/13770 。此前，两个仅在 `zetaUnused` 方面不同的配置共享 `WHNF`/`isDefEq` 缓存键，因此可以为另一种设置返回在一种设置下执行的减少。新位位于位置 22，紧邻 `zetaHave` 上方。
@@ -279,7 +279,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   将 `--plugin` 中插件文件名和初始化函数之间的分隔符从 `:` 更改为 `=`。这可以防止与 Windows 上驱动器前缀中的 `:` 发生冲突。
 
 - [#13651](https://github.com/leanprover/lean4/pull/13651)
-  用一种更高效、支持自定义配置语法和处理的系统取代了以前的策略配置系统。在简单的基准测试中，配置评估所需的时间是以前的 6.2%。 `declare_config_elab` 命令生成一个配置精译器，现在可以直接构造配置对象；以前它依赖于 `Meta.evalExpr'`，它涉及通过完整的术语精译、编译和评估过程来运行配置。生成的配置精译器现在还能够在常见情况下进行直接 `Syntax` 评估，跳过术语精译。此外，精译器更自由地接受配置：接受具有 `optConfig` 样式配置或配置项（包括例如 `namedArgument`s）形式的任何用户定义语法。导入`Lean.Elab.ConfigEval`即可使用系统；除了 `Lean.Elab.ConfigEval.Commands` 中的文档字符串之外，请参阅此模块以获取一些文档。此外，`simp` 策略现在还具有 `(user.optionName := ...)` 用户配置选项，可以使用全局 `tactic.simp.user.optionName` 选项进行声明；使用 `getUserConfigOption` 和 `withUserConfig` 在元程序中访问和设置它们。
+  用一种更高效、支持自定义配置语法和处理的系统取代了以前的策略配置系统。在简单的基准测试中，配置评估所需的时间是以前的 6.2%。 `declare_config_elab` 命令生成一个配置详译器，现在可以直接构造配置对象；以前它依赖于 `Meta.evalExpr'`，它涉及通过完整的术语详译、编译和评估过程来运行配置。生成的配置详译器现在还能够在常见情况下进行直接 `Syntax` 评估，跳过术语详译。此外，详译器更自由地接受配置：接受具有 `optConfig` 样式配置或配置项（包括例如 `namedArgument`s）形式的任何用户定义语法。导入`Lean.Elab.ConfigEval`即可使用系统；除了 `Lean.Elab.ConfigEval.Commands` 中的文档字符串之外，请参阅此模块以获取一些文档。此外，`simp` 策略现在还具有 `(user.optionName := ...)` 用户配置选项，可以使用全局 `tactic.simp.user.optionName` 选项进行声明；使用 `getUserConfigOption` 和 `withUserConfig` 在元程序中访问和设置它们。
 
 - [#13550](https://github.com/leanprover/lean4/pull/13550)
   改进了 `checkImpossibleInstance` 函数的逻辑和性能，以检测更多不可能的参数
@@ -333,7 +333,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   修复了从内存耗尽中恢复时可能出现的损坏。
 
 - [#13613](https://github.com/leanprover/lean4/pull/13613)
-  当注册 `foo` 的模块没有明显导入到当前文件中而只是作为中间表示加载时，使精译器拒绝 `@[foo]`。以前，此类使用默默地进行了精译，但导致了命令行和服务器行为的分歧，并导致 `lake shake --fix` 在连续运行时发生翻转 (#13599)。
+  当注册 `foo` 的模块没有明显导入到当前文件中而只是作为中间表示加载时，使详译器拒绝 `@[foo]`。以前，此类使用默默地进行了详译，但导致了命令行和服务器行为的分歧，并导致 `lake shake --fix` 在连续运行时发生翻转 (#13599)。
 
 - [#13510](https://github.com/leanprover/lean4/pull/13510)
   添加了在加载时为 Lean 插件的初始化函数指定名称的功能。
@@ -350,13 +350,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   修复了私有（导入的）默认实例在公共签名中意外使用而导致后续错误的问题。
 
 - [#13574](https://github.com/leanprover/lean4/pull/13574)
-  通过在精译器之间共享更多代码，确保 Verso 文档字符串和 Verso 模块文档之间元变量行为的一致性。它还改进了防止元变量泄漏时的错误消息。
+  通过在详译器之间共享更多代码，确保 Verso 文档字符串和 Verso 模块文档之间元变量行为的一致性。它还改进了防止元变量泄漏时的错误消息。
 
 - [#13528](https://github.com/leanprover/lean4/pull/13528)
   赋予 `specialize` 策略实例化通用量词的能力，而不是使用 `specialize h (y := v)` 语法的第一个量词。它还修复了 `MVarId.assertAfter` 未记录变量别名信息的问题，以及 `MVarId.replace` 和 `MVarId.replaceLocalDecl` 在计算依赖项时未考虑元变量的问题。此外，它还修复了一些未实例化的元变量错误，包括 Infoview 策略状态假设差异中的错误。
 
 - [#13428](https://github.com/leanprover/lean4/pull/13428)
-  修复了当服务器取消重新精译时并行策略组合器（`attempt_all_par`、`first_par`）泄漏其子任务的问题。通过 `CoreM.asTask` （及其 `MetaM`/`TermElabM`/`TacticM` 变体）生成的子任务会获得一个新的 `IO.CancelToken`，它以前没有到父令牌的链接； `cancelRec` 将设置命令级令牌，但子级继续运行。
+  修复了当服务器取消重新详译时并行策略组合器（`attempt_all_par`、`first_par`）泄漏其子任务的问题。通过 `CoreM.asTask` （及其 `MetaM`/`TermElabM`/`TacticM` 变体）生成的子任务会获得一个新的 `IO.CancelToken`，它以前没有到父令牌的链接； `cancelRec` 将设置命令级令牌，但子级继续运行。
 
 - [#13569](https://github.com/leanprover/lean4/pull/13569)
   解决了 `IO.CancelToken` 上的两个审查点：
@@ -368,7 +368,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   将 `IO.CancelToken` 从 `Init.System.IO` 移动到其自己的文件 `Init.System.CancelToken`，由 `IO.Promise Unit` 而不是 `IO.Ref Bool` 支持。这可以实现非轮询取消传播：令牌的底层承诺可以直接与 `IO.waitAny` 一起使用，并且可以注册回调以在请求取消时触发。
 
 - [#13542](https://github.com/leanprover/lean4/pull/13542)
-  将新的 `do` 精译器针对典型模式错误（#2215、#8304、#10393）产生的包罗万象的“语法匹配中不支持的模式”错误替换为来自常规模式变量收集器的正确诊断（例如“无效模式：需要用 `[match_pattern]` 标记的构造函数或常量”、“不明确的模式，使用完全限定名称”），指向有问题的模式。
+  将新的 `do` 详译器针对典型模式错误（#2215、#8304、#10393）产生的包罗万象的“语法匹配中不支持的模式”错误替换为来自常规模式变量收集器的正确诊断（例如“无效模式：需要用 `[match_pattern]` 标记的构造函数或常量”、“不明确的模式，使用完全限定名称”），指向有问题的模式。
 
 - [#13359](https://github.com/leanprover/lean4/pull/13359)
   添加 `linter.redundantExpose` 选项（默认 `true`），当 `@[expose]` 或 `@[no_expose]` 属性无效时发出警告：
@@ -387,7 +387,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   概括了 `do` 块中的 `while` 语法，以便条件可以是任何 `doIfCond`，与 `if` 已接受的条件形式相同。因此，除了 `while cond do …` 和 `while h : cond do …` 之外，现在还支持 `while let pat := e do …` 和 `while let pat ← e do …`。之前单独的 `doWhile` 和 `doWhileH` 解析器及其附带的宏被统一为一个 `doWhile` 解析器，其宏委托给现有的 `doIf` 脱糖。
 
 - [#13523](https://github.com/leanprover/lean4/pull/13523)
-允许策略宏和精译器选择在失败时不自动回退到以前的宏/elab。 `throwUnsupportedSyntax` 不受影响。
+允许策略宏和详译器选择在失败时不自动回退到以前的宏/elab。 `throwUnsupportedSyntax` 不受影响。
 
 - [#13363](https://github.com/leanprover/lean4/pull/13363)
   将 `whnfMatcher` 中从 `.reducible` 到 `.instances` 的透明度凹凸替换为 `canUnfoldAtMatcher` 中的显式允许列表。以前，在减少匹配判别式时，`whnfMatcher` 将展开所有 `implicitReducible` 定义和所有 `fromClass` 投影。这使得不可能在不默默影响匹配减少行为的情况下将定义标记为 `implicit_reducible` 。
@@ -407,7 +407,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   当预期结果类型与 `PUnit` 不统一时，将 `unreachable!` 追加到 `break`-less `repeat` 的扩展中。然后，延续具有多态值，因此无需用户编写填充符即可推断出封闭的 do 块的结果类型，并且 `ControlInfo` 表示无中断 `repeat` 可以诚实地报告 `noFallthrough` — 后续元素上的死代码警告现在是可操作的。
 
 - [#13507](https://github.com/leanprover/lean4/pull/13507)
-  将 `do` 精译器发出的 `Pure.pure` / `Bind.bind` 应用程序公开为可插入闭包，因此外部表面语法（例如索引单子的 `ido` 表示法）可以在发出备用常量时重用完整的 `do` 机制。
+  将 `do` 详译器发出的 `Pure.pure` / `Bind.bind` 应用程序公开为可插入闭包，因此外部表面语法（例如索引单子的 `ido` 表示法）可以在发出备用常量时重用完整的 `do` 机制。
 
 - [#13491](https://github.com/leanprover/lean4/pull/13491)
   修复了 do-block `match` 的 `ControlInfo` 推论：匹配臂的折叠从 `ControlInfo.pure` 开始（默认为 `numRegularExits := 1`、`noFallthrough := false`），但 `alternative` 与 `numRegularExits` 和 `noFallthrough` 相加，因此折叠标识为 `{ numRegularExits := 0, noFallthrough := true }`。由于基地错误，一个手臂全部为 `break`/`continue`/`return` 的 `match` 报告了 `numRegularExits = 1` 和 `noFallthrough = false`，抑制了比赛后继续的死代码警告。该修复更正了 `InferControlInfo.lean` 中的推理处理程序和 `elabDoMatchCore` 中的折叠。
@@ -416,13 +416,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   将 `ControlInfo` 的死码信号一分为二。 `numRegularExits` 现在纯粹是语法上的：块将其延续连接到详细表达式中的次数，由 `withDuplicableCont` 作为连接点复制触发器 (`> 1`) 使用。新的 `noFallthrough : Bool` 断言封闭序列中的下一个 doElem 在语义上是不相关的； `false` 没有断言。不变式：`numRegularExits = 0 → noFallthrough`；反之则不成立。 `sequence` 派生 `noFallthrough := a.noFallthrough || b.noFallthrough` （并无条件聚合语法字段）； `alternative` 将其派生为 `a.noFallthrough && b.noFallthrough`。 `withDuplicableCont` 和 `ControlLifter.ofCont` 中的死代码警告门现在读取 `noFallthrough`。
 
 - [#13494](https://github.com/leanprover/lean4/pull/13494)
-阻止 `repeat` 推理处理程序报告 `numRegularExits := 0` 对于无中断主体。对于无中断的 `repeat` ，循环永远不会正常终止，因此 `0` 在语义上看起来更准确，但循环表达式仍然具有类型 `m Unit` ，并且循环后的 do 块的延续是携带该类型的。报告 `0` 会使精译器将该延续标记为死代码，但用户无法删除类型正确的它 — 除非封闭的 do 块的单子结果类型恰好是 `Unit`。将 `numRegularExits` 固定在 `1` （匹配 `for ... in`）可以消除这些虚假警告。
+阻止 `repeat` 推理处理程序报告 `numRegularExits := 0` 对于无中断主体。对于无中断的 `repeat` ，循环永远不会正常终止，因此 `0` 在语义上看起来更准确，但循环表达式仍然具有类型 `m Unit` ，并且循环后的 do 块的延续是携带该类型的。报告 `0` 会使详译器将该延续标记为死代码，但用户无法删除类型正确的它 — 除非封闭的 do 块的单子结果类型恰好是 `Unit`。将 `numRegularExits` 固定在 `1` （匹配 `for ... in`）可以消除这些虚假警告。
 
 - [#13489](https://github.com/leanprover/lean4/pull/13489)
   修复了当存在没有标题的文档注释时 Verso Docstrings 中的嵌套级别被遗忘的错误。
 
 - [#13486](https://github.com/leanprover/lean4/pull/13486)
-  修复 `inferControlInfoSeq` 和 `ControlInfo.sequence` 以继续聚合 `breaks`/`continues`/`returnsEarly`/`reassigns` 过去的 `ControlInfo` 报告 `numRegularExits := 0` 的元素。以前，分析在这些元素处短路，因此推断信息中缺少任何尾随 `return`/`break`/`continue` 。精译框架仅在语法上跳过顶级 `return`/`break`/`continue` 的后续 doElem；对于每个其他 `numRegularExits == 0` 情况（例如，分支全部终止的 `match`/`if`/`try`，或没有 `break` 的 `repeat`），精译器会继续访问延续，然后 for/match 精译器会使用 `Early returning ... but the info said there is no early return` 触发其不变检查。通过此更改，推断的信息与精译器实际看到的内容相匹配，这也消除了对 #13479 中引入的 `repeat` 上的 `numRegularExits := 1` 解决方法的需要。
+  修复 `inferControlInfoSeq` 和 `ControlInfo.sequence` 以继续聚合 `breaks`/`continues`/`returnsEarly`/`reassigns` 过去的 `ControlInfo` 报告 `numRegularExits := 0` 的元素。以前，分析在这些元素处短路，因此推断信息中缺少任何尾随 `return`/`break`/`continue` 。详译框架仅在语法上跳过顶级 `return`/`break`/`continue` 的后续 doElem；对于每个其他 `numRegularExits == 0` 情况（例如，分支全部终止的 `match`/`if`/`try`，或没有 `break` 的 `repeat`），详译器会继续访问延续，然后 for/match 详译器会使用 `Early returning ... but the info said there is no early return` 触发其不变检查。通过此更改，推断的信息与详译器实际看到的内容相匹配，这也消除了对 #13479 中引入的 `repeat` 上的 `numRegularExits := 1` 解决方法的需要。
 
 - [#13477](https://github.com/leanprover/lean4/pull/13477)
   修复了 #13475 中引入的基准回归：`eqnOptionsExt`
@@ -432,7 +432,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   `src/Lean/Meta` — 恢复性能（
   `build/profile/blocked (unaccounted) wall-clock` 板凳移动 +33%
   回到基线）。 `.local` 在这里是安全的，因为 `saveEqnAffectingOptions`
-  仅在顶级 `def` 精译和下游读者期间调用
+  仅在顶级 `def` 详译和下游读者期间调用
   查看导入状态；合并非主分支上的修改
   完成后进入主分支。
 
@@ -457,7 +457,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   为 `doRepeat` 添加内置 `doElem_control_info` 处理程序。只要我们有`repeat`的宏，它就无效。
 
 - [#13434](https://github.com/leanprover/lean4/pull/13434)
-  命名 `repeat` 语法 (`doRepeat`) 并在旧版和新版 do-精译器中为其安装专用的精译器。目前，两者都扩展为 `for _ in Loop.mk do ...`，与 `Init.While` 中现有的后备宏相同。
+  命名 `repeat` 语法 (`doRepeat`) 并在旧版和新版 do-详译器中为其安装专用的详译器。目前，两者都扩展为 `for _ in Loop.mk do ...`，与 `Init.While` 中现有的后备宏相同。
 
 - [#13389](https://github.com/leanprover/lean4/pull/13389)
   向 `addInstance` 添加了两项验证检查，为实例声明中的常见错误提供早期反馈：
@@ -470,13 +470,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   修复 `processDefDeriving` 以将 `meta` 属性传播到通过增量派生派生的实例，以便 `public meta section` 内的 `deriving BEq` 生成元实例。以前，派生的 `instBEqFoo` 未标记元，并且 LCNF 可见性检查器拒绝在别名上使用 `==` 的元定义 - 这是在将 verso 升级到 v4.30.0-rc1 时出现的。
 
 - [#13404](https://github.com/leanprover/lean4/pull/13404)
-  修复了 #12846，当 do 元素的延续具有不匹配的单子结果类型时，新的 do 精译器会产生令人困惑的错误。这些错误在位置（例如，指向 `let x ← value` 的值而不是 `let` 关键字）和内容（例如，提及用户从未编写过的 `PUnit.unit` ）上都具有误导性。
+  修复了 #12846，当 do 元素的延续具有不匹配的单子结果类型时，新的 do 详译器会产生令人困惑的错误。这些错误在位置（例如，指向 `let x ← value` 的值而不是 `let` 关键字）和内容（例如，提及用户从未编写过的 `PUnit.unit` ）上都具有误导性。
 
 - [#13420](https://github.com/leanprover/lean4/pull/13420)
   修复了在构造函数名称带有宏作用域的宏作用域内定义 `coinductive` 谓词时出现的崩溃。现有的防护仅检查宏作用域的声明名称，缺少在宏引用内生成构造函数标识符并因此携带宏作用域的情况。这导致 `removeFunctorPostfixInCtor` 在宏范围编码的 `Name.num` 组件上出现崩溃。
 
 - [#13413](https://github.com/leanprover/lean4/pull/13413)
-为 do 块添加内部 `skip` 语法，供 `if` 和 `unless` 精译器使用，以替换隐式 else 分支中的 `pure PUnit.unit` 。这为精译器提供了一个专用的语法节点来附加更好的错误消息和位置信息，而不是合成 `pure PUnit.unit` ，后者会将内部细节泄漏到面向用户的错误中。
+为 do 块添加内部 `skip` 语法，供 `if` 和 `unless` 详译器使用，以替换隐式 else 分支中的 `pure PUnit.unit` 。这为详译器提供了一个专用的语法节点来附加更好的错误消息和位置信息，而不是合成 `pure PUnit.unit` ，后者会将内部细节泄漏到面向用户的错误中。
 
 - [#13391](https://github.com/leanprover/lean4/pull/13391)
   在调用 `decLevel` 之前，在 `getDecLevel` 和 `getDecLevel?` 中添加关卡实例化和规范化。
@@ -485,13 +485,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   使 `structure` 的 `deriving Inhabited` 处理程序能够从结构父级继承 `Inhabited` 实例，使用与类父级相同的机制。这修复了 #9815 引入的回归，该回归失去了为表示为子对象字段的父级应用 `Inhabited` 实例的能力。有了这个 PR，现在它适用于层次结构中的所有父母。
 
 - [#13399](https://github.com/leanprover/lean4/pull/13399)
-  修复了 #12827，将鼠标悬停在 `for h : x in xs do` 中的 `for` 循环变量 `x` 和 `h` 上，在新的 do 精译器中没有显示类型信息。该修复在 `elabDoFor` 中的 `withLocalDeclsD` 引入循环变量和成员身份证明绑定器后添加了 `Term.addLocalVarInfo` 调用。
+  修复了 #12827，将鼠标悬停在 `for h : x in xs do` 中的 `for` 循环变量 `x` 和 `h` 上，在新的 do 详译器中没有显示类型信息。该修复在 `elabDoFor` 中的 `withLocalDeclsD` 引入循环变量和成员身份证明绑定器后添加了 `Term.addLocalVarInfo` 调用。
 
 - [#13397](https://github.com/leanprover/lean4/pull/13397)
-  改进了当 `do` 精译器生成在 `withDuplicableCont` 中失败 `checkedAssign` 的格式不正确的表达式时的错误报告。以前，失败被默默地丢弃，使得诊断 `do` 精译器中的错误变得困难。现在抛出一个描述性错误，显示连接点右侧及其未能分配到的元变量。
+  改进了当 `do` 详译器生成在 `withDuplicableCont` 中失败 `checkedAssign` 的格式不正确的表达式时的错误报告。以前，失败被默默地丢弃，使得诊断 `do` 详译器中的错误变得困难。现在抛出一个描述性错误，显示连接点右侧及其未能分配到的元变量。
 
 - [#13396](https://github.com/leanprover/lean4/pull/13396)
-  修复了#12768，当绑定延续的结果类型在定义上但在语法上不独立于绑定变量时，新的 `do` 精译器产生了“声明有自由变量”内核错误。该修复将结果类型元变量的创建移至 `withLocalDecl` 之前，因此统一器必须减少依赖性。
+  修复了#12768，当绑定延续的结果类型在定义上但在语法上不独立于绑定变量时，新的 `do` 详译器产生了“声明有自由变量”内核错误。该修复将结果类型元变量的创建移至 `withLocalDecl` 之前，因此统一器必须减少依赖性。
 
 - [#13325](https://github.com/leanprover/lean4/pull/13325)
   在注册 `@[simp]` 定理时添加警告，该定理的左侧在判别树中具有有问题的头符号：
@@ -569,7 +569,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   构造函数出现在归纳类型定义中的顺序。
 
 - [#13243](https://github.com/leanprover/lean4/pull/13243)
-  更改在模式中使用时结构实例符号的精译（例如 `s matches { x := 1, y := [] }`），以便结构的默认值不用于精译模式。其动机是默认值经常导致令人惊讶的过于特定的模式。现在它会报告“字段丢失”错误。可以使用 `{ x := 1, .. }` 省略号表示法来抑制该错误，其行为与以前相同。漂亮的打印机也经过修改以与此功能保持同步。 **重大更改：** 使用结构实例表示法的模式可能需要缺少字段或添加 `..`（视情况而定）。
+  更改在模式中使用时结构实例符号的详译（例如 `s matches { x := 1, y := [] }`），以便结构的默认值不用于详译模式。其动机是默认值经常导致令人惊讶的过于特定的模式。现在它会报告“字段丢失”错误。可以使用 `{ x := 1, .. }` 省略号表示法来抑制该错误，其行为与以前相同。漂亮的打印机也经过修改以与此功能保持同步。 **重大更改：** 使用结构实例表示法的模式可能需要缺少字段或添加 `..`（视情况而定）。
 
 - [#13195](https://github.com/leanprover/lean4/pull/13195)
   添加了对将选项标记为已弃用的支持。当通过 `set_option` 使用已弃用的选项时，会发出警告（由 `linter.deprecated.options` 控制）。
@@ -578,16 +578,16 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
 在 `do` 块 `let` 和 `have` 声明中添加了对 let 配置选项（`(eq := h)`、`+nondep`、`+usedOnly`、`+zeta`）的支持，与术语级别 `let`/`have` 中可用的行为相匹配。配置选项被 `let mut` 拒绝，因为它们与可变绑定不兼容。 `+postponeValue` 和 `+generalize` 也在 `do` 块中被拒绝。
 
 - [#13250](https://github.com/leanprover/lean4/pull/13250)
-  扩展 `doLet`、`doLetElse`、`doLetArrow` 和 `doHave` 解析器以接受 `letConfig`（例如 `(eq := h)`、`+nondep`、`+usedOnly`、`+zeta`），匹配术语级别 `let`/`have` 的语法。精译器被调整以处理移位的语法索引，但尚未处理配置；这将在 stage0 更新后的后续 PR 中完成，允许使用正确的引用模式。
+  扩展 `doLet`、`doLetElse`、`doLetArrow` 和 `doHave` 解析器以接受 `letConfig`（例如 `(eq := h)`、`+nondep`、`+usedOnly`、`+zeta`），匹配术语级别 `let`/`have` 的语法。详译器被调整以处理移位的语法索引，但尚未处理配置；这将在 stage0 更新后的后续 PR 中完成，允许使用正确的引用模式。
 
 - [#13245](https://github.com/leanprover/lean4/pull/13245)
-  扩展了点函数表示法 (`.f`) 的Lean语法，以添加对显式模式 (`@.f`)、显式宇宙 (`.f.{u,v}`) 以及两者同时 (`@.f.{u,v}`) 的支持。这还包括对涉及重载函数的错误的修复，该错误用于对函数未精译的声明发出错误的弃用警告。
+  扩展了点函数表示法 (`.f`) 的Lean语法，以添加对显式模式 (`@.f`)、显式宇宙 (`.f.{u,v}`) 以及两者同时 (`@.f.{u,v}`) 的支持。这还包括对涉及重载函数的错误的修复，该错误用于对函数未详译的声明发出错误的弃用警告。
 
 - [#13232](https://github.com/leanprover/lean4/pull/13232)
   修复了编译在索引归纳类型上使用 `casesOn` 的相互递归定义时出现的崩溃（例如 `Vect`）。 `WF.Unfold` 中的 `splitMatchOrCasesOn` 函数断言 `matcherInfo.numDiscrs = 1`，但对于索引类型，casesOn 递归器具有多个判别式（索引 + 大前提）。该修复使用最后一个判别式（大前提）并让 `cases` 策略自动处理索引判别式。
 
 - [#13002](https://github.com/leanprover/lean4/pull/13002)
-  添加 `deprecated_module` 命令，将当前模块标记为已弃用。当另一个模块导入已弃用的模块时，在精译期间会发出警告，建议替换导入。
+  添加 `deprecated_module` 命令，将当前模块标记为已弃用。当另一个模块导入已弃用的模块时，在详译期间会发出警告，建议替换导入。
 
 - [#13205](https://github.com/leanprover/lean4/pull/13205)
   修复 `FirstTokens.seq (.optTokens s) .unknown` 以返回 `.unknown`。这种情况会发生，例如当可选（第一个标记为 `.optTokens s`）后跟解析器类别（第一个标记为 `.unknown`）时。以前 `FirstTokens.seq` 返回 `.optTokens s`，忽略了可选值可能为空并且解析器类别可能具有任何第一个标记的事实。这里正确的行为是返回 `.unknown`，这表明第一个标记可以是任何东西。
@@ -599,7 +599,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
   在语言服务器中。
 
 - [#13108](https://github.com/leanprover/lean4/pull/13108)
-  添加 `deprecated_syntax` 命令，将语法类型标记为已弃用。当精译已弃用的语法（术语、策略或命令）时，会发出检查器警告。当宏定义在其扩展中使用不推荐使用的语法时，在引用预检查期间也会发出警告。
+  添加 `deprecated_syntax` 命令，将语法类型标记为已弃用。当详译已弃用的语法（术语、策略或命令）时，会发出检查器警告。当宏定义在其扩展中使用不推荐使用的语法时，在引用预检查期间也会发出警告。
 
 - [#13219](https://github.com/leanprover/lean4/pull/13219)
   将 `hasAssignableMVar`、`hasAssignableLevelMVar` 和 `isLevelMVarAssignable` 从 `MetavarContext.lean` 移动到新的 `Lean.Meta.HasAssignableMVar` 模块，将它们从通用 `[Monad m] [MonadMCtx m]` 函数更改为 `MetaM` 函数。这使得可以在递归遍历中添加 `checkSystem` 调用，从而确保在非常昂贵的计算过程中进行取消和心跳检查。
@@ -775,7 +775,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___31___0-_LPAR_2026-0
 消息日志，当线路格式改变时，这会中断。
 
 - [#13430](https://github.com/leanprover/lean4/pull/13430)
-使一个空的`by`块在后台运行`try?`并显示其建议，同时仍然产生通常的未解决目标诊断。隐式的`try?`仅提供信息——除了发出消息之外，它不会改变精译行为。行为由新选项`tactic.tryOnEmptyBy`控制，目前默认禁用；将其设置为 `true` 以选择加入。默认值可能会在未来版本中翻转。
+使一个空的`by`块在后台运行`try?`并显示其建议，同时仍然产生通常的未解决目标诊断。隐式的`try?`仅提供信息——除了发出消息之外，它不会改变详译行为。行为由新选项`tactic.tryOnEmptyBy`控制，目前默认禁用；将其设置为 `true` 以选择加入。默认值可能会在未来版本中翻转。
 
 - [#13699](https://github.com/leanprover/lean4/pull/13699)
 添加了新的 `grind` 配置选项 `genLocal`，用于控制

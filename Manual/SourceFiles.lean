@@ -237,7 +237,7 @@ tag := "module-headers"
 %%%
 
 
-文件头列出在当前源文件之前需要精译的源文件。
+文件头列出在当前源文件之前需要详译的源文件。
 这些源文件中的声明在当前源文件中可见。
 
 
@@ -826,21 +826,21 @@ This module should use {keywordOf Lean.Parser.Module.import}`public meta import`
 
 
 
-# 精译后的模块
+# 详译后的模块
 %%%
 tag := "module-contents"
 %%%
 
 
-Lean 在精译一个源文件时，最终会得到一个 {tech (key := "environment")}[环境]。
+Lean 在详译一个源文件时，最终会得到一个 {tech (key := "environment")}[环境]。
 该环境包括本文件声明的常量、{tech (key := "inductive type")}[归纳类型]、{tech (key := "theorems")}[定理]、{tech (key := "type class")}[类型类]、{tech (key := "instance")}[实例]及其它所有声明，还有用于记录各种数据（如 {tech (key := "simp set")}[simp 集]、命名空间别名、{tech (key := "documentation comment")}[文档注释]）的辅助表。
 如果文件包含模块，环境还会记录哪些信息是公开或私有的，以及定义在哪个阶段可用。
 
 
 Lean 处理源文件时，命令会不断向环境中添加内容。
-精译完成后，环境会被序列化为一个 {deftech (key := "olean")}[`.olean` 文件]，其中既包含环境，也包含环境所需运行时对象的压缩堆区。
+详译完成后，环境会被序列化为一个 {deftech (key := "olean")}[`.olean` 文件]，其中既包含环境，也包含环境所需运行时对象的压缩堆区。
 这意味着被导入的源文件无需重新执行所有命令即可加载。
-精译模块所得的环境会被序列化为三个 {tech (key := "olean")}[`.olean` 文件]，分别保存环境中的私有信息、公开信息和服务器信息。
+详译模块所得的环境会被序列化为三个 {tech (key := "olean")}[`.olean` 文件]，分别保存环境中的私有信息、公开信息和服务器信息。
 服务器信息包括 API 文档和定义的源码位置等数据；它们只在使用 Lean 语言服务器时需要，无需随公开信息一起加载。
 
 # Module System Errors and Patterns

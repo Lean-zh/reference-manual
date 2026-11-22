@@ -42,8 +42,8 @@ file := "Linters-and-Warnings"
 tag := "linters-editor"
 %%%
 
-交互使用 Lean 时，每个{tech (key := "command")}[命令]经过{tech (key := "Lean elaborator")}[精译]后，都会运行代码检查器。
-检查器在单独线程上运行，因此其警告可能在该命令处理完成、精译已进入下一条命令后才到达。
+交互使用 Lean 时，每个{tech (key := "command")}[命令]经过{tech (key := "Lean elaborator")}[详译]后，都会运行代码检查器。
+检查器在单独线程上运行，因此其警告可能在该命令处理完成、详译已进入下一条命令后才到达。
 
 :::paragraph
 代码检查警告具有标准格式。
@@ -117,7 +117,7 @@ tag := "linting-workflows"
 %%%
 
 除在模块开发期间对各个命令提供反馈外，代码检查器也可以应用于包级别。
-模块精译时，检查警告会保存在其{tech (key := ".olean files")}[`.olean` 文件]中，以供重放。
+模块详译时，检查警告会保存在其{tech (key := ".olean files")}[`.olean` 文件]中，以供重放。
 对包进行代码检查，除收集这些交互结果外，还能运行{deftech (key := "environment linters")}_环境代码检查器_；它们报告导入一组模块后所得环境中的潜在问题，而非源文件本身的问题。
 
 ## 代码检查器的种类
@@ -129,7 +129,7 @@ tag := "kinds-of-linters"
 检查器在两种上下文中运行：
 : 交互式代码检查器
 
-  检查单个 Lean 文件时，在 Lean 精译器和语言服务器的上下文中运行。
+  检查单个 Lean 文件时，在 Lean 详译器和语言服务器的上下文中运行。
   启用对应选项后，Lean 会调用这些检查器。
 
 : 环境代码检查器
@@ -151,7 +151,7 @@ tag := "kinds-of-linters"
 : 有状态检查器
 
   有状态检查器是一类特殊的命令检查器，可以在相邻命令之间修改共享状态。
-  它们可以检查文件结构等非局部不变量，同时在整个文件精译完毕前就提供反馈。
+  它们可以检查文件结构等非局部不变量，同时在整个文件详译完毕前就提供反馈。
 :::
 
 
@@ -354,7 +354,7 @@ open Lean Elab Command
 {name}`addLinter` 保存一个新命令检查器，必须在 {keywordOf Lean.Parser.Command.initialize}`initialize` 块中运行。
 在{tech (key := "module")}[模块]中使用时，{keywordOf Lean.Parser.Command.initialize}`initialize` 块必须位于{tech (key := "meta phase")}[元阶段]。
 
-每条命令精译后都会运行命令检查器，与文件剩余部分的精译并发执行。
+每条命令详译后都会运行命令检查器，与文件剩余部分的详译并发执行。
 检查器的 {name Lean.Elab.Command.Linter.run}`run` 函数应用于命令语法，所在上下文可访问命令的信息树。
 检查器对环境所作的修改会被丢弃，但新消息日志条目、代码操作及{ref "code-quality-metrics"}[代码质量度量]会被保存。
 :::
@@ -489,10 +489,10 @@ tag := "module-linters"
 ```lean -show
 open Lean Elab Command
 ```
-模块检查器在每个模块精译完成后运行。
+模块检查器在每个模块详译完成后运行。
 模块检查器的类型为 {name}`Lean.Elab.Command.ModuleLinter`；该结构体具有类型为 {lean}`Array Syntax → CommandElabM Unit` 的 {name ModuleLinter.run}`run` 函数。
 调用时会将该模块中的所有顶层命令传给此函数。
-由于整个模块精译完毕后才调用检查器，警告要到精译末尾才会出现。
+由于整个模块详译完毕后才调用检查器，警告要到详译末尾才会出现。
 
 与命令检查器不同，模块检查器不能访问命令的信息树，也不能保存代码操作。
 不过，它们可以访问模块的最终环境。
@@ -513,7 +513,7 @@ open Lean Elab Command
 ::::leanModules (moduleRoot := Limit)
 模块 `Limit.Linter` 包含一个模块检查器，在模块声明过多时发出警告。
 上限由选项值决定。
-虽然警告附着于首个超出限制的声明，但由于由模块检查器实现，它要到整个文件精译完成后才会出现。
+虽然警告附着于首个超出限制的声明，但由于由模块检查器实现，它要到整个文件详译完成后才会出现。
 ```leanModule (moduleName := Limit.Linter)
 module
 public meta import Lean.Linter.Basic
@@ -581,14 +581,14 @@ tag := "stateful-linters"
 open Lean Elab Command
 ```
 
-与命令检查器一样，每条命令精译后都会调用有状态检查器。
+与命令检查器一样，每条命令详译后都会调用有状态检查器。
 它们同样可以访问命令的信息树与环境。
 不同之处在于，它们并不独立于此前命令的检查结果。
 相反，它们具有在整个模块中累积的状态。
 因此可以检查非局部性质，并在违规发生后立即发出警告，而无需等待文件剩余部分处理完毕。
 
 此外，有状态检查器分为“早期”和“晚期”两个阶段运行。
-命令精译完成后，先运行所有有状态检查器的早期阶段，再运行所有晚期阶段。
+命令详译完成后，先运行所有有状态检查器的早期阶段，再运行所有晚期阶段。
 这样就可以协作：早期阶段可以计算多个检查器的晚期阶段要使用的数据。
 早期阶段是可选的，许多有用的有状态检查器并没有早期阶段。
 通过注册检查器返回的句柄，有状态检查器不仅可以读取自己的已保存状态，也可以读取其他任何有状态检查器的状态。
@@ -731,11 +731,11 @@ Lake 构建项目后，其内置检查器会遍历各库目标的根模块，导
 
 与其他检查器一样，环境检查器由选项控制。
 与检查器本身不同，选项声明必须被传递导入。
-控制环境检查器的选项会被特别注册，并在精译期间保存其值；因此检查器能从导入环境中取得这些值，包括使用 {keywordOf Lean.Parser.Command.in}`in` 局部设置的值。
+控制环境检查器的选项会被特别注册，并在详译期间保存其值；因此检查器能从导入环境中取得这些值，包括使用 {keywordOf Lean.Parser.Command.in}`in` 局部设置的值。
 
 定义环境检查器的步骤如下：
 1. 在一个模块中，于{tech (key := "meta phase")}[元阶段]注册控制该检查器的公开选项。
-   在 {keywordOf Lean.Parser.Command.initialize}`initialize` 块中运行 {name Lean.Linter.addEnvLinterOption}`addEnvLinterOption`，指示 Lean 在精译期间跟踪该选项值。
+   在 {keywordOf Lean.Parser.Command.initialize}`initialize` 块中运行 {name Lean.Linter.addEnvLinterOption}`addEnvLinterOption`，指示 Lean 在详译期间跟踪该选项值。
    每个需要使用此检查器的模块都应传递导入该模块。
    初始化块必须在元阶段运行。
 2. 在第二个模块中定义检查器本身。

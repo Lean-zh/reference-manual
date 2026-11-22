@@ -32,13 +32,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___9___0-_LPAR_2024-07
   * [#4061](https://github.com/leanprover/lean4/pull/4061) 默认将通过良基递归定义的函数标记为 `@[irreducible]`，
     这应能阻止对此类定义进行代价高昂且往往无益的展开（见下方破坏性变更）。
 * **增量化**
-  * [#3940](https://github.com/leanprover/lean4/pull/3940) 将增量精译扩展到声明内部的多个步骤：
+  * [#3940](https://github.com/leanprover/lean4/pull/3940) 将增量详译扩展到声明内部的多个步骤：
     定义头部、主体以及策略。
 
     [录屏](https://github.com/leanprover/lean4/assets/109126/c9d67b6f-c131-4bc3-a0de-7d63eaf1bfc9)。
   * [250994](https://github.com/leanprover/lean4/commit/250994166ce036ab8644e459129f51ea79c1c2d2)
     和 [67338b](https://github.com/leanprover/lean4/commit/67338bac2333fa39a8656e8f90574784e4c23d3d)
-    添加了 `@[incremental]` 属性，用于标记某个精译器支持增量精译。
+    添加了 `@[incremental]` 属性，用于标记某个详译器支持增量详译。
   * [#4259](https://github.com/leanprover/lean4/pull/4259) 通过确保仅以受支持的方式进入增量命令与策略，提高了稳健性。
   * [#4268](https://github.com/leanprover/lean4/pull/4268) 为 `:= by` 添加了特殊处理，使策略块中的游离 token 不会妨碍增量化。
   * [#4308](https://github.com/leanprover/lean4/pull/4308) 为 `have` 策略加入增量支持。
@@ -118,21 +118,21 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___9___0-_LPAR_2024-07
       simp -- `foo` is still applied with `index := true`
     ```
   * [#4274](https://github.com/leanprover/lean4/pull/4274) 防止内部 `match` 方程定理出现在 simp 跟踪中。
-  * [#4177](https://github.com/leanprover/lean4/pull/4177) 和 [#4359](https://github.com/leanprover/lean4/pull/4359) 让 `simp` 在策略状态处于恢复模式时，即便某条 simp 引理无法精译，也能继续执行。
+  * [#4177](https://github.com/leanprover/lean4/pull/4177) 和 [#4359](https://github.com/leanprover/lean4/pull/4359) 让 `simp` 在策略状态处于恢复模式时，即便某条 simp 引理无法详译，也能继续执行。
   * [#4341](https://github.com/leanprover/lean4/pull/4341) 修复了对格式错误的定理语法施加 `@[simp]` 时的 panic。
   * [#4345](https://github.com/leanprover/lean4/pull/4345) 修复了 `simp` 错误使用用户指定反向定理的正向版本的问题。
   * [#4352](https://github.com/leanprover/lean4/pull/4352) 为生成的 congruence 定理的固定参数补上了缺失的 `dsimp` 化简。
   * [#4362](https://github.com/leanprover/lean4/pull/4362) 改进了 `simp` 的跟踪消息，使其中的常量可以悬停。
-* **精译**
+* **详译**
   * [#4046](https://github.com/leanprover/lean4/pull/4046) 让 subst 记法（`he ▸ h`）即便在没有期望类型时，也会尝试双向重写。
   * [#3328](https://github.com/leanprover/lean4/pull/3328) 为 autoparam 中的标识符提供支持（例如 `(h : x = y := by exact rfl)` 中的 `rfl`）。
-  * [#4096](https://github.com/leanprover/lean4/pull/4096) 修改了 `let` 和 `have` 中类型的精译方式，要求类型中的任何策略都必须先求值后再继续，从而提升性能。
-  * [#4215](https://github.com/leanprover/lean4/pull/4215) 确保表达式树精译器会对整个算术表达式采用计算出的 “max type”。
-  * [#4267](https://github.com/leanprover/lean4/pull/4267) 让 cases 签名的精译错误即便在主体存在解析错误时也会显示出来。
+  * [#4096](https://github.com/leanprover/lean4/pull/4096) 修改了 `let` 和 `have` 中类型的详译方式，要求类型中的任何策略都必须先求值后再继续，从而提升性能。
+  * [#4215](https://github.com/leanprover/lean4/pull/4215) 确保表达式树详译器会对整个算术表达式采用计算出的 “max type”。
+  * [#4267](https://github.com/leanprover/lean4/pull/4267) 让 cases 签名的详译错误即便在主体存在解析错误时也会显示出来。
   * [#4368](https://github.com/leanprover/lean4/pull/4368) 改进了数值字面量无法合成 `OfNat` 实例时的错误消息，
     包括当该数值的期望类型可能是命题时给出专门的警告消息。
   * [#4643](https://github.com/leanprover/lean4/pull/4643) 修复了一个会导致嵌套错误消息和信息树消失的问题，其原因是在复用时没有恢复快照子树。
-  * [#4657](https://github.com/leanprover/lean4/pull/4657) 按快照计算错误抑制，因此即便后面还有解析错误，精译错误也能显示出来（[RFC #3556](https://github.com/leanprover/lean4/issues/3556)）。
+  * [#4657](https://github.com/leanprover/lean4/pull/4657) 按快照计算错误抑制，因此即便后面还有解析错误，详译错误也能显示出来（[RFC #3556](https://github.com/leanprover/lean4/issues/3556)）。
 * **元编程**
   * [#4167](https://github.com/leanprover/lean4/pull/4167) 新增 `Lean.MVarId.revertAll`，用于回退所有自由变量。
   * [#4169](https://github.com/leanprover/lean4/pull/4169) 新增 `Lean.MVarId.ensureNoMVar`，用于确保目标的 target 中不含表达式元变量。
@@ -245,7 +245,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___9___0-_LPAR_2024-07
 * **归纳类型**
   * [#3591](https://github.com/leanprover/lean4/pull/3591) 修复了索引可能被错误提升为参数的问题。
   * [#3398](https://github.com/leanprover/lean4/pull/3398) 修复了单射性定理生成器中的一个错误。
-  * [#4342](https://github.com/leanprover/lean4/pull/4342) 修复了带实例参数的互归纳类型的精译。
+  * [#4342](https://github.com/leanprover/lean4/pull/4342) 修复了带实例参数的互归纳类型的详译。
 * **诊断与性能分析**
   * [#3986](https://github.com/leanprover/lean4/pull/3986) 添加了 `trace.profiler.useHeartbeats` 选项，用于把 `trace.profiler.threshold` 从按毫秒切换为按 heartbeat 计。
   * [#4082](https://github.com/leanprover/lean4/pull/4082) 让 `set_option diagnostics true` 会报告内核诊断信息。
@@ -361,7 +361,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___9___0-_LPAR_2024-07
 * 以下不再是 simp 引理：
   `List.length_pos`（[#4172](https://github.com/leanprover/lean4/pull/4172)）、
   `Option.bind_eq_some`（[#4314](https://github.com/leanprover/lean4/pull/4314)）。
-* 由于对何种精译问题可以推迟施加了新的限制，`let` 和 `have` 中的类型（包括表达式形式与策略形式）现在可能精译失败（[#4096](https://github.com/leanprover/lean4/pull/4096)）。
+* 由于对何种详译问题可以推迟施加了新的限制，`let` 和 `have` 中的类型（包括表达式形式与策略形式）现在可能详译失败（[#4096](https://github.com/leanprover/lean4/pull/4096)）。
   特别地，嵌入在类型中的策略将不再利用 `let x : type := value; body` 这类表达式里 `value` 的类型。
 * 通过良基递归定义的函数现在默认会被标记为 `@[irreducible]`（[#4061](https://github.com/leanprover/lean4/pull/4061)）。
   现有那些依赖定义相等成立的证明（例如 `rfl`）可以

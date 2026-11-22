@@ -75,12 +75,12 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___12___0-_LPAR_2024-1
   * [#5149](https://github.com/leanprover/lean4/pull/5149) 改进了 `arg n`，使其能够处理子单例实例参数。
 
 * [#5044](https://github.com/leanprover/lean4/pull/5044) 上游合入了 `#time` 命令。
-* [#5079](https://github.com/leanprover/lean4/pull/5079) 让 `#check` 和 `#reduce` 对精译后的项进行类型检查。
+* [#5079](https://github.com/leanprover/lean4/pull/5079) 让 `#check` 和 `#reduce` 对详译后的项进行类型检查。
 
 * **增量化**
-  * [#4974](https://github.com/leanprover/lean4/pull/4974) 修复了一个回归：此前不会中断旧文档版本的精译。
+  * [#4974](https://github.com/leanprover/lean4/pull/4974) 修复了一个回归：此前不会中断旧文档版本的详译。
   * [#5004](https://github.com/leanprover/lean4/pull/5004) 修复了一个性能回归。
-  * [#5001](https://github.com/leanprover/lean4/pull/5001) 在声明带有 `where` 子句时禁用增量化主体精译。
+  * [#5001](https://github.com/leanprover/lean4/pull/5001) 在声明带有 `where` 子句时禁用增量化主体详译。
   * [#5018](https://github.com/leanprover/lean4/pull/5018) 为 ilean 生成在命令行上启用了 infotree。
   * [#5040](https://github.com/leanprover/lean4/pull/5040) 和 [#5056](https://github.com/leanprover/lean4/pull/5056) 改进了信息树的性能。
   * [#5090](https://github.com/leanprover/lean4/pull/5090) 在 `case .. | ..` 策略中禁用增量化。
@@ -105,7 +105,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___12___0-_LPAR_2024-1
 * **变量引入**
   * [#5206](https://github.com/leanprover/lean4/pull/5206) 记录了 `include` 目前只作用于定理。
 
-* **精译**
+* **详译**
   * [#4926](https://github.com/leanprover/lean4/pull/4926) 修复了一个 bug：autoparam 错误此前会关联到错误的源码位置。
   * [#4833](https://github.com/leanprover/lean4/pull/4833) 修复了 cdot 匿名函数（例如 `(· + ·)`）在处理歧义记法时的问题。它会为参数编号，因此该示例现在展开为 `fun x1 x2 => x1 + x2`，而不是 `fun x x_1 => x + x_1`。
   * [#5037](https://github.com/leanprover/lean4/pull/5037) 增强了用于证明数组索引未越界的策略。
@@ -143,7 +143,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___12___0-_LPAR_2024-1
 
 ````markdown
 
-* [#4976](https://github.com/leanprover/lean4/pull/4976) 引入了 `@[app_delab]`，这是一个用于为特定常量创建反精译器的宏。语法 `@[app_delab ident]` 会将 `ident` 解析为其常量名 `name`，然后展开为 `@[delab app.name]`。
+* [#4976](https://github.com/leanprover/lean4/pull/4976) 引入了 `@[app_delab]`，这是一个用于为特定常量创建反详译器的宏。语法 `@[app_delab ident]` 会将 `ident` 解析为其常量名 `name`，然后展开为 `@[delab app.name]`。
 * [#4982](https://github.com/leanprover/lean4/pull/4982) 修复了一个 bug：美观打印器此前假设结构体投影一定类型正确（这类项可能出现在类型不匹配错误中）。同时改进了结构体 `#print` 输出的可悬停性。
 * [#5218](https://github.com/leanprover/lean4/pull/5218) 和 [#5239](https://github.com/leanprover/lean4/pull/5239) 添加了调试选项 `pp.exprSizes`。当其为 true 时，每个美观打印表达式前都会带上 `[size a/b/c]`，其中 `a` 是不共享时的大小，`b` 是实际大小，`c` 是最大可能共享时的大小。
 
@@ -267,7 +267,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___12___0-_LPAR_2024-1
   * [#4897](https://github.com/leanprover/lean4/pull/4897) 改进了诊断结果的显示。
 * **其他修复或改进**
   * [#4921](https://github.com/leanprover/lean4/pull/4921) 清理了 `Expr.betaRev`。
-  * [#4940](https://github.com/leanprover/lean4/pull/4940) 通过避免直接写 stdout 修复了测试；在精译和报告分别由不同线程执行的情况下，直接写 stdout 现在并不可靠。
+  * [#4940](https://github.com/leanprover/lean4/pull/4940) 通过避免直接写 stdout 修复了测试；在详译和报告分别由不同线程执行的情况下，直接写 stdout 现在并不可靠。
   * [#4955](https://github.com/leanprover/lean4/pull/4955) 记录了 `stderrAsMessages` 现在在命令行上也默认开启。
   * [#4647](https://github.com/leanprover/lean4/pull/4647) 调整了 macOS 上构建的文档。
   * [#4987](https://github.com/leanprover/lean4/pull/4987) 让普通 mvar 赋值在 `instantiateMVars` 中优先于延迟赋值。通常延迟赋值元变量不会被直接赋值，但在出错时 Lean 会给未赋值的元变量赋上 `sorry`。

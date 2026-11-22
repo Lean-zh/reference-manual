@@ -30,7 +30,7 @@ shortContextTitle := "Type System"
 
 
 {deftech (key := "terms")}_项_，也称为{deftech (key := "expressions")}_表达式_，是 Lean 核心语言中最基本的语义单元。
-它们由用户编写的语法经过{tech (key := "elaborator")}[精译器]生成。
+它们由用户编写的语法经过{tech (key := "elaborator")}[详译器]生成。
 Lean 的类型系统将各项和它们的_类型(type)_关联起来，而类型本身也是项。
 类型可以被看作是表示一个集合，而项表示该集合中的具体元素。
 如果某个项根据 Lean 的类型论规则有一个类型，则称它是{deftech (key := "well-typed")}_良型的_（well-typed）。

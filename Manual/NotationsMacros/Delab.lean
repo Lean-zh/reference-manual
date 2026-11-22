@@ -30,7 +30,7 @@ tag := "unexpand-and-delab"
 file := "Extending-Lean___s-Output"
 %%%
 
-用新语法扩展 Lean，并用宏和精译器实现这种新语法，能让用户更方便地向 Lean 表达想法。
+用新语法扩展 Lean，并用宏和详译器实现这种新语法，能让用户更方便地向 Lean 表达想法。
 不过，Lean 是一个_交互式_定理证明器：它给出的反馈也同样必须便于理解。
 语法扩展不仅应当用于_输入_，也应当用于_输出_。
 
@@ -43,14 +43,14 @@ file := "Extending-Lean___s-Output"
   宏通过翻译用旧语法实现新语法，把新特性_展开_为既有特性的编码。
   与宏一样，{deftech (key := "unexpanders")}_逆展开器_ 会把 {lean}`Syntax` 翻译成 {lean}`Syntax`；与宏不同的是，它们会把这些编码变换回新的扩展形式。
 
-: 反精译器
+: 反详译器
 
-  反精译器是 {tech (key := "elaborators")}[精译器] 的逆过程。
-  精译器会把 {lean}`Syntax` 翻译成核心类型论的 {lean}`Expr`，而 {deftech (key := "delaborators")}_反精译器_ 则会把 {lean}`Expr` 翻译成 {lean}`Syntax`。
+  反详译器是 {tech (key := "elaborators")}[详译器] 的逆过程。
+  详译器会把 {lean}`Syntax` 翻译成核心类型论的 {lean}`Expr`，而 {deftech (key := "delaborators")}_反详译器_ 则会把 {lean}`Expr` 翻译成 {lean}`Syntax`。
 :::
 
-在显示一个 {name}`Expr` 之前，系统会先对它做反精译，再做反展开。
-反精译器会跟踪其输出源自原始 {name}`Expr` 的哪个位置；这个位置信息被编码到结果语法的 {name Lean.SourceInfo}`SourceInfo` 中。
+在显示一个 {name}`Expr` 之前，系统会先对它做反详译，再做反展开。
+反详译器会跟踪其输出源自原始 {name}`Expr` 的哪个位置；这个位置信息被编码到结果语法的 {name Lean.SourceInfo}`SourceInfo` 中。
 正如宏展开会自动用与原始语法位置对应的合成源码信息来标注结果语法一样，逆展开机制也会保留结果语法与底层 {name}`Expr` 的关联。
 这种关联使 Lean 的交互功能能够在 {tech (key := "proof states")}[证明状态] 和诊断信息中显示结果语法时，提供与之相关的进一步信息。
 
@@ -248,7 +248,7 @@ some [1 🚩 2, 3, 4, 5]
 ::::::::
 
 
-# 反精译器
+# 反详译器
 %%%
 tag := "delaborators"
 %%%
@@ -257,21 +257,21 @@ tag := "delaborators"
 open Lean.PrettyPrinter.Delaborator (DelabM Delab)
 open Lean (Term)
 ```
-反精译器的类型是 {lean}`Lean.PrettyPrinter.Delaborator.Delab`，它是 {lean}`Lean.PrettyPrinter.Delaborator.DelabM Term` 的缩写。
-与逆展开器不同，反精译器并不是按普通函数来实现的。
-这样做是为了更容易正确实现它们：单子 {name}`DelabM` 会跟踪当前正在反精译的表达式位置，从而使反精译机制能够给结果语法打上相应标注。
+反详译器的类型是 {lean}`Lean.PrettyPrinter.Delaborator.Delab`，它是 {lean}`Lean.PrettyPrinter.Delaborator.DelabM Term` 的缩写。
+与逆展开器不同，反详译器并不是按普通函数来实现的。
+这样做是为了更容易正确实现它们：单子 {name}`DelabM` 会跟踪当前正在反详译的表达式位置，从而使反详译机制能够给结果语法打上相应标注。
 
-反精译器通过 {attr}`delab` 属性注册。
-内部有一张表，把 {name}`Expr` 各个构造子的名字（不带命名空间）映射到反精译器。
-此外，系统还会查询名字 `app.`﻿$`c`，以寻找常量 $`c` 的应用所对应的反精译器；也会查询名字 `mdata.`﻿$`k`，以寻找元数据中只含单个键 $`k` 的 {name}`Expr.mdata` 构造子所对应的反精译器。
+反详译器通过 {attr}`delab` 属性注册。
+内部有一张表，把 {name}`Expr` 各个构造子的名字（不带命名空间）映射到反详译器。
+此外，系统还会查询名字 `app.`﻿$`c`，以寻找常量 $`c` 的应用所对应的反详译器；也会查询名字 `mdata.`﻿$`k`，以寻找元数据中只含单个键 $`k` 的 {name}`Expr.mdata` 构造子所对应的反详译器。
 
-:::syntax attr (title := "反精译器注册")
-{attr}`delab` 属性会为所指明的 {lean}`Expr` 构造子或元数据键注册一个反精译器。
+:::syntax attr (title := "反详译器注册")
+{attr}`delab` 属性会为所指明的 {lean}`Expr` 构造子或元数据键注册一个反详译器。
 ```grammar
 delab $_:ident
 ```
 
-{keyword}`app_delab ` 属性会在当前 {tech (key := "section scope")}[作用域] 中对常量名完成 {tech (key := "resolve")}[解析] 后，为其应用注册反精译器。
+{keyword}`app_delab ` 属性会在当前 {tech (key := "section scope")}[作用域] 中对常量名完成 {tech (key := "resolve")}[解析] 后，为其应用注册反详译器。
 ```grammar
 app_delab $_:ident
 ```
@@ -283,8 +283,8 @@ open Lean.PrettyPrinter.Delaborator.SubExpr
 ```
 :::paragraph
 单子 {name}`DelabM` 是一个 {tech (key := "reader monad")}[读取器单子]，其中包含对当前 {lean}`Expr` 位置的访问能力。
-递归反精译时，不是把某个子表达式显式传给另一个函数，而是通过调整读取器单子所跟踪的位置来完成。
-在反精译器中处理子表达式时，最重要的一些函数位于命名空间 `Lean.PrettyPrinter.Delaborator.SubExpr` 中：
+递归反详译时，不是把某个子表达式显式传给另一个函数，而是通过调整读取器单子所跟踪的位置来完成。
+在反详译器中处理子表达式时，最重要的一些函数位于命名空间 `Lean.PrettyPrinter.Delaborator.SubExpr` 中：
  * {name}`getExpr` 取回当前表达式以供分析。
  * {name}`withAppFn` 把当前位置调整为应用中的函数位置。
  * {name}`withAppArg` 把当前位置调整为应用中的实参位置。
@@ -301,7 +301,7 @@ open Lean.PrettyPrinter.Delaborator.SubExpr
 ::::draft
 :::planned 122
 
- * 反精译示例与组合子参考
+ * 反详译示例与组合子参考
  * 漂亮打印
  * 括号器
 :::

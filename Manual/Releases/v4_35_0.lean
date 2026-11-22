@@ -334,7 +334,7 @@ Hint: Add `+typeChanged`:
  * - 将依赖包的构建输出上传缓存
    - 先运行 `lake build -o <file> --package <name>`，再运行 `lake cache put <file> --package=<name>`（[#15141](https://github.com/leanprover/lean4/pull/15141)）。
  * - 收集检查器与自定义检查的代码质量数据
-   - `lake lint --code-quality` 现在也报告检查器在精译期间记录的度量（[#14748](https://github.com/leanprover/lean4/pull/14748)、[#14933](https://github.com/leanprover/lean4/pull/14933)），并运行以 `@[package_code_quality_check]` 注册的检查，包括由 `--checks` 传入的模块中的检查（[#14716](https://github.com/leanprover/lean4/pull/14716)）。
+   - `lake lint --code-quality` 现在也报告检查器在详译期间记录的度量（[#14748](https://github.com/leanprover/lean4/pull/14748)、[#14933](https://github.com/leanprover/lean4/pull/14933)），并运行以 `@[package_code_quality_check]` 注册的检查，包括由 `--checks` 传入的模块中的检查（[#14716](https://github.com/leanprover/lean4/pull/14716)）。
 :::
 
 另一项变更无需用户操作：依赖现在以单个修订版本的部分 Git 克隆获取，减少下载量（[#14782](https://github.com/leanprover/lean4/pull/14782)）。
@@ -420,7 +420,7 @@ tag := "Manual-Releases-v4_35_0-Language"
   移除 `Array Syntax` 到 `SepArray sep` 及反向的强制转换，改为提供保留分隔符 `SourceInfo` 的 `TSepArray ks sep` 到 `SepArray sep` 转换，修复此前转换会丢失分隔符源码信息的问题。
 
 - [#15133](https://github.com/leanprover/lean4/pull/15133)
-  将 InfoTree 与 SnapshotTree 工具从服务器领域移到精译领域。
+  将 InfoTree 与 SnapshotTree 工具从服务器领域移到详译领域。
 
 - [#15090](https://github.com/leanprover/lean4/pull/15090)
   为 `do` 记法添加擦除状态：`erased x := e`、`erased mut x := e` 和 `erased x ← act` 声明仅供验证的变量，循环 `invariant` 子句与断言可以读取它们，而编译代码中只保留占位值。
@@ -491,10 +491,10 @@ tag := "Manual-Releases-v4_35_0-Language"
   为格论中的（余）归纳谓词添加强（余）归纳证明原理。`coinductive_fixpoint` 生成的 `strong_coinduct` 加强 `coinduct`：假设中候选谓词的各次出现都与余归纳谓词自身作析取，使余归纳证明在重新进入该谓词时即可结束。对偶地，`inductive_fixpoint` 得到 `strong_induct`，其归纳假设额外提供属于该谓词的事实；相互定义（含混合定义）得到 `strong_mutual_induct`，按各分量选择联结词。生成原理的结论现在也会 β-归约，例如使用 `star_ind tr q₁ q₂ → pred q₁`，而非 `(fun q₁ => star_ind tr q₁ q₂) q₁ → pred q₁`。
 
 - [#14909](https://github.com/leanprover/lean4/pull/14909)
-  修复 `inductive T : Sort u | a | b` 等 sort 多态归纳类型的精译，此前会报 `` Unknown constant `T.ctorIdx` ``。同时修复 `set_option genCtorIdx false` 时的同类问题。
+  修复 `inductive T : Sort u | a | b` 等 sort 多态归纳类型的详译，此前会报 `` Unknown constant `T.ctorIdx` ``。同时修复 `set_option genCtorIdx false` 时的同类问题。
 
 - [#14350](https://github.com/leanprover/lean4/pull/14350)
-  强制单元素集合记法中的元素对嵌套应用实参等续行进行缩进，否则与结构体记法的重叠会令读者及即将提供的格式化器困惑，后者甚至必须等待精译才能判断。
+  强制单元素集合记法中的元素对嵌套应用实参等续行进行缩进，否则与结构体记法的重叠会令读者及即将提供的格式化器困惑，后者甚至必须等待详译才能判断。
 
 - [#14861](https://github.com/leanprover/lean4/pull/14861)
   为 `coinductive`、`inductive` 谓词声明添加 `monotonicity_by` 子句，当自动 `monotonicity` 搜索失败时，可用显式策略块证明底层不动点函子的单调性。该子句像 `decreasing_by` 一样直接进入策略模式，可以附在相互定义组的单个成员上，包括混合 `inductive`/`coinductive` 定义：
@@ -520,10 +520,10 @@ tag := "Manual-Releases-v4_35_0-Language"
   确保 `DiscrTree` 操作会折叠变为空的 trie 节点。
 
 - [#14860](https://github.com/leanprover/lean4/pull/14860)
-  使 `do` 块中的 `invariant`、`decreasing`、`assert` 无需 `open Std.WP` 即可精译，与契约的 `requires`、`ensures` 子句一致。
+  使 `do` 块中的 `invariant`、`decreasing`、`assert` 无需 `open Std.WP` 即可详译，与契约的 `requires`、`ensures` 子句一致。
 
 - [#14858](https://github.com/leanprover/lean4/pull/14858)
-  移除 `ensures` 子句的匹配分支形式。除此以外，契约所有子句（`requires`、`ensures`、`assert`、`invariant`、`decreasign`）都按 `fun` 的参数列方式精译，包括 `ensures (lo, hi) => lo ≤ hi` 这样的元组模式。
+  移除 `ensures` 子句的匹配分支形式。除此以外，契约所有子句（`requires`、`ensures`、`assert`、`invariant`、`decreasign`）都按 `fun` 的参数列方式详译，包括 `ensures (lo, hi) => lo ≤ hi` 这样的元组模式。
 
 - [#14854](https://github.com/leanprover/lean4/pull/14854)
   多个构造器匹配时让 `constructor` 发出警告，并添加保留旧行为、静默应用首个匹配构造器的 `constructor!`。
@@ -538,7 +538,7 @@ tag := "Manual-Releases-v4_35_0-Language"
   为 `def` 契约添加写在 `requires` 前的 `given` 子句，绑定契约的逻辑变量，并使其在 `requires`、`ensures` 中可见。
 
 - [#14748](https://github.com/leanprover/lean4/pull/14748)
-  添加从检查器收集代码质量度量的基础设施。精译期间记录的条目保存在模块 `.olean` 文件中，构建工具随后无需重新精译即可收集各模块条目。
+  添加从检查器收集代码质量度量的基础设施。详译期间记录的条目保存在模块 `.olean` 文件中，构建工具随后无需重新详译即可收集各模块条目。
 
 - [#14816](https://github.com/leanprover/lean4/pull/14816)
   当 `@[deprecated]` 指定的替代声明本身已弃用时发出警告；若替代项另有替代项，建议直接弃用为最终声明。可用 `set_option linter.deprecated.deprecatedTarget false` 禁用此检查。
@@ -833,7 +833,7 @@ tag := "Manual-Releases-v4_35_0-Tactics"
   引入新的 `grind`/`sym` 模式策略 `bv_decide_push`，可在证明任意位置对至今已内部化到 `grind` 状态的全部内容运行预处理，并将结果保存到目标状态，加快后续 `bv_decide` 或 `bv_decide_push` 调用。在许多子目标共享同样假设且预处理占比高的基准中，可提速两倍或更多。注意它**尚未**实现增量 SAT 求解。
 
 - [#14765](https://github.com/leanprover/lean4/pull/14765)
-  使文件中标注 `@[spec]` 的定理可以相互并行精译；此前每次这样的标注都会等待证明完成，阻塞精译。
+  使文件中标注 `@[spec]` 的定理可以相互并行详译；此前每次这样的标注都会等待证明完成，阻塞详译。
 
 - [#14757](https://github.com/leanprover/lean4/pull/14757)
   修改 `bv_decide` 在 grind 模式中收集事实的两点行为：
@@ -976,7 +976,7 @@ tag := "Manual-Releases-v4_35_0-Pretty-Printing"
   新增无需挑战的 `lake challenge` 变体 `lake check`，构建当前项目默认目标、导出并通过内核重放结果，对任何非标准公理使用报错。
 
 - [#15015](https://github.com/leanprover/lean4/pull/15015)
-  新增两个属于 `precompileModules` 部分功能的配置选项：`lean_lib` 的 `precompileLibrary`，以及全部 Lean 配置（可在 `package`、`lean_lib`、`lean_exe` 设置）的 `precompileImports`。后者编译模块导入而非模块本身；前者为导入方编译整个库，但库模块精译时不编译自己的导入。
+  新增两个属于 `precompileModules` 部分功能的配置选项：`lean_lib` 的 `precompileLibrary`，以及全部 Lean 配置（可在 `package`、`lean_lib`、`lean_exe` 设置）的 `precompileImports`。后者编译模块导入而非模块本身；前者为导入方编译整个库，但库模块详译时不编译自己的导入。
 
 - [#15042](https://github.com/leanprover/lean4/pull/15042)
   修复 `moreServerOptions` 仅应用于包外模块（如编辑临时文件）而未应用于包内模块的 Lake 问题。
@@ -985,7 +985,7 @@ tag := "Manual-Releases-v4_35_0-Pretty-Printing"
   将 `lake challenge` 作为 `comparator` 前端分发，大幅简化设置。`landrun` 仍是硬性要求，且无关闭沙箱模式，因此目前仅适用于 Linux。
 
 - [#14933](https://github.com/leanprover/lean4/pull/14933)
-  使 `lake lint --code-quality` 输出检查器精译期间记录的代码质量条目。通过 `Lean.Linter.logCodeQualityEntryIf` 记录的条目归属于对应检查器选项名，受 `--lint-only` 筛选；`Lean.Linter.logCodeQualityEntry` 条目不归属特定检查器，总会输出，检查器选择标志无法抑制。禁用记录检查器（如 `--linters=-linter.foo`）会在精译时抑制归属条目；多个检查目标共享的模块只贡献一次条目。
+  使 `lake lint --code-quality` 输出检查器详译期间记录的代码质量条目。通过 `Lean.Linter.logCodeQualityEntryIf` 记录的条目归属于对应检查器选项名，受 `--lint-only` 筛选；`Lean.Linter.logCodeQualityEntry` 条目不归属特定检查器，总会输出，检查器选择标志无法抑制。禁用记录检查器（如 `--linters=-linter.foo`）会在详译时抑制归属条目；多个检查目标共享的模块只贡献一次条目。
 
 - [#14902](https://github.com/leanprover/lean4/pull/14902)
   修复某导入同时是 `import all` 又通过 `meta import` 传递到达时，Lake 从模块 setup 漏掉导入的问题。`import all` 抑制后续 `meta import`，使仅经后者可达的模块未包含在传给 lean 的 setup 中。

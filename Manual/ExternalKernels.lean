@@ -36,7 +36,7 @@ htmlSplit := .never
 %%%
 
 Lean 既是具有强大自动化能力的证明助手，也是一门可扩展、功能完备的编程语言。
-然而，所有能在 Lean 中证明的定理都会由{tech (key := "elaborator")}[精译器]转换到一个小得多的{ref "type-system"}[核心类型论]中。
+然而，所有能在 Lean 中证明的定理都会由{tech (key := "elaborator")}[详译器]转换到一个小得多的{ref "type-system"}[核心类型论]中。
 Lean {tech (key := "kernel")}[内核]是用于检查该核心理论的小型、健壮的检查器。
 
 如{ref "validating-proofs"}[验证 Lean 证明一章]所述，Lean 的设计允许独立实现的内核检查其核心理论。
@@ -224,7 +224,7 @@ file := "Expressions"
 tag := "Lean-__________________--____________--Lean-____________--_________"
 %%%
 
-精译后代码中可能出现的每个 {name}`Lean.Expr` 构造器都有对应的 JSON 表示。
+详译后代码中可能出现的每个 {name}`Lean.Expr` 构造器都有对应的 JSON 表示。
 自由变量和元变量不会出现在导出文件中。
 没有预定义的表达式。
 
@@ -345,7 +345,7 @@ tag := "Lean-__________________--____________--Lean-____________--______-2"
 %%%
 
 核心类型论中的每种声明都有对应的 JSON 表示。
-有时，多种 Lean 声明会精译为同一种底层表示；{ref "structures"}[结构体]和{ref "inductive-types"}[归纳类型]就是一个例子。
+有时，多种 Lean 声明会详译为同一种底层表示；{ref "structures"}[结构体]和{ref "inductive-types"}[归纳类型]就是一个例子。
 这种情况下只使用一种表示。
 
 ### 公理

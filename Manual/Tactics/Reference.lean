@@ -1171,14 +1171,14 @@ file := "Control Flow"
 :::
 
 
-# 项精译后端
+# 项详译后端
 %%%
 tag := "tactic-ref-term-helpers"
 file := "Term Elaboration Backends"
 %%%
 
 
-这些策略在项的精译过程中使用，以解决期间产生的待证目标。
+这些策略在项的详译过程中使用，以解决期间产生的待证目标。
 
 :::tactic tacticDecreasing_with_
 :::

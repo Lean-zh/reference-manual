@@ -65,7 +65,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___8___0-_LPAR_2024-06
   现在无需写出 `termination_by arr.size - i` 也能识别。
   * [#3630](https://github.com/leanprover/lean4/pull/3630) 让 `termination_by?` 在不需要时不再使用 `sizeOf`
   * [#3652](https://github.com/leanprover/lean4/pull/3652) 改进了 `termination_by` 语法。
-  * [#3658](https://github.com/leanprover/lean4/pull/3658) 修改了终止性参数的精译方式。
+  * [#3658](https://github.com/leanprover/lean4/pull/3658) 修改了终止性参数的详译方式。
   * [#3665](https://github.com/leanprover/lean4/pull/3665) 重构了 GuessLex，使其能推断更复杂的终止性参数
   * [#3666](https://github.com/leanprover/lean4/pull/3666) 能推断出如 `xs.size - i` 这样的终止性参数
 * [#3629](https://github.com/leanprover/lean4/pull/3629),
@@ -150,7 +150,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___8___0-_LPAR_2024-06
   * [#3725](https://github.com/leanprover/lean4/pull/3725) 修复了带未使用分支的索引归纳类型的 `Ord` deriving 处理器。
   * [#3893](https://github.com/leanprover/lean4/pull/3893) 提升了自动派生 `Ord` 实例的性能。
   * [#3771](https://github.com/leanprover/lean4/pull/3771) 修改了策略宏失败时的错误报告，并改进了 `rfl` 的错误消息。
-  * [#3745](https://github.com/leanprover/lean4/pull/3745) 修复了当字段记法的对象是可选参数时，广义字段记法的精译。
+  * [#3745](https://github.com/leanprover/lean4/pull/3745) 修复了当字段记法的对象是可选参数时，广义字段记法的详译。
   * [#3799](https://github.com/leanprover/lean4/pull/3799) 让诸如 `universe`、`variable`、`namespace` 等命令要求其参数出现在更靠后的列中。
     那些可选解析 `ident` 或可解析任意多个 `ident` 的命令通常都应要求 `ident` 使用 `colGt`。
     这可避免把命令中的拼写错误误解释成标识符。
@@ -165,9 +165,9 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___8___0-_LPAR_2024-06
   * [#3968](https://github.com/leanprover/lean4/pull/3968) 改进了 `@[deprecated]` 属性，新增 `(since := "<date>")` 字段。
   * [#3768](https://github.com/leanprover/lean4/pull/3768) 让 `#print` 命令显示结构体字段。
   * [#3974](https://github.com/leanprover/lean4/pull/3974) 让 `exact?%` 的行为更像 `by exact?` 而不是 `by apply?`。
-  * [#3994](https://github.com/leanprover/lean4/pull/3994) 让 `he ▸ h` 记法的精译更可预测。
+  * [#3994](https://github.com/leanprover/lean4/pull/3994) 让 `he ▸ h` 记法的详译更可预测。
   * [#3991](https://github.com/leanprover/lean4/pull/3991) 调整了 `decreasing_trivial` 宏的透明性。
-  * [#4092](https://github.com/leanprover/lean4/pull/4092) 提升了 `binop%` 与 `binrel%` 表达式树精译器的性能。
+  * [#4092](https://github.com/leanprover/lean4/pull/4092) 提升了 `binop%` 与 `binrel%` 表达式树详译器的性能。
 * **文档：** [#3748](https://github.com/leanprover/lean4/pull/3748), [#3796](https://github.com/leanprover/lean4/pull/3796),
   [#3800](https://github.com/leanprover/lean4/pull/3800), [#3874](https://github.com/leanprover/lean4/pull/3874),
   [#3863](https://github.com/leanprover/lean4/pull/3863), [#3862](https://github.com/leanprover/lean4/pull/3862),

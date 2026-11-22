@@ -86,7 +86,7 @@ def resolveNamespace (n : Lean.Name) : Lean.MacroM (List Lean.Name) :=
 
 注意，此函数不会触发与保留名称关联的动作。Lean 存在保留名称；例如，定义 `foo`
 会为陈述 `foo` 等于其定义的定理保留名称 `foo.def`，而与 `foo.def` 关联的动作会自动证明
-该定理。在宏层面，名称会被解析，但动作不会执行；这些动作由精译器在把 `Syntax`
+该定理。在宏层面，名称会被解析，但动作不会执行；这些动作由详译器在把 `Syntax`
 转换为 `Expr` 时执行。
 -/
 def resolveGlobalName (n : Lean.Name) : Lean.MacroM (List (Lean.Name × List String)) :=
@@ -97,7 +97,7 @@ end Macro
 namespace PrettyPrinter
 
 /--
-尝试在反精译的后处理步骤中逆转宏展开的函数。它不如任意反精译器通用，
+尝试在反详译的后处理步骤中逆转宏展开的函数。它不如任意反详译器通用，
 但无需导入 `Lean` 即可声明，并由 `[app_unexpander]` 属性使用。
 -/
 abbrev Unexpander := _root_.Lean.PrettyPrinter.Unexpander

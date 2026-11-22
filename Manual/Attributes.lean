@@ -34,7 +34,7 @@ htmlSplit := .never
 它们既可以作为{ref "declaration-modifiers"}[声明修饰符]添加，也可以用 {keywordOf Lean.Parser.Command.attribute}`attribute` 命令添加。
 
 属性可以在编译期表中将信息与声明关联起来（包括{tech (key := "custom simp sets")}[自定义 simp 集]、{tech (key := "macros")}[宏]和{tech (key := "instances")}[实例]），可以对定义施加额外要求（例如，当定义的类型不是类型类时拒绝它），也可以生成额外代码。
-与项、命令和策略的{tech (key := "macros")}[宏]及自定义{tech (key := "elaborators")}[精译器]一样，属性的{tech (key := "syntax category")}[语法类别] `attr` 也被设计为可扩展的；有一张表将每个扩展映射到解释它的编译期程序。
+与项、命令和策略的{tech (key := "macros")}[宏]及自定义{tech (key := "elaborators")}[详译器]一样，属性的{tech (key := "syntax category")}[语法类别] `attr` 也被设计为可扩展的；有一张表将每个扩展映射到解释它的编译期程序。
 
 属性以{deftech (key := "attribute instances")}_属性实例_的形式应用；属性实例将一个作用域指示符与一个属性配成一对。
 它们既可以出现在作为声明修饰符的属性中，也可以出现在独立的 {keywordOf Lean.Parser.Command.attribute}`attribute` 命令中。

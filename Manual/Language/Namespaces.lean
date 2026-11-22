@@ -31,7 +31,7 @@ tag := "namespaces"
 除了整理命名，命名空间还对 {ref "language-extension"}[语法扩展]、{ref "attributes"}[属性] 以及 {ref "type-classes"}[类型类实例] 进行分组。
 
 
-命名空间与 {tech (key := "modules")}[模块] 是正交的：模块是一起进行精译、编译和加载的代码单元，但模块名和它所提供的名称之间并无必要的关联。
+命名空间与 {tech (key := "modules")}[模块] 是正交的：模块是一起进行详译、编译和加载的代码单元，但模块名和它所提供的名称之间并无必要的关联。
 模块可以包含任意命名空间下的名字，并且分层模块的嵌套结构与分层命名空间之间没有联系。
 
 
@@ -119,7 +119,7 @@ end
 HotDrink.tea : HotDrink
 ```
 
-如果直接在 `HotDrink` 命名空间中定义函数，该函数体会在当前命名空间为 `HotDrink` 的情况下进行精译。
+如果直接在 `HotDrink` 命名空间中定义函数，该函数体会在当前命名空间为 `HotDrink` 的情况下进行详译。
 这时构造子都在作用域内：
 ```lean
 def HotDrink.ofString? : String → Option HotDrink
@@ -386,7 +386,7 @@ export $_ ($_*)
 ```
 
 内部实现上，导出的名字会注册成其目标的别名。
-在 {tech (key := "kernel")}[内核] 看来，只有原始名字存在；{tech (key := "elaborator")}[精译器] 在 {tech (key := "resolve")}[解析] 标识符到名字的过程中负责处理别名。
+在 {tech (key := "kernel")}[内核] 看来，只有原始名字存在；{tech (key := "elaborator")}[详译器] 在 {tech (key := "resolve")}[解析] 标识符到名字的过程中负责处理别名。
 :::
 
 

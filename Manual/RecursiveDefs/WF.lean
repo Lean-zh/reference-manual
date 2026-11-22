@@ -54,7 +54,7 @@ termination_by $[$_:ident* =>]? $term
 
 :::example "通过反复减法定义除法"
 除法可以刻画为“除数能从被除数中减去多少次”。
-这个操作不能用结构递归来精译，因为减法不是模式匹配。
+这个操作不能用结构递归来详译，因为减法不是模式匹配。
 不过 `n` 的值确实会在每次递归调用时减小，因此可以用良基递归来为这种“反复减法求除法”的定义提供正当性。
 
 ```lean
@@ -683,7 +683,7 @@ tag := "mutual-well-founded-recursion"
 
 Lean 支持用 {tech (key := "well-founded recursion")}[良基递归] 来定义 {tech (key := "mutually recursive")}[互递归] 函数。
 互递归既可以通过 {tech (key := "mutual block")}[互递归块] 引入，也可能来自 {keywordOf Lean.Parser.Term.letrec}`let rec` 表达式和 {keywordOf Lean.Parser.Command.declaration}`where` 代码块。
-互良基递归的规则，会应用到由互递归组的{ref "mutual-syntax"}[精译步骤]所得、经过提升后且实际上互相递归的一组定义上。
+互良基递归的规则，会应用到由互递归组的{ref "mutual-syntax"}[详译步骤]所得、经过提升后且实际上互相递归的一组定义上。
 
 如果互递归组中的任意一个函数带有 {keywordOf Lean.Parser.Command.declaration}`termination_by` 或 {keywordOf Lean.Parser.Command.declaration}`decreasing_by` 子句，就会尝试良基递归。
 如果互递归组中_任意_一个函数通过 {keywordOf Lean.Parser.Command.declaration}`termination_by` 指定了终止性 {tech (key := "measure")}[度量]，那么组内_所有_函数都必须指定终止度量，而且这些度量必须具有相同的类型。
@@ -830,7 +830,7 @@ variable {α : Type u}
 ```
 
 本节极其简要地介绍一下通过 {tech (key := "well-founded recursion")}[良基递归] 给出终止性证明所依赖的数学构造；这些构造偶尔会显露到表面。
-良基递归函数的精译建立在算子 {name}`WellFounded.fix` 之上。
+良基递归函数的详译建立在算子 {name}`WellFounded.fix` 之上。
 
 {zhdocstring WellFounded.fix ZhDoc.RecursiveDefs.WF.WellFounded.fix}
 

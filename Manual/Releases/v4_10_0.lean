@@ -50,19 +50,19 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___10___0-_LPAR_2024-0
 * [#4490](https://github.com/leanprover/lean4/pull/4490) 为生成文档中的策略索引奠定了基础，类似 Lean 3 中已有的机制。详情见 PR 说明。
 
 * **命令**
-  * [#4370](https://github.com/leanprover/lean4/pull/4370) 让 `variable` 命令在校验期间完全精译 binder，修复了某些错误只会在下一条声明处才报告的问题。
+  * [#4370](https://github.com/leanprover/lean4/pull/4370) 让 `variable` 命令在校验期间完全详译 binder，修复了某些错误只会在下一条声明处才报告的问题。
   * [#4408](https://github.com/leanprover/lean4/pull/4408) 修复了 `theorem` 与 `def` 声明在宇宙参数顺序上的不一致。
   * [#4493](https://github.com/leanprover/lean4/pull/4493) 和
-    [#4482](https://github.com/leanprover/lean4/pull/4482) 修复了 `theorem`、`def` 与 `example` 精译器之间的不一致，
-    使得取值于 `Prop` 的 `example` 以及其他定义命令能像 `theorem` 一样精译。
+    [#4482](https://github.com/leanprover/lean4/pull/4482) 修复了 `theorem`、`def` 与 `example` 详译器之间的不一致，
+    使得取值于 `Prop` 的 `example` 以及其他定义命令能像 `theorem` 一样详译。
   * [8f023b](https://github.com/leanprover/lean4/commit/8f023b85c554186ae562774b8122322d856c674e)、[3c4d6b](https://github.com/leanprover/lean4/commit/3c4d6ba8648eb04d90371eb3fdbd114d16949501) 和 [0783d0](https://github.com/leanprover/lean4/commit/0783d0fcbe31b626fbd3ed2f29d838e717f09101) 修改了 `#reduce` 命令，使其能够控制要化简的内容。
     例如，`#reduce (proofs := true) (types := false) e` 会在表达式 `e` 中同时化简证明和类型。
     默认情况下，证明和类型都不会被化简。
-  * [#4489](https://github.com/leanprover/lean4/pull/4489) 修复了 `#check_tactic` 中的一个精译错误。
+  * [#4489](https://github.com/leanprover/lean4/pull/4489) 修复了 `#check_tactic` 中的一个详译错误。
   * [#4505](https://github.com/leanprover/lean4/pull/4505) 新增对 `open _root_.<namespace>` 的支持。
 
 * **选项**
-  * [#4576](https://github.com/leanprover/lean4/pull/4576) 新增 `debug.byAsSorry` 选项。设置 `set_option debug.byAsSorry true` 会让所有 `by ...` 项都按 `sorry` 精译。
+  * [#4576](https://github.com/leanprover/lean4/pull/4576) 新增 `debug.byAsSorry` 选项。设置 `set_option debug.byAsSorry true` 会让所有 `by ...` 项都按 `sorry` 详译。
   * [7b56eb](https://github.com/leanprover/lean4/commit/7b56eb20a03250472f4b145118ae885274d1f8f7) 和 [d8e719](https://github.com/leanprover/lean4/commit/d8e719f9ab7d049e423473dfc7a32867d32c856f) 新增 `debug.skipKernelTC` 选项。设置 `set_option debug.skipKernelTC true` 会关闭内核类型检查。该选项旨在临时绕过内核性能问题，但会损害可靠性，因为若有错误策略生成了无效证明，在此选项为 true 时将不会被捕获。
 
 * [#4301](https://github.com/leanprover/lean4/pull/4301)
@@ -206,7 +206,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___10___0-_LPAR_2024-0
   * [#4388](https://github.com/leanprover/lean4/pull/4388) 移除了 `isDefEqQuickOther` 中的冗余代码。
 * **类型类推断**
   * [#4530](https://github.com/leanprover/lean4/pull/4530) 修复了 `synthInstance?` 在缓存结果时对元变量的处理。
-* **精译**
+* **详译**
   * [#4426](https://github.com/leanprover/lean4/pull/4426) 让 “don't know how to synthesize implicit argument” 错误报告参数名这一特性更加可靠。
   * [#4497](https://github.com/leanprover/lean4/pull/4497) 修复了广义字段记法（点记法）的名称解析错误。
   * [#4536](https://github.com/leanprover/lean4/pull/4536) 禁止在 `(e :)` 记法中触发隐式 lambda 特性。

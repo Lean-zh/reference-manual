@@ -471,7 +471,7 @@ return
 因此，当 {keywordOf Lean.Parser.Term.do}`do` 块包含 {keywordOf Lean.Parser.Term.doReturn}`return` 时，需要改写代码来模拟这一效果。
 在单子 {lean}`m` 中使用提前返回来计算 {lean}`α` 类型值的程序，可以视为单子 {lean}`ExceptT α m α` 中的程序：提前返回的值走异常路径，普通返回则不走。
 随后，外层处理器可以返回任一路径产生的值。
-在内部，{keywordOf Lean.Parser.Term.do}`do` 精译器执行的翻译与此非常相似。
+在内部，{keywordOf Lean.Parser.Term.do}`do` 详译器执行的翻译与此非常相似。
 
 单独使用时，{keywordOf Lean.Parser.Term.doReturn}`return` 是 {keywordOf Lean.Parser.Term.doReturn}`return`​` `​{lean}`()` 的简写。
 
@@ -508,7 +508,7 @@ $x:term ← $e:term
 :::
 
 这些局部可变绑定不如{tech (key := "state monad")}[状态单子]强大，因为它们在词法作用域之外不可变；这也使其更易于推理。
-当 {keywordOf Lean.Parser.Term.do}`do` 块包含可变绑定时，{keywordOf Lean.Parser.Term.do}`do` 精译器会以类似 {lean}`StateT` 的方式变换表达式：构造一个新单子，并用正确的值将其初始化。
+当 {keywordOf Lean.Parser.Term.do}`do` 块包含可变绑定时，{keywordOf Lean.Parser.Term.do}`do` 详译器会以类似 {lean}`StateT` 的方式变换表达式：构造一个新单子，并用正确的值将其初始化。
 
 ## 控制结构
 %%%

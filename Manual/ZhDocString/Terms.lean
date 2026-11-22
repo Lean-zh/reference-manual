@@ -12,20 +12,20 @@ namespace ZhDoc.Terms
 用于支持可选参数的辅助类型。
 
 声明中的绑定器 `(x : α := default)` 是 `x : optParam α default` 的语法糖；若调用处没有
-提供该参数，精译器会尝试使用 `default` 作为实参。
+提供该参数，详译器会尝试使用 `default` 作为实参。
 -/
 @[reducible] def optParam (α : Sort u) (_default : α) : Sort u := α
 
 /--
 用于支持自动参数的辅助类型。它与 `optParam` 类似，但使用给定的策略构造默认实参。
-与 `optParam` 一样，它只影响精译过程；例如，类型类合成不会运行这里给出的策略。
+与 `optParam` 一样，它只影响详译过程；例如，类型类合成不会运行这里给出的策略。
 -/
 abbrev autoParam.{u} (α : Sort u) (_tactic : Lean.Syntax) : Sort u := α
 
 /--
 自然数字面量的重载接口。
 
-例如，表达式 `37 : α` 会触发 `OfNat α 37` 的实例合成，并被精译为
+例如，表达式 `37 : α` 会触发 `OfNat α 37` 的实例合成，并被详译为
 `(OfNat.ofNat 37 : α)`。严格地说，原始自然数字面量由项构造子 `nat_lit` 表示；
 它们始终具有类型 `Nat`，因此生成的项不会在参数外再套一层 `OfNat.ofNat`。
 -/

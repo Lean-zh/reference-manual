@@ -37,7 +37,7 @@ Lean v4.23.0 带来了显著的性能改进、更好的错误消息，以及 `gr
 
   - 对类型类投影使用 “Go to Definition” 时，现在会提取参与其中的具体实例，并将它们作为可跳转的位置提供。例如，对 `toString 0` 中的 `toString` 使用该功能，会返回 `ToString.toString` 和 `ToString Nat`。
   - 对会生成带有类型类投影语法之宏使用 “Go to Definition” 时，现在也会提取参与其中的具体实例，并将它们作为可跳转的位置提供。例如，对 `1 + 1` 中的 `+` 使用该功能，会返回 `HAdd.hAdd`、`HAdd α α α` 和 `Add Nat`。
-  - “Go to Declaration” 现在除了给出参与其中的精译器和解析器外，也会提供 “Go to Definition” 的全部结果。例如，对 `1 + 1` 中的 `+` 使用它，会返回 `HAdd.hAdd`、`HAdd α α α`、`Add Nat`、`` macro_rules | `($x + $y) => ... `` 以及 `infixl:65 " + " => HAdd.hAdd`。
+  - “Go to Declaration” 现在除了给出参与其中的详译器和解析器外，也会提供 “Go to Definition” 的全部结果。例如，对 `1 + 1` 中的 `+` 使用它，会返回 `HAdd.hAdd`、`HAdd α α α`、`Add Nat`、`` macro_rules | `($x + $y) => ... `` 以及 `infixl:65 " + " => HAdd.hAdd`。
   - 对类型中包含多个常量的值使用 “Go to Type Definition” 时，现在会为每个常量提供 “Go to Definition” 的结果。例如，对 `x : Array Nat` 中的 `x` 使用它，会返回 `Array` 和 `Nat`。
 
 - 面向错误的交互式代码动作提示：
@@ -88,7 +88,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 * [#9015](https://github.com/leanprover/lean4/pull/9015) 让 `isDefEq` 能检测出更多因“智能展开”而卡住的定义等同性。具体来说，如果 `t =?= defn ?m` 且 `defn` 会对其参数做匹配，那么这个等式就会卡在 `?m` 上；在这项改动之前，我们看不到这种依赖，只会直接返回 `false`。
 
-* [#9084](https://github.com/leanprover/lean4/pull/9084) 为 `Init.Core` 中定义的 `!=` 与 `≠` 记号添加了 `binrel%` 宏。这使精译器能够在关系两侧都插入强制转换，而不是直接固定左手边的类型。
+* [#9084](https://github.com/leanprover/lean4/pull/9084) 为 `Init.Core` 中定义的 `!=` 与 `≠` 记号添加了 `binrel%` 宏。这使详译器能够在关系两侧都插入强制转换，而不是直接固定左手边的类型。
 
 * [#9090](https://github.com/leanprover/lean4/pull/9090) 修复了 `whnfCore` 中一个错误：它原本可能无法约化递归器/辅助定义的应用。
 
@@ -156,7 +156,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 * [#9244](https://github.com/leanprover/lean4/pull/9244) 改进了 `grind linarith` 模块中的实例生成。
 
-* [#9251](https://github.com/leanprover/lean4/pull/9251) 在 #9015 的 DefEq 改进之后，把 `Std.Do.PostCond.total` 与 `Std.Do.Triple` 的内建精译器降格为宏。
+* [#9251](https://github.com/leanprover/lean4/pull/9251) 在 #9015 的 DefEq 改进之后，把 `Std.Do.PostCond.total` 与 `Std.Do.Triple` 的内建详译器降格为宏。
 
 * [#9267](https://github.com/leanprover/lean4/pull/9267) 优化了 `grind` 对 `Decidable` 实例的支持。由于 `Decidable` 是子单例，规范化器不再浪费时间去归一化这些实例；在 `grind_bitvec2.lean` 之类基准中，这曾是一个显著的性能瓶颈。另外，一致闭包模块现在也会处理 `Decidable` 实例，并能解出如下例子：
   ```lean
@@ -388,7 +388,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 * [#9701](https://github.com/leanprover/lean4/pull/9701) 在 SpecLemmas.lean 中切换到不会重载的本地 `Std.Do.Triple` 记号，以绕开一个第 2 阶段构建失败问题。
 
-* [#9702](https://github.com/leanprover/lean4/pull/9702) 修复了 `match` 精译器中的一个问题：像 `__x` 这样的模式变量在局部上下文中本应具有 `implDetail` 种类，但此前并没有。现在 `kindOfBinderName` 改为 `LocalDeclKind.ofBinderName`。
+* [#9702](https://github.com/leanprover/lean4/pull/9702) 修复了 `match` 详译器中的一个问题：像 `__x` 这样的模式变量在局部上下文中本应具有 `implDetail` 种类，但此前并没有。现在 `kindOfBinderName` 改为 `LocalDeclKind.ofBinderName`。
 
 * [#9704](https://github.com/leanprover/lean4/pull/9704) 优化了 `grind cutsat` 生成的证明项。更多性能改进会在后续合并。
 
@@ -446,7 +446,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 * [#9819](https://github.com/leanprover/lean4/pull/9819) 让 `unsafe t` 项生成一个辅助不透明声明，而不是一个带有不透明可约性提示的辅助定义。
 
-* [#9831](https://github.com/leanprover/lean4/pull/9831) 为 `Std.Range` 记号添加了一个反精译器。
+* [#9831](https://github.com/leanprover/lean4/pull/9831) 为 `Std.Range` 记号添加了一个反详译器。
 
 * [#9832](https://github.com/leanprover/lean4/pull/9832) 添加了 simp 引理 `SPred.entails_<n>`，用来替代 `SPred.entails_cons`；后者由于 #8074 而不适合作为 simp 引理。
 
@@ -592,7 +592,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 * [#9848](https://github.com/leanprover/lean4/pull/9848) 为 `Std.PRange` 中的 `forIn` 和 `forIn'` 添加了 `@[spec]` 引理。
 
-* [#9850](https://github.com/leanprover/lean4/pull/9850) 为 `Std.PRange` 记号添加了反精译器。
+* [#9850](https://github.com/leanprover/lean4/pull/9850) 为 `Std.PRange` 记号添加了反详译器。
 
 ````
 # 编译器
@@ -642,7 +642,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 * [#9393](https://github.com/leanprover/lean4/pull/9393) 修复了一个不安全的小技巧：它会通过构造一个运行时表示永远不可能成为有效 Expr 的值，来为 Expr 哈希表（以指针为键）创建哨兵。此前选用的值是 Unit.unit，这违反了“Expr 没有标量构造器”的推断。现在改成一个新分配的 Unit × Unit 值。
 
-* [#9411](https://github.com/leanprover/lean4/pull/9411) 增加了对子单例之 `casesOn` 的编译支持。我们依赖精译器的类型检查，把它限制在那些实际上能消去到 `Type n` 的 `Prop` 归纳类型上；它目前还不覆盖这些类型的其他递归器（更不用说不在 `Prop` 中的归纳类型了）。
+* [#9411](https://github.com/leanprover/lean4/pull/9411) 增加了对子单例之 `casesOn` 的编译支持。我们依赖详译器的类型检查，把它限制在那些实际上能消去到 `Type n` 的 `Prop` 归纳类型上；它目前还不覆盖这些类型的其他递归器（更不用说不在 `Prop` 中的归纳类型了）。
 
 * [#9703](https://github.com/leanprover/lean4/pull/9703) 更改了 LCNF `elimDeadBranches` 阶段，使其把所有非 `Nat` 的字面量类型都视为 `⊤`。事实证明，要在当前抽象值表示下正确处理所有这些类型，复杂度出人意料地高，因此最好先把这个修复落地。
 
@@ -662,7 +662,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 ````markdown
 
-* [#8391](https://github.com/leanprover/lean4/pull/8391) 为 `Vector.mk` 添加了一个反精译器，它会把 `Vector.mk #[...] _` 反展开为 `#v[...]`。
+* [#8391](https://github.com/leanprover/lean4/pull/8391) 为 `Vector.mk` 添加了一个反详译器，它会把 `Vector.mk #[...] _` 反展开为 `#v[...]`。
   ```lean
   -- previously:
   #check #v[1, 2, 3] -- { toArray := #[1, 2, 3], size_toArray := ⋯ } : Vector Nat 3
@@ -703,14 +703,14 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 * [#9040](https://github.com/leanprover/lean4/pull/9040) 改进了 “Go to Definition” 的用户体验，具体包括：
   - 对类型类投影使用 “Go to Definition” 时，现在会提取参与其中的具体实例，并将它们作为可跳转的位置提供。例如，对 `toString 0` 中的 `toString` 使用该功能，会得到 `ToString.toString` 和 `ToString Nat`。
   - 对会生成带有类型类投影语法之宏使用 “Go to Definition” 时，现在也会提取参与其中的具体实例，并将它们作为可跳转的位置提供。例如，对 `1 + 1` 中的 `+` 使用该功能，会得到 `HAdd.hAdd`、`HAdd α α α` 和 `Add Nat`。
-  - 使用 “Go to Declaration” 时，现在除了给出参与其中的精译器和解析器外，还会给出 “Go to Definition” 的全部结果。例如，对 `1 + 1` 中的 `+` 使用它，会得到 `HAdd.hAdd`、`HAdd α α α`、`Add Nat`、``macro_rules | `($x + $y) => ...`` 和 `infixl:65 " + " => HAdd.hAdd`。
+  - 使用 “Go to Declaration” 时，现在除了给出参与其中的详译器和解析器外，还会给出 “Go to Definition” 的全部结果。例如，对 `1 + 1` 中的 `+` 使用它，会得到 `HAdd.hAdd`、`HAdd α α α`、`Add Nat`、``macro_rules | `($x + $y) => ...`` 和 `infixl:65 " + " => HAdd.hAdd`。
   - 对类型中包含多个常量的值使用 “Go to Type Definition” 时，现在会为每个常量提供 “Go to Definition” 的结果。例如，对 `x : Array Nat` 中的 `x` 使用它，会得到 `Array` 和 `Nat`。
 
 * [#9163](https://github.com/leanprover/lean4/pull/9163) 目前在服务器中禁用了由 `lake setup-file` 产生的头部。等到 Lake 在处理工作区模块时会考虑服务器给出的头部后，它会重新启用。否则，当磁盘上的文件与编辑器中的文件对该文件是否参与模块系统存在分歧时，`setup-file` 头部会产生奇怪的行为。
 
 * [#9563](https://github.com/leanprover/lean4/pull/9563) 对模糊匹配做了一些微优化，带来约 `~20%` 的指令数收益。
 
-* [#9784](https://github.com/leanprover/lean4/pull/9784) 确保编辑器进度条能更准确地反映并行精译的实际进度。
+* [#9784](https://github.com/leanprover/lean4/pull/9784) 确保编辑器进度条能更准确地反映并行详译的实际进度。
 
 ````
 # Lake

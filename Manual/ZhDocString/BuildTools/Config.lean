@@ -85,10 +85,10 @@ structure LeanConfig where
   断言 Lake 是否应假定 Lean 模块与平台无关。
 
   * 若为 `false`，Lake 会将 `System.Platform.target` 加入代码单元（例如包或库）内的模块跟踪。
-    这会强制 Lean 代码在不同平台上重新精译。
+    这会强制 Lean 代码在不同平台上重新详译。
 
   * 若为 `true`，Lake 会从模块跟踪中排除依赖平台的元素（例如预编译模块、外部库），从而避免在
-    不同平台上重新精译。请注意，这不会影响当前代码单元之外的模块。例如，依赖某个依赖平台库的
+    不同平台上重新详译。请注意，这不会影响当前代码单元之外的模块。例如，依赖某个依赖平台库的
     平台无关包仍然依赖平台。
 
   * 若为 `none`，Lake 会自然构造跟踪。也就是说，当模块依赖平台相关产物时就将其纳入跟踪，
@@ -100,11 +100,11 @@ structure LeanConfig where
   /-- 将模块的导入编译为原生共享库，并在构建模块时加载，以加速元程序求值并支持 `@[extern]` 函数。默认为 `false`。 -/
   precompileImports : Bool := false
   /--
-  在模块精译期间（通过 `lean --load-dynlib`）加载的动态库目标数组。
+  在模块详译期间（通过 `lean --load-dynlib`）加载的动态库目标数组。
   -/
   dynlibs : _root_.Lake.TargetArray _root_.Lake.Dynlib := #[]
   /--
-  在模块精译期间（通过 `lean --plugin`）加载的 Lean 插件目标数组。
+  在模块详译期间（通过 `lean --plugin`）加载的 Lean 插件目标数组。
   -/
   plugins : _root_.Lake.TargetArray _root_.Lake.Dynlib := #[]
   /--
@@ -112,7 +112,7 @@ structure LeanConfig where
 
   启用后，只要某模块导入此代码单元的模块却没有使用模块系统（即没有 `module` 头部），Lake 就会
   发出警告。这既适用于下游使用者，也适用于同一包中的非模块文件，表明该代码单元的接口预期采用
-  模块系统的可见性与精译语义。
+  模块系统的可见性与详译语义。
 
   导入方可在自己的包或库上设置 `allowNonModules := true` 来选择不接收该警告。
 
@@ -798,12 +798,12 @@ scoped syntax (name := scriptDecl)
 : command
 
 /--
-在 Lakefile 精译期间展开为包目录路径的宏。
+在 Lakefile 详译期间展开为包目录路径的宏。
 -/
 scoped syntax (name := dirConst) "__dir__" : term
 
 /--
-在 Lakefile 精译期间展开为指定配置选项的宏；若尚未设置该选项，则展开为 `none`。
+在 Lakefile 详译期间展开为指定配置选项的宏；若尚未设置该选项，则展开为 `none`。
 
 配置实参可以通过 Lake 命令行界面（使用 `-K` 选项）设置，也可以通过 `require` 语句中的 `with`
 子句设置。
@@ -818,7 +818,7 @@ meta if <c:term> then <a:command>
 meta if <c:term> then <a:command> else <b:command>
 ```
 
-若项 `c`（在精译时）求值得到 true，它会展开为命令 `a`。否则，它会展开为命令 `b`（若提供了
+若项 `c`（在详译时）求值得到 true，它会展开为命令 `a`。否则，它会展开为命令 `b`（若提供了
 `else` 子句）。
 
 例如，可以使用此命令来指定仅在特定平台上可用的外部库目标：
@@ -843,7 +843,7 @@ scoped syntax (name := metaIf)
 syntax cmdDo := ("do" many1Indent(command)) <|> command
 
 /--
-在精译时执行一个类型为 `IO α` 的项，并通过 `ToExpr α` 生成对应于所得结果的表达式。
+在详译时执行一个类型为 `IO α` 的项，并通过 `ToExpr α` 生成对应于所得结果的表达式。
 -/
 scoped syntax:lead (name := runIO) "run_io " doSeq : term
 

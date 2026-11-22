@@ -23,15 +23,15 @@ initialize do
   Lean.addBuiltinDocString ``_root_.Lean.Elab.Do.DoElemContKind.nonDuplicable
     "续延不可复制，必要时应通过连接点共享。"
   Lean.addBuiltinDocString ``_root_.Lean.Elab.Do.DoElemContKind.duplicable
-    "续延可以安全地在多个控制流分支中精译。"
+    "续延可以安全地在多个控制流分支中详译。"
 
 /--
-使用旧版 `do` 精译器，而不是新的可扩展实现。
+使用旧版 `do` 详译器，而不是新的可扩展实现。
 -/
 def backwardDoLegacy : Bool := false
 
 /--
-`do` 块精译期间共享的上下文。它缓存单子信息、跟踪可变变量与控制流续延，
+`do` 块详译期间共享的上下文。它缓存单子信息、跟踪可变变量与控制流续延，
 并保存构造 `pure`、`bind` 及单子应用所需的操作。
 -/
 structure Context where
@@ -73,9 +73,9 @@ structure MonadInfo where
 
 /-- 代码块是活代码还是死代码。 -/
 inductive CodeLiveness where
-  /-- 已推断代码在语法上不可达，因此完全不必精译。 -/
+  /-- 已推断代码在语法上不可达，因此完全不必详译。 -/
   | deadSyntactically
-  /-- 已推断代码在语义上不可达，但仍须精译以生成程序。 -/
+  /-- 已推断代码在语义上不可达，但仍须详译以生成程序。 -/
   | deadSemantically
   /-- 代码可达，或虽不可达但系统未能证明这一点。 -/
   | alive
@@ -89,7 +89,7 @@ def toContInfo (m : _root_.Lean.Elab.Do.ContInfoRef) : _root_.Lean.Elab.Do.ContI
 end ContInfoRef
 
 /--
-有关成功、`return`、`break` 或 `continue` 续延的信息；使用这些续延的代码精译完毕后，
+有关成功、`return`、`break` 或 `continue` 续延的信息；使用这些续延的代码详译完毕后，
 才会填充它们。
 -/
 structure ContInfo where
@@ -103,13 +103,13 @@ structure ContInfo where
 
 namespace DoOpsRef
 
-/-- 从为打破实现循环依赖而使用的引用中取回 `do` 精译操作。 -/
+/-- 从为打破实现循环依赖而使用的引用中取回 `do` 详译操作。 -/
 def toDoOps (r : _root_.Lean.Elab.Do.DoOpsRef) : _root_.Lean.Elab.Do.DoOps :=
   _root_.Lean.Elab.Do.DoOpsRef.toDoOps r
 
 end DoOpsRef
 
-/-- `do` 精译器所生成的 `pure` / `bind` 应用的可插拔构造器。 -/
+/-- `do` 详译器所生成的 `pure` / `bind` 应用的可插拔构造器。 -/
 structure DoOps where
   /-- 构造 `pure (α:=α) e : m α`。 -/
   mkPureApp : (α e : Expr) → _root_.Lean.Elab.Do.DoElabM Expr
@@ -128,22 +128,22 @@ structure DoOps where
   deriving Inhabited
 
 /--
-`do` 块元素精译器的类型。
+`do` 块元素详译器的类型。
 
 它满足 ``elabTerm `(do $e; $rest) = elabDoElem e dec``，其中 `elabDoElem e ·` 是 `do`
-元素 `e` 的精译器，而 `dec` 是描述块中剩余部分 `rest` 如何精译的 `DoElemCont`。
+元素 `e` 的详译器，而 `dec` 是描述块中剩余部分 `rest` 如何详译的 `DoElemCont`。
 -/
 abbrev DoElab := _root_.Lean.Elab.Do.DoElab
 
 /--
-为给定的语法结点种类注册一个 `do` 元素精译器。
+为给定的语法结点种类注册一个 `do` 元素详译器。
 
-`do` 元素精译器应具有 `DoElab` 类型（即
+`do` 元素详译器应具有 `DoElab` 类型（即
 `Lean.Syntax → DoElemCont → DoElabM Expr`）：它应以给定语法结点种类的语法和一个
 `DoElemCont` 为参数，并生成一个表达式。
 
-精译 `do` 块 `do e; rest` 时，会以 `e` 的语法和表示 `rest` 的 `DoElemCont` 调用 `e`
-的精译器。
+详译 `do` 块 `do e; rest` 时，会以 `e` 的语法和表示 `rest` 的 `DoElemCont` 调用 `e`
+的详译器。
 
 通常应优先使用 `elab_rules` 和 `elab` 命令，而不是直接使用此属性。
 -/
@@ -152,15 +152,15 @@ def doElemElabAttribute :
   _root_.Lean.Elab.Do.doElemElabAttribute
 
 /--
-精译单个 `do` 元素 `stx`，并以 `cont` 表示其余 `do` 块。它会先处理死代码、宏展开与
-嵌套动作，再依语法结点种类调用已注册的元素精译器；默认捕获精译延后异常并安排重试。
+详译单个 `do` 元素 `stx`，并以 `cont` 表示其余 `do` 块。它会先处理死代码、宏展开与
+嵌套动作，再依语法结点种类调用已注册的元素详译器；默认捕获详译延后异常并安排重试。
 -/
 def elabDoElem (stx : DoElem) (cont : _root_.Lean.Elab.Do.DoElemCont)
     (catchExPostpone : Bool := true) : _root_.Lean.Elab.Do.DoElabM Expr :=
   _root_.Lean.Elab.Do.elabDoElem stx cont catchExPostpone
 
 /--
-精译完整的 `doSeq`，并把结果交给 `cont`。默认捕获精译延后异常、恢复精译状态，并把
+详译完整的 `doSeq`，并把结果交给 `cont`。默认捕获详译延后异常、恢复详译状态，并把
 整个序列安排为稍后重试。
 -/
 def elabDoSeq (doSeq : DoSeq) (cont : _root_.Lean.Elab.Do.DoElemCont)
@@ -168,8 +168,8 @@ def elabDoSeq (doSeq : DoSeq) (cont : _root_.Lean.Elab.Do.DoElemCont)
   _root_.Lean.Elab.Do.elabDoSeq doSeq cont catchExPostpone
 
 /--
-从右向左为非空 `do` 元素数组构造续延链并精译它；若数组为空则报错。默认让每个元素
-捕获并处理精译延后异常。
+从右向左为非空 `do` 元素数组构造续延链并详译它；若数组为空则报错。默认让每个元素
+捕获并处理详译延后异常。
 -/
 def elabDoElems1 (doElems : Array DoElem) (cont : _root_.Lean.Elab.Do.DoElemCont)
     (catchExPostpone : Bool := true) : _root_.Lean.Elab.Do.DoElabM Expr :=
@@ -192,24 +192,24 @@ def mkPUnitUnit : _root_.Lean.Elab.Do.DoElabM Expr :=
   _root_.Lean.Elab.Do.mkPUnitUnit
 
 /--
-精译 `do` 块 `do $e; $rest` 会产生调用
+详译 `do` 块 `do $e; $rest` 会产生调用
 ``elabTerm `(do $e; $rest) = elabDoElem e dec``，其中 `elabDoElem e ·` 是 `do` 元素 `e`
-的精译器，而 `dec` 是描述块中剩余部分 `rest` 如何精译的 `DoElemCont`。
+的详译器，而 `dec` 是描述块中剩余部分 `rest` 如何详译的 `DoElemCont`。
 
-如果 `e` 的语义会恢复其续延 `rest`，则它的精译器必须把结果绑定到 `resultName`，确保
-结果具有 `resultType` 类型，然后使用 `dec` 精译 `rest`。
+如果 `e` 的语义会恢复其续延 `rest`，则它的详译器必须把结果绑定到 `resultName`，确保
+结果具有 `resultType` 类型，然后使用 `dec` 详译 `rest`。
 
 显然，对于项元素 `e : m α`，结果类型是 `α`。
 较微妙的是，对于绑定元素 `let x := e` 或 `let x ← e`，结果类型是 `PUnit`，与被绑定变量
 `x` 的类型无关。
 
 示例：
-* `return` 丢弃续延；`return x; pure ()` 精译为 `pure x`。
-* `let x ← e; rest x` 精译为 `e >>= fun x => rest x`。
-* `let x := 3; let y ← (let x ← e); rest x` 精译为
+* `return` 丢弃续延；`return x; pure ()` 详译为 `pure x`。
+* `let x ← e; rest x` 详译为 `e >>= fun x => rest x`。
+* `let x := 3; let y ← (let x ← e); rest x` 详译为
   `let x := 3; e >>= fun x_1 => let y := (); rest x`，随后立即进行 ζ 约简，得到
   `let x := 3; e >>= fun x_1 => rest x`。
-* `one; two` 精译为 `one >>= fun (_ : PUnit) => two`；如果 `one` 的类型不是 `PUnit`，
+* `one; two` 详译为 `one >>= fun (_ : PUnit) => two`；如果 `one` 的类型不是 `PUnit`，
   则会报错。
 -/
 structure DoElemCont where
@@ -219,7 +219,7 @@ structure DoElemCont where
   /-- 单子结果的类型。 -/
   resultType : Expr
   /--
-  用于精译块中 `rest` 的续延。它假定 `do` 块的结果已经以正确类型绑定到
+  用于详译块中 `rest` 的续延。它假定 `do` 块的结果已经以正确类型绑定到
   `resultName`（即 `resultType`，但依赖 `match` 可能会细化该类型）。
   -/
   k : _root_.Lean.Elab.Do.DoElabM Expr
@@ -231,7 +231,7 @@ structure DoElemCont where
 inductive DoElemContKind where
   /-- 续延不可复制，必要时应通过连接点共享。 -/
   | nonDuplicable
-  /-- 续延可以安全地在多个控制流分支中精译。 -/
+  /-- 续延可以安全地在多个控制流分支中详译。 -/
   | duplicable
   deriving Inhabited
 
@@ -272,7 +272,7 @@ def ensureHasTypeAt (dec : _root_.Lean.Elab.Do.DoElemCont) (ref : Syntax)
 def continueWithUnit (dec : _root_.Lean.Elab.Do.DoElemCont) : _root_.Lean.Elab.Do.DoElabM Expr :=
   _root_.Lean.Elab.Do.DoElemCont.continueWithUnit dec
 
-/-- 将 `deadCode` 标志设为 `deadSyntactically` 来精译 `DoElemCont`，以便发出警告。 -/
+/-- 将 `deadCode` 标志设为 `deadSyntactically` 来详译 `DoElemCont`，以便发出警告。 -/
 def elabAsSyntacticallyDeadCode (dec : _root_.Lean.Elab.Do.DoElemCont) :
     _root_.Lean.Elab.Do.DoElabM Unit :=
   _root_.Lean.Elab.Do.DoElemCont.elabAsSyntacticallyDeadCode dec
@@ -287,7 +287,7 @@ def mkBindUnlessPure (dec : _root_.Lean.Elab.Do.DoElemCont) (e : Expr) :
 
 /--
 以 `dec` 的可复制代理调用 `caller`。
-当代理被精译多次时，会引入一个连接点，使 `dec` 只精译一次，以填充该连接点的右侧。
+当代理被详译多次时，会引入一个连接点，使 `dec` 只详译一次，以填充该连接点的右侧。
 
 这适用于 `if` 和 `match` 等控制流构造：其中多个尾调用分支共享同一续延。
 -/
@@ -299,20 +299,20 @@ def withDuplicableCont (nondupDec : _root_.Lean.Elab.Do.DoElemCont)
 
 end DoElemCont
 
-/-- 从当前 `do` 精译上下文取得 `return` 续延。 -/
+/-- 从当前 `do` 详译上下文取得 `return` 续延。 -/
 def getReturnCont : _root_.Lean.Elab.Do.DoElabM _root_.Lean.Elab.Do.ReturnCont :=
   _root_.Lean.Elab.Do.getReturnCont
 
-/-- 从当前 `do` 精译上下文取得 `break` 续延；不在循环中时返回 `none`。 -/
+/-- 从当前 `do` 详译上下文取得 `break` 续延；不在循环中时返回 `none`。 -/
 def getBreakCont : _root_.Lean.Elab.Do.DoElabM (Option (_root_.Lean.Elab.Do.DoElabM Expr)) :=
   _root_.Lean.Elab.Do.getBreakCont
 
-/-- 从当前 `do` 精译上下文取得 `continue` 续延；不在循环中时返回 `none`。 -/
+/-- 从当前 `do` 详译上下文取得 `continue` 续延；不在循环中时返回 `none`。 -/
 def getContinueCont : _root_.Lean.Elab.Do.DoElabM (Option (_root_.Lean.Elab.Do.DoElabM Expr)) :=
   _root_.Lean.Elab.Do.getContinueCont
 
 /--
-准备好用于精译循环体的上下文。
+准备好用于详译循环体的上下文。
 这包括设置返回续延、中断续延、继续续延，以及循环体中 `do` 块已改变的结果类型。
 -/
 def enterLoopBody (breakCont continueCont : _root_.Lean.Elab.Do.DoElabM Expr)
@@ -340,9 +340,9 @@ abbrev ControlInfoHandler := _root_.Lean.Elab.Do.ControlInfoHandler
 
 * `breaks`、`continues`、`returnsEarly` 和 `reassigns` 属于**语法层面**：当且仅当相应构造
   出现在块源代码的任意位置时，它们才为 `true` / 非空，与该构造在语义上是否可达无关。
-  下游精译器必须假定每个这样的语法效应都可能发生，因为精译器会访问每一个 do 元素
+  下游详译器必须假定每个这样的语法效应都可能发生，因为详译器会访问每一个 do 元素
   （只有顶层 `return`/`break`/`continue` 会通过 `elabAsSyntacticallyDeadCode` 短路）。
-* `numRegularExits` 也属于**语法层面**：它是块在精译所得表达式中接入外围续延的次数。
+* `numRegularExits` 也属于**语法层面**：它是块在详译所得表达式中接入外围续延的次数。
   `withDuplicableCont` 将它读作连接点复制的触发条件（`> 1`）。
 * `noFallthrough = true` 断言外围序列中的下一个 do 元素 在语义上无关（控制绝不会落入
   其中）。`noFallthrough = false` 不作任何断言。当此字段为 `true` 时，会在下一个元素上
@@ -358,7 +358,7 @@ structure ControlInfo where
   /-- `do` 块在语法上包含提前 `return`。 -/
   returnsEarly : Bool := false
   /--
-  块在精译所得表达式中接入外围续延的次数。
+  块在详译所得表达式中接入外围续延的次数。
   `withDuplicableCont` 用它判断是否引入连接点（`> 1`）。
   -/
   numRegularExits : Nat := 1
@@ -491,7 +491,7 @@ structure EffectForwarder where
   continueBase? : Option _root_.Lean.Elab.Do.ControlStack
   /-- 位于基础单子之上的完整变换器栈。 -/
   liftedStack : _root_.Lean.Elab.Do.ControlStack
-  /-- 主体的精译类型，即 `stM dec.resultType`。 -/
+  /-- 主体的详译类型，即 `stM dec.resultType`。 -/
   liftedDoBlockResultType : Expr
 
 namespace EffectForwarder
@@ -502,7 +502,7 @@ def ofCont (info : _root_.Lean.Elab.Do.ControlInfo) (dec : _root_.Lean.Elab.Do.D
   _root_.Lean.Elab.Do.EffectForwarder.ofCont info dec
 
 /--
-在提升后的栈中精译 `elabElem`：安装汇入 `liftedStack` 的 `break`/`continue`/`return`
+在提升后的栈中详译 `elabElem`：安装汇入 `liftedStack` 的 `break`/`continue`/`return`
 处理器，并将 do 块的结果类型设为 `liftedDoBlockResultType`。其语义为
 `MonadControl.liftWith fun runInBase => elabElem (runInBase pure)`。传给 `elabElem` 的续延会
 隐式包装在 `runInBase` 中；一旦通过汇总此提升器*所有* `lift` 调用点上的效应确定了变换器栈

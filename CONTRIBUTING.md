@@ -14,7 +14,7 @@
 - 保留 Lean、Verso 标记、代码和示例结构；所有示例仍须通过类型检查。
 - 一句一行，减少 diff 冲突。
 - 技术术语采用
-  [TERMINOLOGY.md](TERMINOLOGY.md)。本项目统一将 elaboration 译为“精译”，elaborator 译为“精译器”。
+  [TERMINOLOGY.md](TERMINOLOGY.md)。本项目统一将 elaboration 译为“详译”，elaborator 译为“详译器”。
 - 术语引用写作 `{tech (key := "English term")}[中文术语]`；定义写作
   `{deftech (key := "English term")}_中文术语_`。若原文没有术语角色，不要擅自添加。
 - `{index}[...]` 的索引键保持英文。

@@ -226,7 +226,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___11___0-_LPAR_2024-0
   * [#4607](https://github.com/leanprover/lean4/pull/4607) 添加了 `PartialEquivBEq`、`ReflBEq`、`EquivBEq` 和 `LawfulHashable` 类。
 * `IO`
   * [#4660](https://github.com/leanprover/lean4/pull/4660) 添加了 `IO.Process.Child.tryWait`。
-* [#4747](https://github.com/leanprover/lean4/pull/4747)、[#4730](https://github.com/leanprover/lean4/pull/4730) 和 [#4756](https://github.com/leanprover/lean4/pull/4756) 为 `PProd` 添加了 `×'` 语法。还为 `PProd` 和 `MProd` 值添加了反精译器，以便将其美观打印为扁平的尖括号元组。
+* [#4747](https://github.com/leanprover/lean4/pull/4747)、[#4730](https://github.com/leanprover/lean4/pull/4730) 和 [#4756](https://github.com/leanprover/lean4/pull/4756) 为 `PProd` 添加了 `×'` 语法。还为 `PProd` 和 `MProd` 值添加了反详译器，以便将其美观打印为扁平的尖括号元组。
 * **其他修复或改进**
   * [#4604](https://github.com/leanprover/lean4/pull/4604) 添加了关于 cond 的引理。
   * [#4619](https://github.com/leanprover/lean4/pull/4619) 将一些定义改成了定理。
@@ -254,14 +254,14 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___11___0-_LPAR_2024-0
 %%%
 
 ````markdown
-* **精译**
+* **详译**
   * [#4596](https://github.com/leanprover/lean4/pull/4596) 在 `unstuckMVar` 过程中强制执行 `isDefEqStuckEx`：如果元变量是在先前层级中创建的，isDefEq 会抛出 stuck defeq 异常。这会带来更好的错误消息，并有助于 `rw` 成功合成实例（见问题 [#2736](https://github.com/leanprover/lean4/issues/2736)）。
   * [#4713](https://github.com/leanprover/lean4/pull/4713) 修复了在存在重载符号时的弃用警告。
   * `elab_as_elim` 算法：
     * [#4722](https://github.com/leanprover/lean4/pull/4722) 增加了对推断出的 motive 是否类型正确的检查。
-    * [#4800](https://github.com/leanprover/lean4/pull/4800) 对出现在目标类型中的参数进行参数精译。
+    * [#4800](https://github.com/leanprover/lean4/pull/4800) 对出现在目标类型中的参数进行参数详译。
     * [#4817](https://github.com/leanprover/lean4/pull/4817) 让该算法正确处理具有显式 motive 参数的消去子。
-  * [#4792](https://github.com/leanprover/lean4/pull/4792) 为 `Lean.Parser.Term.namedPattern`（例如 `n@(n' + 1)`）添加了项精译器，以便在非模式匹配上下文中使用时报告错误。
+  * [#4792](https://github.com/leanprover/lean4/pull/4792) 为 `Lean.Parser.Term.namedPattern`（例如 `n@(n' + 1)`）添加了项详译器，以便在非模式匹配上下文中使用时报告错误。
   * [#4818](https://github.com/leanprover/lean4/pull/4818) 让匿名点记法在期望类型是值为 pi 类型的类型同义词时也能工作。
 * **类型类推断**
   * [#4646](https://github.com/leanprover/lean4/pull/4646) 改进了 `synthAppInstances`，这是负责为 `rw` 和 `apply` 策略合成实例的函数。它新增了一个合成循环，以处理实例需要按复杂顺序合成的函数。
@@ -291,7 +291,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___11___0-_LPAR_2024-0
 * **模块系统**
   * [#4652](https://github.com/leanprover/lean4/pull/4652) 修复了 `finalizeImport` 中对 `const2ModIdx` 的处理：当声明被重新声明时，它会优先为该声明选择原始模块。
 * **内核**
-  * [#4637](https://github.com/leanprover/lean4/pull/4637) 添加了检查以防止大 `Nat` 指数运算被求值。精译器规约由 `exponentiation.threshold` 选项控制。
+  * [#4637](https://github.com/leanprover/lean4/pull/4637) 添加了检查以防止大 `Nat` 指数运算被求值。详译器规约由 `exponentiation.threshold` 选项控制。
   * [#4683](https://github.com/leanprover/lean4/pull/4683) 更新了 `kernel/declaration.h` 中的注释，确保其反映当前 Lean 4 类型。
   * [#4796](https://github.com/leanprover/lean4/pull/4796) 通过使用带精确缓存的 `replace` 提升了性能。
   * [#4700](https://github.com/leanprover/lean4/pull/4700) 通过修复移动构造函数和移动赋值运算符的实现来提升性能。在某些工作负载中，表达式复制占总运行时间的 10%。见问题 [#4698](https://github.com/leanprover/lean4/issues/4698)。
@@ -392,7 +392,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___11___0-_LPAR_2024-0
 * `variable` 命令对 `theorem` 证明的影响已经改变。此类分节变量在证明中是否可访问，现在只取决于定理签名和其他顶层命令，而不再取决于证明本身。这一改变确保：
   * 定理的陈述独立于其证明。换言之，证明的变化不会改变定理陈述。
   * `induction` 之类的策略不会意外引入分节变量。
-  * 在未来版本的 Lean 中，证明可以与后续声明并行精译。
+  * 在未来版本的 Lean 中，证明可以与后续声明并行详译。
 
   `variable` 对定理头部以及其他类型声明的影响保持不变。
 

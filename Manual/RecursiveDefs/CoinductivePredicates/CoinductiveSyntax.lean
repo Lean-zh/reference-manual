@@ -84,12 +84,12 @@ theorem InfSeq.casesOnTest (r : α → α → Prop)
 :::
 
 
-# 精译
+# 详译
 %%%
 tag := "coinductive-elaboration"
 %%%
 
-在底层，{keywordOf Lean.Parser.Command.declaration}`coinductive` 命令会分若干步进行精译。
+在底层，{keywordOf Lean.Parser.Command.declaration}`coinductive` 命令会分若干步进行详译。
 首先，将其当作普通的 {keywordOf Lean.Parser.Command.declaration}`inductive` 声明进行处理。
 不过，在向内核注册类型之前，会创建一个{deftech (key := "flat inductive")}_平坦归纳类型_（也称为_函子_）：构造器前提中余归纳谓词的每次递归出现都会替换为一个显式参数。
 
@@ -178,7 +178,7 @@ InfSeq._functor.existential_equiv : ∀ (α : Type) (r : α → α → Prop) (In
 tag := "mutual-coinductive-syntax"
 %%%
 
-在包含 {keywordOf Lean.Parser.Command.coinductive}`coinductive` 定义的{tech (key := "mutual block")}[互递归块]中，{keywordOf Lean.Parser.Command.inductive}`inductive` 关键字会被重新解释：它不会注册为普通的内核归纳类型，而是通过格理论的{tech (key := "lattice-theoretic inductive predicate")}[归纳不动点]机制进行精译。
+在包含 {keywordOf Lean.Parser.Command.coinductive}`coinductive` 定义的{tech (key := "mutual block")}[互递归块]中，{keywordOf Lean.Parser.Command.inductive}`inductive` 关键字会被重新解释：它不会注册为普通的内核归纳类型，而是通过格理论的{tech (key := "lattice-theoretic inductive predicate")}[归纳不动点]机制进行详译。
 这允许在同一互递归块中混合余归纳与归纳谓词。
 
 :::example "余归纳—归纳互递归块"

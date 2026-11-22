@@ -146,7 +146,7 @@ open Illuminate in
 :::paragraph
 {deftech (key := "target")}_目标_ 表示用户可以请求的输出。
 持久的构建输出，例如目标代码、可执行二进制文件或 {tech (key := ".olean file")}[`.olean` 文件]，被称为 {deftech (key := "artifact")}_工件_。
-在生成工件的过程中，Lake 可能需要生成进一步的工件；例如，将 Lean 程序编译为可执行文件要求它及其依赖被编译为目标文件，而这些文件本身是从 C 源文件生成的，C 源文件则是通过对 Lean 源文件进行精译并生成 {tech (key := ".olean files")}[`.olean` 文件] 得出的。
+在生成工件的过程中，Lake 可能需要生成进一步的工件；例如，将 Lean 程序编译为可执行文件要求它及其依赖被编译为目标文件，而这些文件本身是从 C 源文件生成的，C 源文件则是通过对 Lean 源文件进行详译并生成 {tech (key := ".olean files")}[`.olean` 文件] 得出的。
 该链条中的每个环节都是一个目标，Lake 会安排它们依次构建。
 处于链条起点的是 {deftech (key := "initial targets")}_初始目标_：
  * {tech (key := "Packages")}_包_ 是作为一个单元分发的 Lean 代码单元。
@@ -168,7 +168,7 @@ open Illuminate in
  1. _追踪消息_包含通常特定于运行构建的机器的内部构建详细信息，包括传递给命令外壳的 Lean 及其他工具的具体调用。
  2. _信息性消息_包含通常不表示代码有问题的常规信息输出，例如 {keywordOf Lean.Parser.Command.eval}`#eval` 命令的结果。
  3. _警告_指出潜在问题，例如未使用的变量绑定。
- 4. _错误_解释为什么解析和精译无法完成。
+ 4. _错误_解释为什么解析和详译无法完成。
 
 默认情况下，追踪消息被隐藏，其他的被显示。
 阈值可以通过 {lakeOpt}`--log-level` 选项、{lakeOpt}`--verbose` 标志或 {lakeOpt}`--quiet` 标志进行调整。

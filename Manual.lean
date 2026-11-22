@@ -63,7 +63,7 @@ Lean 的核心类型论足以表达非常复杂的数学对象，同时又足够
 策略本身用 Lean 编写，定义后即可立即使用，无需重建证明器或加载外部模块。
 
 Lean 同时也是一种纯*函数式编程语言*，其运行时基于引用计数，能够高效处理紧凑数组、多线程及单子式 {name}`IO`。
-作为一门编程语言，Lean 的语言服务器、构建工具、{tech (key := "Lean elaborator") -normalize}[精译器]和策略系统等主要组件都由 Lean 自身实现。
+作为一门编程语言，Lean 的语言服务器、构建工具、{tech (key := "Lean elaborator") -normalize}[详译器]和策略系统等主要组件都由 Lean 自身实现。
 本手册使用 [Verso](https://github.com/leanprover/verso) 编写；Verso 也是用 Lean 实现的文档创作工具。
 
 即使主要目标是编写证明，熟悉 Lean 的编程功能也很有价值，因为新的策略和证明自动化均由 Lean 程序实现。

@@ -326,8 +326,8 @@ Lake 的命令行界面提供了许多全局选项以及执行重要任务的子
 
 :  {lakeOptDef flag}`--reconfigure` 或 {lakeOptDef flag}`-R`
 
-  通常，{tech (key := "package configuration")}[包配置]文件在首次配置包时由{tech (key := "elaborator") -normalize}[精译器处理]，并将结果缓存到供将来调用使用的 {tech (key := ".olean file")}[`.olean` 文件]中，直到包配置发生更改。
-  提供此标志将导致配置文件被重新精译。
+  通常，{tech (key := "package configuration")}[包配置]文件在首次配置包时由{tech (key := "elaborator") -normalize}[详译器处理]，并将结果缓存到供将来调用使用的 {tech (key := ".olean file")}[`.olean` 文件]中，直到包配置发生更改。
+  提供此标志将导致配置文件被重新详译。
 
 : {lakeOptDef flag}`--keep-toolchain`
 
@@ -807,7 +807,7 @@ ANNOTATIONS:
 
 ::::lake shake "[options...] [module ...]"
 
-通过分析生成的 {tech (key := ".olean files")}[`.olean` 文件]推断所需的导入，检查当前项目中未使用的导入，确保每个导入都有助于某些常量或其他精译依赖项。
+通过分析生成的 {tech (key := ".olean files")}[`.olean` 文件]推断所需的导入，检查当前项目中未使用的导入，确保每个导入都有助于某些常量或其他详译依赖项。
 
 如果指定了 {lakeMeta}`module`，则将检查它及其可传递访问的所有文件。否则，将检查包的{tech (key := "default targets")}[默认目标]。
 
@@ -1206,7 +1206,7 @@ built and then run like a script. A library test driver will just be built.
 
 作为可执行文件的测试驱动程序将被构建，然后使用包配置的 `testDriverArgs` 加上 CLI 的 {lakeMeta}`args` 运行。
 作为{tech (key := "Lake script")}[Lake 脚本]的测试驱动程序使用与可执行文件测试驱动程序相同的实参运行。
-库测试驱动程序只会进行构建；预期实现测试的方式是，失败会通过精译期错误导致构建失败。
+库测试驱动程序只会进行构建；预期实现测试的方式是，失败会通过详译期错误导致构建失败。
 :::
 
 ```lakeHelp lint

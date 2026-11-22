@@ -264,7 +264,7 @@ axiom onReturn : Bool → Std.HashSet Int → Prop
 axiom onContinue : List Int → List Int → Std.HashSet Int → Prop
 ```
 证明与 {name}`mySum` 的证明结构相同：{tactic}`grind` 使用已有的 {name}`List.Nodup` 自动化解决全部验证条件，只有{tech (key := "loop invariant") (remote := "reference")}[循环不变式]不同。
-由于循环有{ref "early-return" (remote := "reference")}[提前返回]，我们用支持{ref "do-elab" (remote := "reference")}[可扩展 `do` 记法精译器]的辅助函数 {lean}`Invariant.withEarlyReturnNewDo` 构造不变式。
+由于循环有{ref "early-return" (remote := "reference")}[提前返回]，我们用支持{ref "do-elab" (remote := "reference")}[可扩展 `do` 记法详译器]的辅助函数 {lean}`Invariant.withEarlyReturnNewDo` 构造不变式。
 此函数允许将不变式分为两部分：
 
 * 循环通过提前返回值 {lean}`ret` 离开后，{lean}`onReturn ret seen` 成立。

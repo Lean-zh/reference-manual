@@ -98,7 +98,7 @@ end
 在显式结构递归中，函数定义会声明哪个形参是 {tech (key := "decreasing parameter")}[递减参数]。
 若未显式声明终止性策略，Lean 会同时搜索递减参数，以及可供 {tech (key := "well-founded recursion")}[良基递归] 使用的递减度量。
 显式标注结构递归有以下好处：
- * 可以加快精译，因为无需搜索。
+ * 可以加快详译，因为无需搜索。
  * 能为读者记录终止性论证。
  * 在明确希望使用结构递归的场景下，可以防止意外改用良基递归。
 
@@ -245,7 +245,7 @@ end
 section
 variable {α : Type u} (n n' : Nat) (xs : List α)
 ```
-:::example "对复杂表达式做匹配可能阻碍精译"
+:::example "对复杂表达式做匹配可能阻碍详译"
 
 在下例中，递减参数 {lean}`n` 并不是 {keywordOf Lean.Parser.Term.match}`match` 表达式的直接 {tech (key := "match discriminant")}[判别项]。
 因此，{lean}`n'` 不会被视为 {lean}`n` 的子项。
@@ -295,7 +295,7 @@ end
 
 用于证明终止性的这些策略有一个重要后果：*同时匹配两个 {tech (key := "match discriminant")}[判别项] 与匹配一个二元组并不等价*。
 同时匹配会保留判别项与模式之间的联系，使模式匹配不仅能细化局部上下文中假设的类型，也能细化 {keywordOf Lean.Parser.Term.match}`match` 的期望类型。
-本质上，{keywordOf Lean.Parser.Term.match}`match` 的精译规则会对判别项作特殊处理；因此，对判别项做出虽能保持程序运行时含义、却不一定保持编译时含义的改动，并不安全。
+本质上，{keywordOf Lean.Parser.Term.match}`match` 的详译规则会对判别项作特殊处理；因此，对判别项做出虽能保持程序运行时含义、却不一定保持编译时含义的改动，并不安全。
 
 下面这个求两个自然数最小值的函数，是按其第一个参数做结构递归定义的：
 ```lean -keep
@@ -329,7 +329,7 @@ Cannot use parameter n:
 
 :::example "成对值下的结构递归"
 
-下面这个求一对数中两个分量之最小值的函数，无法通过结构递归精译。
+下面这个求一对数中两个分量之最小值的函数，无法通过结构递归详译。
 ```lean +error (name := minpair) -keep
 def min' (nk : Nat × Nat) : Nat :=
   match nk with
@@ -403,7 +403,7 @@ tag := "mutual-structural-recursion"
 
 Lean 支持用结构递归来定义 {tech (key := "mutually recursive")}[互递归] 函数。
 互递归既可以通过 {tech (key := "mutual block")}[互递归块] 引入，也可能来自 {keywordOf Lean.Parser.Term.letrec}`let rec` 表达式和 {keywordOf Lean.Parser.Command.declaration}`where` 代码块。
-互结构递归的规则，会应用到由互递归组的{ref "mutual-syntax"}[精译步骤]所得、经过提升后且实际上互相递归的一组定义上。
+互结构递归的规则，会应用到由互递归组的{ref "mutual-syntax"}[详译步骤]所得、经过提升后且实际上互相递归的一组定义上。
 若互递归组中的每个函数都带有指明该函数递减实参的 {keyword}`termination_by structural` 注解，那么这些定义就会按结构递归来翻译。
 
 此时，对递减实参的要求会扩展为：
@@ -514,13 +514,13 @@ Try this:
 ```
 :::
 
-# 使用按所有较小值递归的精译
+# 使用按所有较小值递归的详译
 %%%
 tag := "elab-as-course-of-values"
 %%%
 
-本节将更详细地说明精译结构递归函数时所使用的构造。
-这种精译使用了由归纳类型递归器自动生成的 {ref "recursor-elaboration-helpers"}[`below` 与 `brecOn` 构造]。
+本节将更详细地说明详译结构递归函数时所使用的构造。
+这种详译使用了由归纳类型递归器自动生成的 {ref "recursor-elaboration-helpers"}[`below` 与 `brecOn` 构造]。
 
 {spliceContents Manual.RecursiveDefs.Structural.RecursorExample}
 
@@ -551,8 +551,8 @@ tag := "elab-as-course-of-values"
 section
 ```
 
-:::example "精译过程示例"
-逐步考察 {name}`half` 的精译时，第一步是手工把它反糖化成一个更简单的形式。
+:::example "详译过程示例"
+逐步考察 {name}`half` 的详译时，第一步是手工把它反糖化成一个更简单的形式。
 这并不完全符合 Lean 的实际处理方式，但当出现的 {name}`OfNat` 实例更少时，输出会容易阅读得多。
 这个较易读的定义：
 ```lean -keep
@@ -567,7 +567,7 @@ def half : Nat → Nat
   | .succ (.succ n) => half n |>.succ
 ```
 
-精译器一开始会先精译出一个预定义，其中递归仍然保留，但除此之外，该定义已经落在 Lean 的核心类型论里。
+详译器一开始会先详译出一个预定义，其中递归仍然保留，但除此之外，该定义已经落在 Lean 的核心类型论里。
 开启编译器对预定义的追踪，并让美化打印更显式，就可以看到得到的预定义：
 ```lean -keep -show
 -- 测试下一代码块——更新时请目测核对其对应关系！
@@ -641,7 +641,7 @@ def half' : Nat → Nat :=
       (fun n => Nat.succ (half' n)) -- n + 2 的分支
 ```
 
-要把它精译为一个结构递归函数，第一步是建立对 `bRecOn` 的调用。
+要把它详译为一个结构递归函数，第一步是建立对 `bRecOn` 的调用。
 该定义必须标记为 {keywordOf Lean.Parser.Command.declaration}`noncomputable`，因为 Lean 不支持为 {name}`Nat.brecOn` 这类递归器生成代码。
 ```lean +error -keep
 noncomputable
@@ -757,7 +757,7 @@ variable {n : Nat}
 ```
 
 “所有较小值表”中的第一个 {lean}`Nat`，是对 {lean}`n + 1` 递归所得的结果；第二个则是对 {lean}`n` 递归所得的结果。
-因此，递归调用可以替换成一次查找，于是精译成功：
+因此，递归调用可以替换成一次查找，于是详译成功：
 
 ```lean +error -keep (name := oneMore)
 noncomputable
@@ -776,7 +776,7 @@ def half'' : Nat → Nat :=
       table
 ```
 
-实际的精译器会在动机中插入带新鲜名称的哨兵类型，以此跟踪“当前检查是否结构递归的参数”与“所有较小值表中的位置”之间的对应关系。
+实际的详译器会在动机中插入带新鲜名称的哨兵类型，以此跟踪“当前检查是否结构递归的参数”与“所有较小值表中的位置”之间的对应关系。
 :::
 
 ```lean -show
@@ -785,6 +785,6 @@ end
 
 ::::draft
 ::: planned 56
-对互递归函数精译过程的说明
+对互递归函数详译过程的说明
 :::
 ::::

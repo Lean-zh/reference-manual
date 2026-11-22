@@ -34,8 +34,8 @@ Lean 中以下命令属于“定义式”：{TODO}[以命令名形式渲染（�
  * {keyword}`theorem`
  * {keyword}`opaque`
 
-这些命令都会促使 Lean 的 {tech (key := "elaborator") -normalize}[精译器]基于其 {tech (key := "signature")}[签名]对一个项进行精译。
-除 {keywordOf Lean.Parser.Command.example}`example`（其结果会被丢弃）之外，精译得到的 Lean 核心语言表达式都会保存到环境中以供后续使用。
+这些命令都会促使 Lean 的 {tech (key := "elaborator") -normalize}[详译器]基于其 {tech (key := "signature")}[签名]对一个项进行详译。
+除 {keywordOf Lean.Parser.Command.example}`example`（其结果会被丢弃）之外，详译得到的 Lean 核心语言表达式都会保存到环境中以供后续使用。
 {keywordOf Lean.Parser.Command.declaration}`instance` 命令见 {ref "instance-declarations"}[实例声明]一节。
 
 
@@ -160,8 +160,8 @@ $_* $[: $_]?
 
 
 参数可以有三种形式：
- * 标识符：为参数命名，但不提供类型。这类参数的类型必须在精译阶段推断出来。
- * 下划线（`_`）：表示该参数在局部作用域中不能通过名字访问。这类参数的类型同样需要在精译阶段推断。
+ * 标识符：为参数命名，但不提供类型。这类参数的类型必须在详译阶段推断出来。
+ * 下划线（`_`）：表示该参数在局部作用域中不能通过名字访问。这类参数的类型同样需要在详译阶段推断。
  * 带括号参数：可以为一个或多个参数指定所有方面的信息，包括名称、类型、默认值，以及其是显式、隐式、严格隐式或实例隐式。
 
 
@@ -520,14 +520,14 @@ tag := "definitions-command"
 
 “定义”会向全局环境添加一个常量，使其名称代表某个项。
 作为内核定义等价的一部分，该常量可通过 {tech (key := "δ")}[δ-归约] 被替换为其所代表的项。
-在精译器中，此替换受该常量的 {tech (key := "reducibility")}[可约性] 控制。
+在详译器中，此替换受该常量的 {tech (key := "reducibility")}[可约性] 控制。
 新常量可以是 {tech (key := "universe polymorphism")}[宇宙多态] 的，此时它的不同出现可以用不同的宇宙层级参数来实例化。
 
 函数定义可以是递归的。
 为保证 Lean 作为逻辑的类型论的一致性，递归函数要么对内核保持不透明（例如 {ref "partial-functions"}[将其声明为 {keyword}`partial`]），要么需要使用 {ref "recursive-definitions"}[递归定义章节] 中描述的某种策略证明其终止。
 
-定义的头部与主体会一并进行精译。
-若头部信息不完整（例如缺失某个参数的类型或缺失余域），则定义体可能为精译器提供足够信息以重建缺失部分。
+定义的头部与主体会一并进行详译。
+若头部信息不完整（例如缺失某个参数的类型或缺失余域），则定义体可能为详译器提供足够信息以重建缺失部分。
 不过，{tech (key := "instance implicit")}[实例隐式]参数必须在头部显式给出，或作为 {tech (key := "section variables")}[区段变量]指定。
 
 
@@ -594,7 +594,7 @@ abbrev $_ $_ where
 还可以使用 {attr}`implemented_by` 属性指示编译器在编译该不透明常量时发出对其他函数的调用。
 
 :::syntax Lean.Parser.Command.declaration (alias := Lean.Parser.Command.opaque) (title := "不透明常量")
-带右侧定义式的不透明常量会像其他定义一样被精译。
+带右侧定义式的不透明常量会像其他定义一样被详译。
 这表明该类型可被占据；该占据元本身不再扮演后续角色。
 
 ```grammar
@@ -603,7 +603,7 @@ opaque $_ $_ := $_
 ```
 
 也可以不给出右侧定义式。
-此时精译器会通过合成一个 {name}`Inhabited` 实例来填充右侧；若失败，则尝试 {name}`Nonempty`：
+此时详译器会通过合成一个 {name}`Inhabited` 实例来填充右侧；若失败，则尝试 {name}`Nonempty`：
 ```grammar
 $_:declModifiers
 opaque $_ $_
@@ -624,7 +624,7 @@ tag := "theorems"
 
 * 定理陈述必须是一个命题；
   而定义的类型可以属于任意 {tech (key := "universe")}[宇宙]。
-* 定理的头部（即定理陈述）会在定理主体之前被完全精译。
+* 定理的头部（即定理陈述）会在定理主体之前被完全详译。
   只有当区段变量（或依赖于它们的变量）出现在头部时，它们才会成为定理的参数。
   这可以避免更改证明时无意间改变定理陈述本身。
 * 定理默认是 {tech (key := "irreducible")}[不可约]的。
@@ -667,7 +667,7 @@ tag := "example-declarations"
 %%%
 
 
-{deftech (key := "example")}[示例] 是一种匿名定义：会被精译，但随后丢弃。
+{deftech (key := "example")}[示例] 是一种匿名定义：会被详译，但随后丢弃。
 示例有助于在开发过程中进行增量测试，也有助于读者更容易理解一个文件。
 
 

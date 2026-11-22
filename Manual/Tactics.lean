@@ -73,7 +73,7 @@ by { $t* }
 :::
 
 策略通过 {keywordOf Lean.Parser.Term.byTactic}`by` 项调用。
-精译器遇到 {keywordOf Lean.Parser.Term.byTactic}`by` 时，会调用策略解释器来构造结果项。
+详译器遇到 {keywordOf Lean.Parser.Term.byTactic}`by` 时，会调用策略解释器来构造结果项。
 凡是允许出现项的上下文，都可以通过 {keywordOf Lean.Parser.Term.byTactic}`by` 嵌入策略证明。
 
 # 阅读证明状态
@@ -365,7 +365,7 @@ file := "Metavariables"
 
 以问号开头的项是{deftech (key := "metavariables")}_元变量_，对应某个未知值。
 它们既可以代表{tech (key := "universe")}[宇宙]层级，也可以代表项。
-有些元变量产生于 Lean 的精译过程，即现有信息尚不足以确定某个值之时。
+有些元变量产生于 Lean 的详译过程，即现有信息尚不足以确定某个值之时。
 这些元变量名称的末尾带有数字部分，例如 `?m.392` 或 `?u.498`。
 其他元变量则由策略或{tech (key := "synthetic holes")}[合成孔洞]产生。
 这些元变量的名称不带数字部分。

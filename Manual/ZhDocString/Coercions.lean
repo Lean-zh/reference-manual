@@ -69,7 +69,7 @@ namespace Lean.Attr
 
 /--
 在函数上标记 `@[coe]` 属性（该函数通常也应出现在形如
-`instance : Coe A B := ⟨myFn⟩` 的声明中），可以让反精译器在打印表达式时把该函数的应用
+`instance : Coe A B := ⟨myFn⟩` 的声明中），可以让反详译器在打印表达式时把该函数的应用
 显示为 `↑`。
 -/
 def coe : Unit := ()

@@ -577,7 +577,7 @@ tag := "mutual-inductive-types-requirements"
 tag := "mutual-inductive-types-dependencies"
 %%%
 
-每个类型构造子的签名都必须能在不引用 `mutual` 组中其它归纳类型的情况下完成精译。
+每个类型构造子的签名都必须能在不引用 `mutual` 组中其它归纳类型的情况下完成详译。
 换言之，`mutual` 组中的归纳类型不能互相作为参数。
 各归纳类型的构造子可以在参数类型中提及组内其它类型构造子，但必须满足由非互递归归纳类型的递归出现条件推广而来的限制。
 

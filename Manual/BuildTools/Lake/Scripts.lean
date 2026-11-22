@@ -34,7 +34,7 @@ Lake {tech (key := "package configuration")}[包配置] 文件可包含 {deftech
 
 :::::TODO
 
-能够导入足够多的 Lake 以完成精译后，请恢复以下内容：
+能够导入足够多的 Lake 以完成详译后，请恢复以下内容：
 
 ````
 ```lean -show

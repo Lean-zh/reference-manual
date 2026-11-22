@@ -158,7 +158,7 @@ tag := "source-info"
 
 原子、标识符和节点可以选择性地包含 {deftech (key := "source information")}[源信息]，用来跟踪它们与原始文件的对应关系。
 解析器会为所有记号保存源信息，但不会为节点保存；已解析节点的位置信息是由其首尾记号重建出来的。
-并非所有 {name Lean.Syntax}`Syntax` 数据都来自解析器：它也可能是 {tech (key := "macro expansion")}[宏展开] 的结果，这时它通常同时混有生成出来的语法和解析得到的语法；或者也可能是对内部项进行 {tech (key := "delaborator")}[反精译] 以展示给用户的结果。
+并非所有 {name Lean.Syntax}`Syntax` 数据都来自解析器：它也可能是 {tech (key := "macro expansion")}[宏展开] 的结果，这时它通常同时混有生成出来的语法和解析得到的语法；或者也可能是对内部项进行 {tech (key := "delaborator")}[反详译] 以展示给用户的结果。
 在这些使用场景中，节点自身也可能包含源信息。
 
 源信息分为两种：
@@ -173,7 +173,7 @@ tag := "source-info"
 
   合成源信息来自元程序（包括宏）或 Lean 内部。
   由于没有需要重建的原始字符串，因此它不会保存前导和尾随空白。
-  合成源位置用于在项被自动转换后依然提供准确反馈，也用于跟踪精译后表达式与其在 Lean 输出中的呈现之间的对应关系。
+  合成源位置用于在项被自动转换后依然提供准确反馈，也用于跟踪详译后表达式与其在 Lean 输出中的呈现之间的对应关系。
   合成位置可以被标记为 {deftech (key := "canonical")}_规范_；在这种情况下，一些通常会忽略合成位置的操作会把它当作非合成位置来处理。
 
 {zhdocstring Lean.SourceInfo ZhDoc.NotationsMacros.SourceInfo}
@@ -212,7 +212,7 @@ import Lean.Elab
 open Lean
 ```
 
-可以在 {keywordOf Lean.Parser.Command.eval}`#eval` 的上下文中对语法进行引用，从而查看 {name}`Repr` 实例对它的表示；后者能在命令精译单子 {name Lean.Elab.Command.CommandElabM}`CommandElabM` 中运行动作。
+可以在 {keywordOf Lean.Parser.Command.eval}`#eval` 的上下文中对语法进行引用，从而查看 {name}`Repr` 实例对它的表示；后者能在命令详译单子 {name Lean.Elab.Command.CommandElabM}`CommandElabM` 中运行动作。
 为了减小示例输出的体积，这里使用辅助函数 {lean}`removeSourceInfo` 在显示前移除源信息。
 ```lean
 partial def removeSourceInfo : Syntax → Syntax
@@ -287,7 +287,7 @@ import Lean.Elab
 ```lean -show
 open Lean
 ```
-可以在 {keywordOf Lean.Parser.Command.eval}`#eval` 的上下文中对语法进行引用，从而查看其字符串表示；后者能在命令精译单子 {name Lean.Elab.Command.CommandElabM}`CommandElabM` 中运行动作。
+可以在 {keywordOf Lean.Parser.Command.eval}`#eval` 的上下文中对语法进行引用，从而查看其字符串表示；后者能在命令详译单子 {name Lean.Elab.Command.CommandElabM}`CommandElabM` 中运行动作。
 
 ```lean (name := toStringStx1)
 #eval do
@@ -324,7 +324,7 @@ import Lean.Elab
 open Lean Elab Command
 ```
 
-可以在 {keywordOf Lean.Parser.Command.eval}`#eval` 的上下文中对语法进行引用，从而查看它的字符串表示；后者能在命令精译单子 {name Lean.Elab.Command.CommandElabM}`CommandElabM` 中运行动作。
+可以在 {keywordOf Lean.Parser.Command.eval}`#eval` 的上下文中对语法进行引用，从而查看它的字符串表示；后者能在命令详译单子 {name Lean.Elab.Command.CommandElabM}`CommandElabM` 中运行动作。
 由于新的语法声明也会给美化器提供如何显示它们的说明，因此美化器需要一个配置对象。
 这个上下文可以用一个辅助函数来构造：
 ```lean
@@ -539,7 +539,7 @@ info: { raw := Lean.Syntax.node (Lean.SourceInfo.none) `num #[Lean.Syntax.atom (
 :::
 
 :::paragraph
-{name Lean.Quote.quote}`Quote.quote` 的结果并不保证一定能够成功精译。
+{name Lean.Quote.quote}`Quote.quote` 的结果并不保证一定能够成功详译。
 一般来说，生成的语法会包含所有显式参数的引用形式，而省略隐式参数。
 
 {zhdocstring Lean.Quote ZhDoc.NotationsMacros.Quote}
@@ -646,7 +646,7 @@ syntax$[:$p]? $[(name := $x)]? $[(priority := $p)]? $_* : $c
 当某个类别的多条语法规则都能匹配当前输入时，会使用 {tech (key := "local longest-match rule")}[局部最长匹配规则] 来从中选择一条。
 与记法和运算符一样，如果最长匹配并列，就使用声明的优先权来决定采用哪个解析结果。
 如果这样仍不能消除歧义，那么所有并列结果都会被保留下来。
-精译器预计会尝试它们全部；当且仅当恰好有一个能够成功精译时，整体才算成功。
+详译器预计会尝试它们全部；当且仅当恰好有一个能够成功详译时，整体才算成功。
 
 语法规则的优先级紧跟在 {keywordOf Lean.Parser.Command.syntax}`syntax` 关键字之后，它会限制解析器：只有当前优先级上下文至少达到所给值时，才使用这条新语法。
 {TODO}[默认优先级]
@@ -811,7 +811,7 @@ syntax balanced balanced : balanced
 syntax (name := termBalanced) "balanced " balanced : term
 ```
 
-这些项无法被精译，但如果到达精译错误，就说明解析已经成功：
+这些项无法被详译，但如果到达详译错误，就说明解析已经成功：
 ```lean
 /--
 error: elaboration function for `termBalanced` has not been implemented
@@ -909,7 +909,7 @@ tag := "syntax-indentation"
 syntax "note " ppLine withPosition((colEq "◦ " str ppLine)+) : term
 ```
 
-这个语法没有关联的精译器或宏，但下面的示例可以被解析器接受：
+这个语法没有关联的详译器或宏，但下面的示例可以被解析器接受：
 ```lean +error (name := noteEx1)
 #check
   note

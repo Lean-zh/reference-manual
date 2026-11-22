@@ -24,7 +24,7 @@ file := "v4.3.0"
 * 默认情况下，`simp` 将不再尝试使用 Decidable 实例来重写项。特别是，并非所有可判定目标都会被 `simp` 关闭，在这种情况下 `decide` 策略可能会有帮助。可以使用 `decide` 这一 simp 配置选项在局部恢复旧版 `simp` 行为，例如 `simp (config := {decide := true})`；这也包括使用 Decidable 实例来验证数值不等式等辅助目标。
 
 * 许多缺陷修复：
-  * [为项树强制类型转换精译器添加左/右作用，并将 `^`` 设为右作用](https://github.com/leanprover/lean4/pull/2778)
+  * [为项树强制类型转换详译器添加左/右作用，并将 `^`` 设为右作用](https://github.com/leanprover/lean4/pull/2778)
   * [修复 #2775：不要捕获最大递归深度错误](https://github.com/leanprover/lean4/pull/2790)
   * [`cases` 策略下 `Decidable` 实例归约过慢](https://github.com/leanprover/lean4/issues/2552)
   * [`simp` 不会在绑定器中重写](https://github.com/leanprover/lean4/issues/1926)

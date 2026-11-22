@@ -127,7 +127,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___24___0-_LPAR_2025-1
 
 - [#10306](https://github.com/leanprover/lean4/pull/10306) 修复了 `rw` 策略中的几个错误。
 
-元编程 API：若要精译重写定理并对表达式应用重写，请优先使用 `Lean.Elab.Tactic.elabRewrite`，而不是 `Lean.MVarId.rewrite`。
+元编程 API：若要详译重写定理并对表达式应用重写，请优先使用 `Lean.Elab.Tactic.elabRewrite`，而不是 `Lean.MVarId.rewrite`。
 
 ````
 ## 破坏性变更
@@ -153,13 +153,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___24___0-_LPAR_2025-1
 
 * [#9651](https://github.com/leanprover/lean4/pull/9651) 修改了通过 `partial_fixpoint` 定义的 `mutual` 块所生成的归纳引理与部分正确性引理。此外，还修改了通过 `mutual` 块为函数生成格论归纳原理的方式，使其与 `partial_fixpoint` 保持一致。
 
-* [#9674](https://github.com/leanprover/lean4/pull/9674) 在精译定义体、定理体、`fun` 体和 `let` 函数体之前，会先清理 `optParam`/`autoParam` 等注解。声明头中的 `variable` 与绑定器都受支持。
+* [#9674](https://github.com/leanprover/lean4/pull/9674) 在详译定义体、定理体、`fun` 体和 `let` 函数体之前，会先清理 `optParam`/`autoParam` 等注解。声明头中的 `variable` 与绑定器都受支持。
 
 * [#9918](https://github.com/leanprover/lean4/pull/9918) 防止 `rcases` 和 `obtain` 在拆解单构造器类型（如 `Exists`）时生成荒谬冗长的分支标签名。修复 #6550。
 
-* [#9923](https://github.com/leanprover/lean4/pull/9923) 为一个会导致 doc-gen4 崩溃的反精译器添加了防护。这目前只是权宜之计，@sgraf812 休假回来后会进一步检查。
+* [#9923](https://github.com/leanprover/lean4/pull/9923) 为一个会导致 doc-gen4 崩溃的反详译器添加了防护。这目前只是权宜之计，@sgraf812 休假回来后会进一步检查。
 
-* [#9926](https://github.com/leanprover/lean4/pull/9926) 为 `Std.Tactic.Do.MGoalEntails` 反精译器添加检查，确保至少存在三个参数，从而防止潜在崩溃。
+* [#9926](https://github.com/leanprover/lean4/pull/9926) 为 `Std.Tactic.Do.MGoalEntails` 反详译器添加检查，确保至少存在三个参数，从而防止潜在崩溃。
 
 * [#9927](https://github.com/leanprover/lean4/pull/9927) 为 `mvcgen` 实现了扩展的、受 `induction` 启发的语法，允许可选的 `using invariants` 与 `with` 小节。
 
@@ -171,7 +171,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___24___0-_LPAR_2025-1
 
 * [#9942](https://github.com/leanprover/lean4/pull/9942) 修改 `intro`，为每个假设创建局部化的策略信息，从而可以逐个变量地看出 `intro` 的工作方式。此外：
   - 该策略现在支持 `intro rfl`：它会像 `rintro rfl` 一样引入一个等式并立即代换（回顾一下，`rfl` 模式相当于执行 `intro h; subst h`）。如果 `eq_of_heq` 适用，`rintro` 现在也支持在 `rfl` 模式中处理 `HEq`。
-  - 在 `intro (h : t)` 中，`t` 的精译会与同 `h` 的类型做统一交错进行，从而避免默认实例导致统一失败。
+  - 在 `intro (h : t)` 中，`t` 的详译会与同 `h` 的类型做统一交错进行，从而避免默认实例导致统一失败。
   - 会改变假设类型的策略（包括 `intro (h : t)`、`delta`、`dsimp`）现在会更新局部实例缓存。
 
 * [#9945](https://github.com/leanprover/lean4/pull/9945) 优化 `grind cutsat` 生成的证明项。它会在构造最终证明时移除上下文对象中未使用的条目，从而显著减少结果项里的冗余内容。示例：
@@ -407,7 +407,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___24___0-_LPAR_2025-1
   open Lean Grind
   variable (M : Type) [NatModule M] [AddRightCancel M]
 
-* [#10269](https://github.com/leanprover/lean4/pull/10269) 修改了字符串插值过程，使其省略冗余的空片段。例如，`s!"{1}{2}"` 过去会精译成 `toString "" ++ toString 1 ++ toString "" ++ toString 2 ++ toString ""`，现在则会精译成 `toString 1 ++ toString 2`。
+* [#10269](https://github.com/leanprover/lean4/pull/10269) 修改了字符串插值过程，使其省略冗余的空片段。例如，`s!"{1}{2}"` 过去会详译成 `toString "" ++ toString 1 ++ toString "" ++ toString 2 ++ toString ""`，现在则会详译成 `toString 1 ++ toString 2`。
 
 * [#10271](https://github.com/leanprover/lean4/pull/10271) 修改了 BEq 这类派生实例内部函数的命名方式，使其使用可访问的名称。这样更便于对这些函数进行证明。例如，对类型 `T` 执行 `deriving BEq` 之后，`instBEqT` 的实现位于 `instBEqT.beq`。
 
@@ -485,7 +485,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___24___0-_LPAR_2025-1
 
 * [#10326](https://github.com/leanprover/lean4/pull/10326) 修复了 `grind linarith` 中的一个性能问题。它此前会为无序的交换环构造多余的 `NatModule`/`IntModule` 结构；这类类型本应只交给 `grind ring` 处理。
 
-* [#10331](https://github.com/leanprover/lean4/pull/10331) 用 Lean 而不是 C 实现了 `mkNoConfusionImp`。这减少了我们对 C 的依赖，并可能带来性能收益，因为它避免了在精译期间约化 `noConfusionType`（不过内核在类型检查时仍会约化它）。
+* [#10331](https://github.com/leanprover/lean4/pull/10331) 用 Lean 而不是 C 实现了 `mkNoConfusionImp`。这减少了我们对 C 的依赖，并可能带来性能收益，因为它避免了在详译期间约化 `noConfusionType`（不过内核在类型检查时仍会约化它）。
 
 * [#10332](https://github.com/leanprover/lean4/pull/10332) 确保信息树在 `classical` 策略之下会把 `Classical.propDecidable` 识别为实例。
 
@@ -493,7 +493,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___24___0-_LPAR_2025-1
 
 * [#10342](https://github.com/leanprover/lean4/pull/10342) 实现了新的 E-匹配模式推断过程，使其符合参考手册中关于“最小可索引子表达式”的记录行为。旧的推断过程没有落实这一条件。例如，手册中对 `[grind ->]` 的说明如下。
 
-* [#10373](https://github.com/leanprover/lean4/pull/10373) 添加了 `pp.unicode` 选项，以及底层解析器 `unicodeSymbol "→" "->"` 的语法说明别名 `unicode("→", "->")`。这一语法也被加入到了 `notation` 命令中。当 `pp.unicode` 为真（默认值）时，美观打印会使用第一种形式；否则使用第二种 ASCII 形式。变体 `unicode("→", "->", preserveForPP)` 会让 `->` 形式成为首选；反精译器也可以直接在语法中插入 `→`，并按原样美观打印。这使得 `fun` 一类记号能够使用 `pp.unicode.fun` 之类的自定义选项，在美观打印时选择 Unicode 形式。
+* [#10373](https://github.com/leanprover/lean4/pull/10373) 添加了 `pp.unicode` 选项，以及底层解析器 `unicodeSymbol "→" "->"` 的语法说明别名 `unicode("→", "->")`。这一语法也被加入到了 `notation` 命令中。当 `pp.unicode` 为真（默认值）时，美观打印会使用第一种形式；否则使用第二种 ASCII 形式。变体 `unicode("→", "->", preserveForPP)` 会让 `->` 形式成为首选；反详译器也可以直接在语法中插入 `→`，并按原样美观打印。这使得 `fun` 一类记号能够使用 `pp.unicode.fun` 之类的自定义选项，在美观打印时选择 Unicode 形式。
 
 ````
 # 库
@@ -635,9 +635,9 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___24___0-_LPAR_2025-1
 
 ````markdown
 
-* [#10122](https://github.com/leanprover/lean4/pull/10122) 增加了使用广义字段记号（点记号）来美观打印公有类型上的私有定义之支持。它还修改了点记号的精译方式：在去掉私有前缀后再解析名称，从而允许对私有导入类型上的私有定义使用点记号。
+* [#10122](https://github.com/leanprover/lean4/pull/10122) 增加了使用广义字段记号（点记号）来美观打印公有类型上的私有定义之支持。它还修改了点记号的详译方式：在去掉私有前缀后再解析名称，从而允许对私有导入类型上的私有定义使用点记号。
 
-* [#10373](https://github.com/leanprover/lean4/pull/10373) 添加了 `pp.unicode` 选项，以及底层解析器 `unicodeSymbol "→" "->"` 的语法说明别名 `unicode("→", "->")`。这一语法也被加入到了 `notation` 命令中。当 `pp.unicode` 为真（默认值）时，美观打印会使用第一种形式；否则使用第二种 ASCII 形式。变体 `unicode("→", "->", preserveForPP)` 会让 `->` 形式成为首选；反精译器也可以直接在语法中插入 `→`，并按原样美观打印。这使得 `fun` 一类记号能够使用 `pp.unicode.fun` 之类的自定义选项，在美观打印时选择 Unicode 形式。
+* [#10373](https://github.com/leanprover/lean4/pull/10373) 添加了 `pp.unicode` 选项，以及底层解析器 `unicodeSymbol "→" "->"` 的语法说明别名 `unicode("→", "->")`。这一语法也被加入到了 `notation` 命令中。当 `pp.unicode` 为真（默认值）时，美观打印会使用第一种形式；否则使用第二种 ASCII 形式。变体 `unicode("→", "->", preserveForPP)` 会让 `->` 形式成为首选；反详译器也可以直接在语法中插入 `→`，并按原样美观打印。这使得 `fun` 一类记号能够使用 `pp.unicode.fun` 之类的自定义选项，在美观打印时选择 Unicode 形式。
 
 * [#10374](https://github.com/leanprover/lean4/pull/10374) 添加了选项 `pp.piBinderNames` 与 `pp.piBinderNames.hygienic`。启用 `pp.piBinderNames` 后，非依赖的 Π 绑定器名称会被美观打印出来，而不再省略；当 `pp.piBinderNames.hygienic` 为假（默认值）时，只会美观打印其中非卫生的这类绑定器名称。若未显式设置，`pp.all` 会启用 `pp.piBinderNames`。
 

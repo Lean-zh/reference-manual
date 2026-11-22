@@ -139,7 +139,7 @@ $ git shortlog -s -n v4.0.0-m3..v4.0.0-m4
 
 * [部分应用的 congruence 定理。](https://github.com/leanprover/lean4/issues/988)
 
-* 在期望类型是元变量时，改进精译延后启发式。Lean 现在会先归约期望类型，再执行测试。
+* 在期望类型是元变量时，改进详译延后启发式。Lean 现在会先归约期望类型，再执行测试。
 
 * [移除已弃用的 leanpkg](https://github.com/leanprover/lean4/pull/985)，改用现已随 Lean 一起提供的 [Lake](https://github.com/leanprover/lake)。
 

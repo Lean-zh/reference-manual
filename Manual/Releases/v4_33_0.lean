@@ -46,7 +46,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
 
 几项独立的更改使交互式编辑明显更加流畅：
 
-- [#11958](https://github.com/leanprover/lean4/pull/11958) 防止精译器仅因策略*之后*的空白发生变化而重新运行该策略。在策略后按回车准备下一行时，不再丢弃其后全部内容已取得的进度。
+- [#11958](https://github.com/leanprover/lean4/pull/11958) 防止详译器仅因策略*之后*的空白发生变化而重新运行该策略。在策略后按回车准备下一行时，不再丢弃其后全部内容已取得的进度。
 
 - [#13712](https://github.com/leanprover/lean4/pull/13712) 使 `exact?`、`apply?`、`rw?` 和 `grind +locals` 停止等待同一文件中的早期定理来完成内核检查。在编辑器会话中，这通常显示为 `try?` 和 `exact?` ，似乎挂在长文件的顶部附近。
 
@@ -303,7 +303,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
   修复了当文档字符串附加到 `coinductive` 谓词并且启用 `doc.verso` 时出现的错误（“无法解释绑定器”）。
 
 - [#14234](https://github.com/leanprover/lean4/pull/14234)
-  修复了自动完成功能（以及其他 InfoTree 驱动的使用者，例如交互式术语目标和悬停弹出窗口），以在光标位于术语级别 `open ... in <term>` 或 `set_option ... in <term>` 范围下时查看增强的 `openDecls` 和 `options` 。此前，两位精译器仅通过 `withTheReader` / `withOptions` 更新了运行时 `Core.Context`，但没有将相应的 `PartialContextInfo.commandCtx` 节点推送到 InfoTree 中；因此，消费者会看到外部命令的 `openDecls` / `options` ，并且，例如，即使在匹配的 `open` 下也提供完全限定的名称，或者忽略本地 `set_option pp.fullNames true` 渲染漂亮的目标。
+  修复了自动完成功能（以及其他 InfoTree 驱动的使用者，例如交互式术语目标和悬停弹出窗口），以在光标位于术语级别 `open ... in <term>` 或 `set_option ... in <term>` 范围下时查看增强的 `openDecls` 和 `options` 。此前，两位详译器仅通过 `withTheReader` / `withOptions` 更新了运行时 `Core.Context`，但没有将相应的 `PartialContextInfo.commandCtx` 节点推送到 InfoTree 中；因此，消费者会看到外部命令的 `openDecls` / `options` ，并且，例如，即使在匹配的 `open` 下也提供完全限定的名称，或者忽略本地 `set_option pp.fullNames true` 渲染漂亮的目标。
 
 - [#14214](https://github.com/leanprover/lean4/pull/14214)
   恢复leanprover/lean4#14193。它所引起的基准测试问题几乎肯定不是由它引起的，而是噪音；与用户更复杂的心智模型的负面影响相比，实际收益是微不足道的。
@@ -339,7 +339,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
   修复了面向语言服务器的接口，例如 `findDocString?`，它从模块系统下的 `.olean.server` 获取其信息，如果相关模块是使用 `all` 导入的，则也可以在命令行上工作。
 
 - [#14112](https://github.com/leanprover/lean4/pull/14112)
-  添加 `wait_for_expected_type%` 术语精译器，它详细精译了针对预期类型的参数，但当该类型是未分配的元变量时会推迟。这使得符号可以推迟断言，直到通过实例综合解析 `outParam` 为止，因此裸露的 λ 检查折叠载体，而不是将其展开为点状函数格。
+  添加 `wait_for_expected_type%` 术语详译器，它详细详译了针对预期类型的参数，但当该类型是未分配的元变量时会推迟。这使得符号可以推迟断言，直到通过实例综合解析 `outParam` 为止，因此裸露的 λ 检查折叠载体，而不是将其展开为点状函数格。
 
 ````
 
@@ -518,7 +518,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
   使 `shareCommon` 保持 `grind` 和 `Sym.simp` 使用的 `SymM` 表示不变量：可约常量被急切地展开，并且内核投影被折叠到投影函数应用程序中。这些不变量以前仅由 `grind` 预处理器建立，并且很容易从用户简化过程和内部代码路径中违反（例如， `Sym.inferType` 从从未预处理的环境签名返回类型），从而产生静默 E 匹配和索引失败。现在，当术语进入最大共享术语表时会检测到违规行为并自动修复。
 
 - [#14295](https://github.com/leanprover/lean4/pull/14295)
-  让 `vcgen` 处理包装在 `mdata` 节点中的程序，例如规范精译留下的 `save_info` 注释，而不是因内部错误而失败。
+  让 `vcgen` 处理包装在 `mdata` 节点中的程序，例如规范详译留下的 `save_info` 注释，而不是因内部错误而失败。
 
 - [#14290](https://github.com/leanprover/lean4/pull/14290)
   通过将 `int_toBitVec` SymM 拆分为 SymM 和 MetaM simp 集来使其兼容。 `int_toBitVec` 的现有用户现在应该在其 `simp` 调用中使用 `int_toBitVec_meta` 。
@@ -691,7 +691,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
 ```markdown
 
 - [#11958](https://github.com/leanprover/lean4/pull/11958)
-调整精译器和快照树系统，以便在紧随其后的空格发生更改时不重新运行策略，从而防止在准备输入下一个策略时丢失进度。
+调整详译器和快照树系统，以便在紧随其后的空格发生更改时不重新运行策略，从而防止在准备输入下一个策略时丢失进度。
 
 - [#14296](https://github.com/leanprover/lean4/pull/14296)
 使“跳转到定义”和“查找引用”能够用于在 `for` 循环之后引用的 `let mut` 变量（以及任何通过元组传递可变状态的构造）。
@@ -718,7 +718,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
 使 Lake 在无法读取配置跟踪时重新配置，而不是使用 `error: compiled configuration is invalid; run with '-R' to reconfigure` 中止。 `importConfigFile` 已经针对陈旧、错误的工具链或部分格式错误的跟踪自动重新配置；无法解析的跟踪并不比丢失的跟踪提供更多信息，因此现在以相同的方式处理它 - 路由到相同的 `elabConfig (← acquireTrace h) …` 路径 - 自行恢复，而不需要手动 `-R`。当跟踪没有可用的 `options` 字段时，它会回退到 `cfg.lakeOpts`，与不存在跟踪时 fresh-configure 分支使用的选项值相同。
 
 - [#14284](https://github.com/leanprover/lean4/pull/14284)
-使中断的 Lake 配置可恢复。 `importConfigFile` 将编译配置跟踪写入缓冲句柄，然后调用 `IO.FS.Handle.truncate` — 它设置文件大小，但不会刷新缓冲写入，如其自己的文档字符串注释 — 在可能缓慢的配置精译之前。在该窗口中终止的 `lake` 进程（中断或取消的构建）在磁盘上留下跟踪作为 NUL 字节大小的占位符，没有 `.olean`，因此以后的调用会失败并显示 `error: compiled configuration is invalid; run with '-R' to reconfigure`。在截断和细化之前刷新完整的跟踪意味着中断会留下有效的跟踪，并且不会留下`.olean`，Lake 现有的最新检查已将其视为自动重新配置的触发器。
+使中断的 Lake 配置可恢复。 `importConfigFile` 将编译配置跟踪写入缓冲句柄，然后调用 `IO.FS.Handle.truncate` — 它设置文件大小，但不会刷新缓冲写入，如其自己的文档字符串注释 — 在可能缓慢的配置详译之前。在该窗口中终止的 `lake` 进程（中断或取消的构建）在磁盘上留下跟踪作为 NUL 字节大小的占位符，没有 `.olean`，因此以后的调用会失败并显示 `error: compiled configuration is invalid; run with '-R' to reconfigure`。在截断和细化之前刷新完整的跟踪意味着中断会留下有效的跟踪，并且不会留下`.olean`，Lake 现有的最新检查已将其视为自动重新配置的触发器。
 
 - [#14254](https://github.com/leanprover/lean4/pull/14254)
 添加了两个新的模块方面：`linkInfoExport`和`linkInfoNoExport`。它们提供有关如何链接模块的信息。它还为 `buildSharedLib`、`buildLeanSharedLib` 和 `buildLeanExe` 提供了 `Sync` 变体，这些变体在 `Job` 内部而不是跨它们工作。
@@ -736,7 +736,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
 添加了用于检索完整的核心动态库集的接口。目前来说，这些是`libleanshared`、`libleanshared_1`和`libleanshared_2`。和`libInit_shared`。这些库在 Windows 和 Unix 上具有不同的相互依赖性，因此它们使用 `Dynlib` 进行建模，以便跟踪此信息。
 
 - [#14220](https://github.com/leanprover/lean4/pull/14220)
-添加`Dynlib.runtimeOnlyDeps`。它指定不应链接的传递依赖项，但需要在预编译时预加载以进行 `lean` 精译（例如，在运行时通过 `dlopen` 动态加载的库）。
+添加`Dynlib.runtimeOnlyDeps`。它指定不应链接的传递依赖项，但需要在预编译时预加载以进行 `lean` 详译（例如，在运行时通过 `dlopen` 动态加载的库）。
 
 - [#14156](https://github.com/leanprover/lean4/pull/14156)
 允许不依赖于任何动态库的模块在 `true` 之间切换 `platformIndependent` 并取消设置而无需重建。
@@ -772,7 +772,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
 修复了一个内核错误：归纳声明可以引用内核在消除嵌套归纳时生成的辅助类型之一，并最终得到类型错误的存储构造函数类型。这样的声明只能通过元编程来生成。
 
 - [#14615](https://github.com/leanprover/lean4/pull/14615)
-使归纳检查器测试结果宇宙是否为零直至归一化，以便 `Sort (imax 1 0)` 和 `Sort 0` 描述相同的归纳类型。这两种拼写之前在构造函数字段是否可以携带数据、递归器是否仅消除到 `Prop` 以及该类型是否是类似 K 的归约目标方面存在分歧。只有使用元编程生成的声明才会受到影响，因为精译器在内核看到它们之前将级别标准化。
+使归纳检查器测试结果宇宙是否为零直至归一化，以便 `Sort (imax 1 0)` 和 `Sort 0` 描述相同的归纳类型。这两种拼写之前在构造函数字段是否可以携带数据、递归器是否仅消除到 `Prop` 以及该类型是否是类似 K 的归约目标方面存在分歧。只有使用元编程生成的声明才会受到影响，因为详译器在内核看到它们之前将级别标准化。
 
 - [#14613](https://github.com/leanprover/lean4/pull/14613)
 修复了一个内核错误：仅在宇宙归一化后排序为 `Prop` 的类型（例如 `Sort (imax 1 0)`）不会被识别为命题，因此内核允许从证明中投影出非证明字段。这样的声明不能用表面语法编写，只能通过元编程生成，而`nanoda`拒绝它。
@@ -781,7 +781,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___33___0-_LPAR_2026-0
 修复了模块系统中的健全性错误。 `partial` 定义在跨越模块边界时会丢失其 `partial` 标记，因此下游模块可以从安全声明中使用它。这个问题只能通过元编程来利用。
 
 - [#14608](https://github.com/leanprover/lean4/pull/14608)
-检查相互块中的声明是否使用相同的宇宙参数。精译器已经强制执行了这个不变量，但是元编程可以绕过它。
+检查相互块中的声明是否使用相同的宇宙参数。详译器已经强制执行了这个不变量，但是元编程可以绕过它。
 
 - [#14607](https://github.com/leanprover/lean4/pull/14607)
 向内核归纳类型模块添加缺失的 `check_no_metavar_no_fvar` 检查。如果没有它，用户可以使用元编程来潜入包含自由变量或元变量的嵌套归纳声明。请注意，Comparator 会捕获此漏洞，因为 Lean4export 拒绝导出包含自由变量或元变量的声明。

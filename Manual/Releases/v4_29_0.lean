@@ -45,25 +45,25 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-0
 [#12406](https://github.com/leanprover/lean4/pull/12406) 显着
 减少 `bv_decide` 中 LRAT 验证检查所消耗的内存。
 
-## 新的可扩展`do`精译器
+## 新的可扩展`do`详译器
 %%%
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-03-27_RPAR_--Highlights--New-Extensible--do--Elaborator"
 %%%
 
 [#12459](https://github.com/leanprover/lean4/pull/12459) 添加了一个新的，
-可扩展的 `do` 精译器。用户可以通过以下方式选择加入新的精译器
+可扩展的 `do` 详译器。用户可以通过以下方式选择加入新的详译器
 取消设置选项 `backward.do.legacy`。
 
-内置 `doElem` 语法类别的新精译器可以是
+内置 `doElem` 语法类别的新详译器可以是
 使用属性 `doElem_elab` 注册。对于新语法，另外
 控制信息处理程序必须使用属性注册
 `doElem_control_info` 指定新语法是否 `return`s
 早期，`break`s、`continue`s 以及它重新分配的 `mut` 变量。
 
-精译器有类型吗
+详译器有类型吗
 ``TSyntax `doElem → DoElemCont → DoElabM Expr``，其中 `DoElabM` 是
 本质上 `TermElabM` 和 `DoElemCont` 代表其余部分如何
-`do` 块的内容有待精译。请参阅文档字符串了解更多信息
+`do` 块的内容有待详译。请参阅文档字符串了解更多信息
 详细信息。
 
 *重大变更：*
@@ -73,7 +73,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-0
 接下来的序列现在是 `doSeqIndented` 为了不被窃取
   来自记录语法的语法。
 
-通过取消设置选择新的 `do` 精译器时的*重大更改*
+通过取消设置选择新的 `do` 详译器时的*重大更改*
 `backward.do.legacy`:
 
 - `do` 表示法现在始终需要 `Pure`。
@@ -324,7 +324,7 @@ backward.isDefEq.respectTransparency = false
 我们希望，随着该诊断命令的稳定，我们将能够将其作为未来Lean工具链的一部分。
 
 我们鼓励您检查项目中所有默认透明度类型同义词的实例构造。
-如果可能，您应该使用 `deriving` 处理程序，或新的 `inferInstanceAs` 精译器，
+如果可能，您应该使用 `deriving` 处理程序，或新的 `inferInstanceAs` 详译器，
 而不是编写需要展开类型同义词才能进行类型检查的术语模式结构。
 `inferInstanceAs` 命令现在 *需要* 一个预期的类型。
 如果您遇到错误，其中 `inferInstanceAs` 现在因未提供预期类型而给出错误，
@@ -565,11 +565,11 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-0
   `defeq`，这可能导致 `simp` 生成不键入的证明
   检查默认透明度。
 
-* [#12451](https://github.com/leanprover/lean4/pull/12451) 为新的 do 精译器调用提供必要的钩子
-  进入 let 和 match 精译器。
+* [#12451](https://github.com/leanprover/lean4/pull/12451) 为新的 do 详译器调用提供必要的钩子
+  进入 let 和 match 详译器。
 
-* [#12459](https://github.com/leanprover/lean4/pull/12459) 添加了一个新的、可扩展的 `do` 精译器。用户可以选择加入
-  通过取消选项 `backward.do.legacy` 来创建新的精译器。
+* [#12459](https://github.com/leanprover/lean4/pull/12459) 添加了一个新的、可扩展的 `do` 详译器。用户可以选择加入
+  通过取消选项 `backward.do.legacy` 来创建新的详译器。
 
 * [#12460](https://github.com/leanprover/lean4/pull/12460) 修复了 `cbv` 策略中的 `AppBuilder` 异常
   简化投影函数相关的投影（关闭
@@ -587,7 +587,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-0
   *构造函数字段*是一个不是该类型的参数之一
   *参数*（回想一下：类型的参数是
   类型前者和所有构造函数共享的参数）。给定
-  对于这个约束，`inductive` 精译器试图找到合理的
+  对于这个约束，`inductive` 详译器试图找到合理的
 对可能存在的元变量的赋值：
   - 对于宇宙级别 `u`，选择一个作业以实现此目的
   最低级别是合理的，只要它是唯一的。
@@ -650,7 +650,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-0
   `backward.whnf.reducibleClassField` 和 `isDefEqDelta` 的
   论证比较启发式。
 
-* [#12650](https://github.com/leanprover/lean4/pull/12650) 修复了启用 `backward.whnf.reducibleClassField`（https://github.com/leanprover/lean4/pull/12538 ）后引入的性能回归。`ExprDefEq` 中的 `isNonTrivialRegular` 曾在所有透明度级别都把类投影判定为非平凡，但促成这一分类的 `unfoldDefault` 额外 `.instances` 归约只会在 `.reducible` 透明度下发生。在更高透明度下，这种分类会让 `isDefEqDelta` 进行不必要的启发式比较，并在 BitVec 归约中层层放大，使 `Lean.Data.Json.Parser` 的精译开销从约 3.6G 条指令翻倍到约 7.2G。
+* [#12650](https://github.com/leanprover/lean4/pull/12650) 修复了启用 `backward.whnf.reducibleClassField`（https://github.com/leanprover/lean4/pull/12538 ）后引入的性能回归。`ExprDefEq` 中的 `isNonTrivialRegular` 曾在所有透明度级别都把类投影判定为非平凡，但促成这一分类的 `unfoldDefault` 额外 `.instances` 归约只会在 `.reducible` 透明度下发生。在更高透明度下，这种分类会让 `isDefEqDelta` 进行不必要的启发式比较，并在 BitVec 归约中层层放大，使 `Lean.Data.Json.Parser` 的详译开销从约 3.6G 条指令翻倍到约 7.2G。
 
 * [#12698](https://github.com/leanprover/lean4/pull/12698) 将 `result? : Option TraceResult` 字段添加到 `TraceData` 并
   将其填充到 `withTraceNode` 和 `withTraceNodeBefore` 中，以便
@@ -661,7 +661,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-0
   他们自己的跟踪子类 `Meta.synthInstance.apply` 而不是共享
   父 `Meta.synthInstance` 类。
 
-* [#12701](https://github.com/leanprover/lean4/pull/12701) 修复了结构精译期间为父投影分配 `@[implicit_reducible]` 时的一处遗漏。
+* [#12701](https://github.com/leanprover/lean4/pull/12701) 修复了结构详译期间为父投影分配 `@[implicit_reducible]` 时的一处遗漏。
 
 * [#12719](https://github.com/leanprover/lean4/pull/12719) 将 `levelZero`、`levelOne` 和 `Level.ofNat` 标记为
   `@[implicit_reducible]` 以便 `Level.ofNat 0 =?= Level.zero` 在以下情况下成功
@@ -1463,9 +1463,9 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___29___0-_LPAR_2026-0
   语言服务器在使用某些代码操作时显示错误。
 
 * [#12553](https://github.com/leanprover/lean4/pull/12553) 修复了不支持增量的命令的问题
-  当进行相关编辑时，他们的精译没有被打断
+  当进行相关编辑时，他们的详译没有被打断
   由用户。由于 def/theorem 的所有内置变体都有一个共同点
-  增量精译器，这可能对标准的影响可以忽略不计
+  增量详译器，这可能对标准的影响可以忽略不计
   精简文件，但可能会影响严重依赖自定义的其他用例
   命令，例如 Verso。
 

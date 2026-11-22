@@ -142,7 +142,7 @@ tag := "Lean-__________________--Basic-Types--Sum-Types--API-Reference--Inhabite
 %%%
 {name}`Inhabited` 对 {name}`Sum` 和 {name}`PSum` 的定义没有被注册为实例。
 这是因为有两种不同的方法来构造默认值（通过 {name Sum.inl}`inl` 或 {name Sum.inr}`inr`），而实例合成可能会导致任一选择。
-结果可能是两种写法完全相同的项却精译出不同的结果，并且它们不是{tech (key := "definitional equality")}[定义等价]的。
+结果可能是两种写法完全相同的项却详译出不同的结果，并且它们不是{tech (key := "definitional equality")}[定义等价]的。
 
 这两种类型都有 {name}`Nonempty` 实例，由于{tech (key := "proof irrelevance")}[证明无关性]，选择 {name Sum.inl}`inl` 还是 {name Sum.inr}`inr` 并不重要。
 这足以启用 {keyword}`partial` 函数。

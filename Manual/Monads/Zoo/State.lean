@@ -132,7 +132,7 @@ variable {m : Type → Type} {σ ω : Type} [STWorld σ m]
 {name}`ST` 和 {name}`EST` 需要一个幽灵类型参数，它与 {name}`runST` 的多态函数实参共同用于封装可变性。
 与其要求把它作为变换器的参数，不如使用辅助类型类 {name}`STWorld`，直接从 {lean}`m` 传播该参数。
 
-变换器本身被定义为{ref "syntax-ext"}[语法扩展]和{ref "elaborators"}[精译器]，而非普通函数。
+变换器本身被定义为{ref "syntax-ext"}[语法扩展]和{ref "elaborators"}[详译器]，而非普通函数。
 这是因为 {name}`STWorld` 没有方法：它的存在只是为了把信息从内层单子传播到变换后的单子。
 尽管如此，它的实例仍是项；保留这些实例可能导致类型不必要地增大。
 
@@ -145,7 +145,7 @@ variable {m : Type → Type} {σ ω : Type} [STWorld σ m]
 StateRefT $_ $_
 ```
 
-它的精译器会合成 {lean}`STWorld ω m` 的实例，以确保 {lean}`m` 支持可变引用。
+它的详译器会合成 {lean}`STWorld ω m` 的实例，以确保 {lean}`m` 支持可变引用。
 发现 {lean}`ω` 的值后，它会生成项 {lean}`StateRefT' ω σ m`，并丢弃所合成的实例。
 :::
 

@@ -612,7 +612,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
   example (a b : R) : (a - b)^2 = 13*a^2 - a * b - b * 5 * a + b*3*b*3 := by grind
   ```
 
-* [#10377](https://github.com/leanprover/lean4/pull/10377) 修复了一个问题：应用精译器中的 “eta 特性”
+* [#10377](https://github.com/leanprover/lean4/pull/10377) 修复了一个问题：应用详译器中的 “eta 特性”
   会在因命名参数而跳过位置参数时被触发，并可能生成会被这些命名参数捕获的变量。
   现在，实现该特性的临时局部变量会获得新鲜名字。闭合 lambda 表达式所用的名字仍然使用原始参数名。
 
@@ -625,7 +625,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
 
 * [#10380](https://github.com/leanprover/lean4/pull/10380) 在 `grind ring` 模块中实现了健全性检查，以确保类型类解析合成出的实例在定义上等于 `grind` 核心类中的相应实例。进行定义相等性测试时，归约仅限于可约定义和实例。
 
-* [#10382](https://github.com/leanprover/lean4/pull/10382) 使内置的 Verso 文档字符串精译器能够正确自举，
+* [#10382](https://github.com/leanprover/lean4/pull/10382) 使内置的 Verso 文档字符串详译器能够正确自举，
   新增了延后检查的能力（这对于解析前向引用和解决自举问题是必需的），并修复了一个轻微的解析器错误。
 
 * [#10388](https://github.com/leanprover/lean4/pull/10388) 修复了一个错误：如果某个定义中的嵌套证明含有 `sorry`，且该证明与前一个声明中的另一个嵌套证明具有相同类型，则它可能不会报告 “warning: declaration uses 'sorry'”。该错误只影响日志消息；`#print axioms` 仍会正确报告 `sorryAx` 的使用。
@@ -681,7 +681,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
   ```
 
 * [#10434](https://github.com/leanprover/lean4/pull/10434) 新增了 `reprove N by T`；
-  该命令的效果相当于精译 `example type_of% N := by T`。它支持多个标识符，
+  该命令的效果相当于详译 `example type_of% N := by T`。它支持多个标识符，
   因而对测试策略很有用。
 
 * [#10438](https://github.com/leanprover/lean4/pull/10438) 修复了一个问题：
@@ -701,7 +701,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
 
 * [#10479](https://github.com/leanprover/lean4/pull/10479) 实现了使用 Verso 语法书写的模块文档字符串，
   并为 Verso 文档字符串整体加入了多项改进和修复。特别是，它们现在获得了语言服务器支持，
-  并且会在解析阶段而不是精译阶段完成解析，因此快照的语法树会包含已解析的文档。
+  并且会在解析阶段而不是详译阶段完成解析，因此快照的语法树会包含已解析的文档。
 
 * [#10506](https://github.com/leanprover/lean4/pull/10506) 将 `Std` 中 `bv_decide`、`mvcgen`
   以及类似策略的遮蔽主定义标注为语义更丰富的 `tactic_alt` 属性，
@@ -779,7 +779,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
   这可以避免出现 `No goals to be solved` 错误。
 
 * [#10612](https://github.com/leanprover/lean4/pull/10612) 修复了 [Zulip](https://leanprover.zulipchat.com/#narrow/channel/239415-metaprogramming-.2F-tactics/topic/.60abstractMVars.60.20not.20instantiating.20level.20mvars/near/541918246)
-  上报告的问题：`abstractMVars`（用于类型类推断和 `simp` 参数精译）不会实例化元变量类型中的元变量，
+  上报告的问题：`abstractMVars`（用于类型类推断和 `simp` 参数详译）不会实例化元变量类型中的元变量，
   从而导致它会把已经赋值的元变量也抽象掉。
 
 * [#10618](https://github.com/leanprover/lean4/pull/10618) 从 `MonadExceptOf` 提升框架的规格引理中移除了多余的 `Monad` 实例。
@@ -829,7 +829,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
 * [#10734](https://github.com/leanprover/lean4/pull/10734) 承接 #10606，统一从 unfold theorem 创建方程定理，因此 `registerGetEqnsFn` 中只需注册一个处理器。
 
 * [#10780](https://github.com/leanprover/lean4/pull/10780) 改进了 `decide +kernel`
-  在内核中失败、但在精译器中不失败时的错误信息。修复了 #10766。
+  在内核中失败、但在详译器中不失败时的错误信息。修复了 #10766。
 
 * [#10782](https://github.com/leanprover/lean4/pull/10782) 实现了提示策略 `mvcgen?`，它会展开为 `mvcgen invariants?`
 
@@ -1404,7 +1404,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
 * [#10476](https://github.com/leanprover/lean4/pull/10476) 修复了内核 `infer_let`
   函数中的死 `let` 消去代码。
 
-* [#10575](https://github.com/leanprover/lean4/pull/10575) 增加了记录精译依赖关系所需的基础设施，
+* [#10575](https://github.com/leanprover/lean4/pull/10575) 增加了记录详译依赖关系所需的基础设施，
   这些依赖关系可能不会从最终环境中明显体现出来，例如记号及其他元程序。
   还将一个改编自 Mathlib 的 `shake` 版本加入了 `script/`，
   但未来可能会移动到其他位置或仓库中。

@@ -82,7 +82,7 @@ def find (p : Nat → Bool) (i : Nat := 0) : Nat :=
 partial_fixpoint
 ```
 
-精译器能够证明，满足该方程的函数确实存在。
+详译器能够证明，满足该方程的函数确实存在。
 在 Lean 的逻辑中，{lean}`find` 被定义为任意一个这样的函数。
 :::
 
@@ -363,7 +363,7 @@ tag := "mutual-partial-fixpoint"
 
 Lean 支持使用 {tech (key := "partial fixpoint")}[偏不动点] 来定义 {tech (key := "mutually recursive")}[互递归] 函数。
 互递归既可以通过 {tech (key := "mutual block")}[互递归块] 引入，也可能来自 {keywordOf Lean.Parser.Term.letrec}`let rec` 表达式和 {keywordOf Lean.Parser.Command.declaration}`where` 代码块。
-带偏不动点的互递归规则，会应用到由互递归组的{ref "mutual-syntax"}[精译步骤]所得、经过提升后且实际上互相递归的一组定义上。
+带偏不动点的互递归规则，会应用到由互递归组的{ref "mutual-syntax"}[详译步骤]所得、经过提升后且实际上互相递归的一组定义上。
 
 若互递归组中的所有函数都带有 {keywordOf Lean.Parser.Command.declaration}`partial_fixpoint` 子句，就会采用这一策略。
 

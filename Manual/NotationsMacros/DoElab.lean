@@ -31,45 +31,45 @@ tag := "do-elab"
 file := "Extending--do--Notation"
 %%%
 
-宏与精译器可以用来通过新命令和新项扩展 Lean。
+宏与详译器可以用来通过新命令和新项扩展 Lean。
 除此之外，{keywordOf Lean.Parser.Term.do}`do` 记法本身也可以扩展。
 对 {keywordOf Lean.Parser.Term.do}`do` 记法的扩展会定义新的 {keywordOf Lean.Parser.Term.do}`do` 元素种类。
-宏会把新的 {keywordOf Lean.Parser.Term.do}`do` 元素翻译成既有的 {keywordOf Lean.Parser.Term.do}`do` 元素，而精译器则能访问更多信息，并在 Lean 的类型论中构造任意项。
+宏会把新的 {keywordOf Lean.Parser.Term.do}`do` 元素翻译成既有的 {keywordOf Lean.Parser.Term.do}`do` 元素，而详译器则能访问更多信息，并在 Lean 的类型论中构造任意项。
 
 :::paragraph
 本章介绍可用于扩展 {keywordOf Lean.Parser.Term.do}`do` 记法的机制。
 可扩展的 {keywordOf Lean.Parser.Term.do}`do` 记法是在 Lean 4.29.0 版本中引入的；在此之前，它并不可扩展。
-可扩展的 {keywordOf Lean.Parser.Term.do}`do` 精译器受选项 {option}`backward.do.legacy` 控制，其默认值为 {name}`false`：
+可扩展的 {keywordOf Lean.Parser.Term.do}`do` 详译器受选项 {option}`backward.do.legacy` 控制，其默认值为 {name}`false`：
 
 {zhOptionDocs backward.do.legacy ZhDoc.NotationsMacros.Do.backwardDoLegacy}
 
-当 {option}`backward.do.legacy` 为 {name}`false` 时，可扩展精译器会启用。
-自定义 {keywordOf Lean.Parser.Term.do}`do` 元素精译器会扩展 {ref "do-notation"}[关于单子语法的小节]中描述的脱糖过程。
+当 {option}`backward.do.legacy` 为 {name}`false` 时，可扩展详译器会启用。
+自定义 {keywordOf Lean.Parser.Term.do}`do` 元素详译器会扩展 {ref "do-notation"}[关于单子语法的小节]中描述的脱糖过程。
 :::
 
-# 精译概览
+# 详译概览
 %%%
 tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notation--Elaboration-Overview"
 %%%
 
 {tech (key := "syntax kind")}[语法种类] `doElem` 表示单个 {tech (key := "do-elements")}[`do` 元素]。
 由这些元素构成的序列则由语法种类 {name}`doSeq` 表示，它构成了 {keywordOf Lean.Parser.Term.do}`do` 块的主体。
-{keywordOf Lean.Parser.Term.do}`do` 的精译器会对其主体中的 {name}`doSeq` 调用一个专门的精译框架，依次精译每个 `doElem`。
-这个专门框架允许序列中的每个元素修改后续元素的精译方式，也能跟踪诸如外围循环（供 {keywordOf Lean.Parser.Term.doBreak}`break` 与 {keywordOf Lean.Parser.Term.doContinue}`continue` 使用）、通过 {keywordOf Lean.Parser.Term.doReturn}`return` 逃离的方式，以及可变变量集合等信息。
+{keywordOf Lean.Parser.Term.do}`do` 的详译器会对其主体中的 {name}`doSeq` 调用一个专门的详译框架，依次详译每个 `doElem`。
+这个专门框架允许序列中的每个元素修改后续元素的详译方式，也能跟踪诸如外围循环（供 {keywordOf Lean.Parser.Term.doBreak}`break` 与 {keywordOf Lean.Parser.Term.doContinue}`continue` 使用）、通过 {keywordOf Lean.Parser.Term.doReturn}`return` 逃离的方式，以及可变变量集合等信息。
 
-{keywordOf Lean.Parser.Term.do}`do` 元素的精译与项的精译非常相似。
+{keywordOf Lean.Parser.Term.do}`do` 元素的详译与项的详译非常相似。
 首先，如果相关语法是一个 {tech (key := "macro")}[宏]，那么它会被展开。
 这一过程会反复进行，直到宏展开的结果不再是宏为止。
-接着，系统会查询一张内部表，找到与该 {keywordOf Lean.Parser.Term.do}`do` 元素语法种类相关联的精译过程。
-这张表与项精译器表分开维护，因为 {keywordOf Lean.Parser.Term.do}`do` 元素精译器的类型不同。
-如果某个 {keywordOf Lean.Parser.Term.do}`do` 元素仅由一个项组成，那么 Lean 解析器会把它包裹在语法种类 {name Lean.Parser.Term.doExpr}`doExpr` 中；它的精译器会调用项精译器，并确保该项具有适合当前 {keywordOf Lean.Parser.Term.do}`do` 块的正确类型。
+接着，系统会查询一张内部表，找到与该 {keywordOf Lean.Parser.Term.do}`do` 元素语法种类相关联的详译过程。
+这张表与项详译器表分开维护，因为 {keywordOf Lean.Parser.Term.do}`do` 元素详译器的类型不同。
+如果某个 {keywordOf Lean.Parser.Term.do}`do` 元素仅由一个项组成，那么 Lean 解析器会把它包裹在语法种类 {name Lean.Parser.Term.doExpr}`doExpr` 中；它的详译器会调用项详译器，并确保该项具有适合当前 {keywordOf Lean.Parser.Term.do}`do` 块的正确类型。
 
 # `do` 记法中的宏
 %%%
 tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notation--Macros-in--do--Notation"
 %%%
 
-宏展开发生在 {keywordOf Lean.Parser.Term.do}`do` 元素的精译期间。
+宏展开发生在 {keywordOf Lean.Parser.Term.do}`do` 元素的详译期间。
 {keywordOf Lean.Parser.Term.do}`do` 元素宏与项宏或命令宏在本质上并无区别；它们的差别只在于：它们是为 `doElem` 语法类别中的语法而定义的。
 
 ::::example "多路 `if`" (file := "Multi-Way if")
@@ -189,7 +189,7 @@ tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notati
  * 宏无法实现那些不能用内建控制结构表达出来的新型控制结构。
  * 宏无法把某个 {keywordOf Lean.Parser.Term.do}`do` 序列放进新的上下文（例如绑定器之下），同时仍然让它在提前返回和可变变量这两方面保持为外围 {keywordOf Lean.Parser.Term.do}`do` 块的一部分。
 
-在这些情况下，就可能需要定义精译器。
+在这些情况下，就可能需要定义详译器。
 :::
 
 ::::example "用宏冻结可变变量" (file := "Freezing Mutable Variables with a Macro")
@@ -241,17 +241,17 @@ but is expected to have type
 ```
 ::::
 
-# 精译
+# 详译
 %%%
 tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notation--Elaboration"
 %%%
 
 
-{keywordOf Lean.Parser.Term.do}`do` 元素的精译发生在 {name Lean.Elab.Do.DoElabM}`DoElabM` 单子中。
-这个单子是对 {name Lean.Elab.Term.TermElabM}`TermElabM` 的封装，并额外提供了一个 {ref "reader-monad"}[读取器] 值：{keywordOf Lean.Parser.Term.do}`do` 精译上下文。
-精译器还会接收一个额外参数：描述精译 {deftech (key := "continuation")}_续延_ 的信息。
-这个续延表示当前元素之后，整个 {keywordOf Lean.Parser.Term.do}`do` 块剩余的部分；其中既包含一个会精译该块剩余部分的 {name Lean.Elab.Do.DoElabM}`DoElabM` 动作，也包含该项用来引用当前精译步骤结果的名字。
-与把精译后项返回给外围精译上下文的项精译器不同，{keywordOf Lean.Parser.Term.do}`do` 元素精译器会调用所提供的续延，以安排该 {keywordOf Lean.Parser.Term.do}`do` 块其余部分的精译。
+{keywordOf Lean.Parser.Term.do}`do` 元素的详译发生在 {name Lean.Elab.Do.DoElabM}`DoElabM` 单子中。
+这个单子是对 {name Lean.Elab.Term.TermElabM}`TermElabM` 的封装，并额外提供了一个 {ref "reader-monad"}[读取器] 值：{keywordOf Lean.Parser.Term.do}`do` 详译上下文。
+详译器还会接收一个额外参数：描述详译 {deftech (key := "continuation")}_续延_ 的信息。
+这个续延表示当前元素之后，整个 {keywordOf Lean.Parser.Term.do}`do` 块剩余的部分；其中既包含一个会详译该块剩余部分的 {name Lean.Elab.Do.DoElabM}`DoElabM` 动作，也包含该项用来引用当前详译步骤结果的名字。
+与把详译后项返回给外围详译上下文的项详译器不同，{keywordOf Lean.Parser.Term.do}`do` 元素详译器会调用所提供的续延，以安排该 {keywordOf Lean.Parser.Term.do}`do` 块其余部分的详译。
 
 
 {zhdocstring Lean.Elab.Do.Context ZhDoc.NotationsMacros.Do.Context}
@@ -271,26 +271,26 @@ tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notati
 
 {zhdocstring Lean.Elab.Do.DoOps ZhDoc.NotationsMacros.Do.DoOps}
 
-精译器通过 {attr}`doElem_elab` 属性与语法种类关联。
+详译器通过 {attr}`doElem_elab` 属性与语法种类关联。
 它们应当具有类型 {name Lean.Elab.Do.DoElab}`DoElab`。
-除了精译器之外，每个通过精译器实现的自定义 {keywordOf Lean.Parser.Term.do}`do` 元素还必须提供 {ref "do-elab-control-info"}[控制信息]。
+除了详译器之外，每个通过详译器实现的自定义 {keywordOf Lean.Parser.Term.do}`do` 元素还必须提供 {ref "do-elab-control-info"}[控制信息]。
 
 {zhdocstring Lean.Elab.Do.DoElab ZhDoc.NotationsMacros.Do.DoElab}
 
-:::syntax attr (title := "do 元素精译器")
+:::syntax attr (title := "do 元素详译器")
 ```grammar
 doElem_elab
 ```
 {zhincludeDocstring Lean.Elab.Do.doElemElabAttribute ZhDoc.NotationsMacros.Do.doElemElabAttribute}
 :::
 
-此外，也可以使用 {keywordOf Lean.Parser.Command.«elab_rules»}`elab_rules` 来同时定义精译器并把它关联到语法上。
+此外，也可以使用 {keywordOf Lean.Parser.Command.«elab_rules»}`elab_rules` 来同时定义详译器并把它关联到语法上。
 正如 `elab_rules : term <= ty` 会把期望类型绑定到 `ty` 一样，`elab_rules : doElem <= dec` 会把续延绑定到 `dec`。
 
-正如项精译器可以通过调用 {name Lean.Elab.Term.elabTerm}`elabTerm` 等函数，递归地对其子项再次调用精译一样，{keywordOf Lean.Parser.Term.do}`do` 元素精译器也可以精译嵌套的 {keywordOf Lean.Parser.Term.do}`do` 元素或由 {keywordOf Lean.Parser.Term.do}`do` 元素组成的序列。
-要精译单个 {keywordOf Lean.Parser.Term.do}`do` 元素，请调用 {name Lean.Elab.Do.elabDoElem}`elabDoElem`。
-要精译非空数组中的一组 {keywordOf Lean.Parser.Term.do}`do` 元素，请调用 {name Lean.Elab.Do.elabDoElems1}`elabDoElems1`。
-要精译一整个 {keywordOf Lean.Parser.Term.do}`do` 元素序列，请调用 {name Lean.Elab.Do.elabDoSeq}`elabDoSeq`。
+正如项详译器可以通过调用 {name Lean.Elab.Term.elabTerm}`elabTerm` 等函数，递归地对其子项再次调用详译一样，{keywordOf Lean.Parser.Term.do}`do` 元素详译器也可以详译嵌套的 {keywordOf Lean.Parser.Term.do}`do` 元素或由 {keywordOf Lean.Parser.Term.do}`do` 元素组成的序列。
+要详译单个 {keywordOf Lean.Parser.Term.do}`do` 元素，请调用 {name Lean.Elab.Do.elabDoElem}`elabDoElem`。
+要详译非空数组中的一组 {keywordOf Lean.Parser.Term.do}`do` 元素，请调用 {name Lean.Elab.Do.elabDoElems1}`elabDoElems1`。
+要详译一整个 {keywordOf Lean.Parser.Term.do}`do` 元素序列，请调用 {name Lean.Elab.Do.elabDoSeq}`elabDoSeq`。
 
 {zhdocstring Lean.Elab.Do.elabDoElem ZhDoc.NotationsMacros.Do.elabDoElem}
 
@@ -303,7 +303,7 @@ doElem_elab
 tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notation--Elaboration--Monad-Operations"
 %%%
 
-精译框架提供了若干辅助函数，让构造当前单子及其操作的应用变得更方便也更高效。
+详译框架提供了若干辅助函数，让构造当前单子及其操作的应用变得更方便也更高效。
 
 {zhdocstring Lean.Elab.Do.mkMonadApp ZhDoc.NotationsMacros.Do.mkMonadApp}
 
@@ -318,14 +318,14 @@ tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notati
 tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notation--Elaboration--Continuations"
 %%%
 
-{keywordOf Lean.Parser.Term.do}`do` 精译续延由一个等待当前元素结果的精译器，以及若干元数据（例如该结果期望具有的类型）共同组成。
+{keywordOf Lean.Parser.Term.do}`do` 详译续延由一个等待当前元素结果的详译器，以及若干元数据（例如该结果期望具有的类型）共同组成。
 
 {zhdocstring Lean.Elab.Do.DoElemCont ZhDoc.NotationsMacros.Do.DoElemCont}
 
 {zhdocstring Lean.Elab.Do.DoElemContKind ZhDoc.NotationsMacros.Do.DoElemContKind}
 
-许多精译器都要求续延对其结果期待某个特定类型。
-例如，精译器在不返回结果时，其结果类型往往应为 {name}`Unit`。
+许多详译器都要求续延对其结果期待某个特定类型。
+例如，详译器在不返回结果时，其结果类型往往应为 {name}`Unit`。
 尽早检查这一类型，通常能得到更好的错误信息：
 
 {zhdocstring Lean.Elab.Do.DoElemCont.ensureUnit ZhDoc.NotationsMacros.Do.DoElemCont.ensureUnit}
@@ -338,7 +338,7 @@ tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notati
 主要有三种方式可以做到这一点。
 {name Lean.Elab.Do.DoElemCont.continueWithUnit}`DoElemCont.continueWithUnit` 会确保续延期待的是 {name}`Unit`，然后再调用它。
 {name Lean.Elab.Do.DoElemCont.elabAsSyntacticallyDeadCode}`DoElemCont.elabAsSyntacticallyDeadCode` 会在一个断言代码不可达的上下文中调用续延，这通常会导致续延不生成任何代码；如果那里确实有代码，还会向用户发出警告。
-{name Lean.Elab.Do.DoElemCont.mkBindUnlessPure}`DoElemCont.mkBindUnlessPure` 负责把 {keywordOf Lean.Parser.Term.do}`do` 记法标准地脱糖为对 {name}`bind` 的应用；当某个 {keywordOf Lean.Parser.Term.do}`do` 元素只是一项且该项具有单子类型时，它就用来在精译后调用续延；其中还包含一项优化：会把包裹在 {name}`pure` 外面的 {name}`bind` 替换为 {keywordOf Lean.Parser.Term.«let»}`let` 绑定。
+{name Lean.Elab.Do.DoElemCont.mkBindUnlessPure}`DoElemCont.mkBindUnlessPure` 负责把 {keywordOf Lean.Parser.Term.do}`do` 记法标准地脱糖为对 {name}`bind` 的应用；当某个 {keywordOf Lean.Parser.Term.do}`do` 元素只是一项且该项具有单子类型时，它就用来在详译后调用续延；其中还包含一项优化：会把包裹在 {name}`pure` 外面的 {name}`bind` 替换为 {keywordOf Lean.Parser.Term.«let»}`let` 绑定。
 
 {zhdocstring Lean.Elab.Do.DoElemCont.continueWithUnit ZhDoc.NotationsMacros.Do.DoElemCont.continueWithUnit}
 
@@ -353,7 +353,7 @@ import Lean.Elab
 ```lean -show
 open Lean Elab Do
 ```
-一种内建语法 {keywordOf Lean.Parser.Term.InternalSyntax.doSkip}`skip` 的变体——它等价于 {lean (type := "Option Unit")}`pure ()`——可以用一个精译器来实现：它立即用 {name}`Unit` 调用自己的续延。
+一种内建语法 {keywordOf Lean.Parser.Term.InternalSyntax.doSkip}`skip` 的变体——它等价于 {lean (type := "Option Unit")}`pure ()`——可以用一个详译器来实现：它立即用 {name}`Unit` 调用自己的续延。
 为了得到更好的错误信息，它还会断言该续延期望的结果类型是 {name}`Unit`。
 ```lean
 syntax (name := doNothing) "nothing" : doElem
@@ -363,7 +363,7 @@ def elabDoNothing : DoElab := fun stx dec => do
   let dec ← dec.ensureUnitAt stx
   dec.continueWithUnit
 ```
-为了给控制结构生成代码，{keywordOf Lean.Parser.Term.do}`do` 元素精译框架需要知道每个元素可能执行哪些副作用。
+为了给控制结构生成代码，{keywordOf Lean.Parser.Term.do}`do` 元素详译框架需要知道每个元素可能执行哪些副作用。
 这些 {ref "do-elab-control-info"}[控制信息] 通过 {attr}`doElem_control_info` 属性注册。
 由于 {keywordOf doNothing}`nothing` 既不会修改可变变量，也不会抛出异常、提前终止循环，或做出任何其他动作，因此它的控制信息就是 {name}`ControlInfo.pure`。
 ```lean
@@ -380,14 +380,14 @@ some ()
 ```
 :::
 
-:::example "用 `elab_rules` 精译 `do` 元素" (file := "Elaborating do-elements with elab_rules")
+:::example "用 `elab_rules` 详译 `do` 元素" (file := "Elaborating do-elements with elab_rules")
 ```imports -show
 import Lean.Elab
 ```
 ```lean -show
 open Lean Elab Do
 ```
-作为 {keywordOf doNothing}`nothing` 的另一种实现版本——它等价于内建语法 {keywordOf Lean.Parser.Term.InternalSyntax.doSkip}`skip`——可以使用 {keywordOf Lean.Parser.Command.«elab_rules»}`elab_rules`，作为带 {attr}`doElem_elab` 属性的显式精译器的替代方案。
+作为 {keywordOf doNothing}`nothing` 的另一种实现版本——它等价于内建语法 {keywordOf Lean.Parser.Term.InternalSyntax.doSkip}`skip`——可以使用 {keywordOf Lean.Parser.Command.«elab_rules»}`elab_rules`，作为带 {attr}`doElem_elab` 属性的显式详译器的替代方案。
 ```lean
 syntax (name := doNothing) "nothing" : doElem
 
@@ -409,18 +409,18 @@ some ()
 ```
 :::
 
-由于精译器是显式调用其续延，而不是简单返回一个值，因此它可以控制精译的上下文。
+由于详译器是显式调用其续延，而不是简单返回一个值，因此它可以控制详译的上下文。
 尤其是，它可以使用 {name}`withReader` 修改上下文，也可以多次调用续延，以支持带分支的控制结构。
-为了防止代码大小爆炸，续延会在 {name Lean.Elab.Do.DoElemCont.kind}`DoElemCont.kind` 中跟踪自己是否可能被精译多次。
+为了防止代码大小爆炸，续延会在 {name Lean.Elab.Do.DoElemCont.kind}`DoElemCont.kind` 中跟踪自己是否可能被详译多次。
 如果一个续延可能被多次调用，那么它就是 {deftech (key := "duplicable")}_可复制_ 的；否则它就是 {deftech (key := "nonduplicable")}_不可复制_ 的。
 不可复制的续延可以通过 {name Lean.Elab.Do.DoElemCont.withDuplicableCont}`DoElemCont.withDuplicableCont` 转换成可复制的续延。
 
 {zhdocstring Lean.Elab.Do.DoElemCont.withDuplicableCont ZhDoc.NotationsMacros.Do.DoElemCont.withDuplicableCont}
 
-不可达代码无需精译。
-当某个 {keywordOf Lean.Parser.Term.do}`do` 元素的精译器已经检测到续延精译的结果不可达时，它可以直接返回自己的结果项，而不是把它交给精译续延。
+不可达代码无需详译。
+当某个 {keywordOf Lean.Parser.Term.do}`do` 元素的详译器已经检测到续延详译的结果不可达时，它可以直接返回自己的结果项，而不是把它交给详译续延。
 它应当构造一个足以证明程序可以在此放弃执行的项，例如对 {name}`False.elim` 的调用。
-在返回这个项之前，它应当对续延调用 {name Lean.Elab.Do.DoElemCont.elabAsSyntacticallyDeadCode}`DoElemCont.elabAsSyntacticallyDeadCode`，以警告用户：续延原本会精译的那段代码是不可达的。
+在返回这个项之前，它应当对续延调用 {name Lean.Elab.Do.DoElemCont.elabAsSyntacticallyDeadCode}`DoElemCont.elabAsSyntacticallyDeadCode`，以警告用户：续延原本会详译的那段代码是不可达的。
 
 :::example "不可达代码" (file := "Unreachable Code")
 ```imports -show
@@ -443,8 +443,8 @@ def inferAbsurd : ControlInfoHandler := fun _ =>
   return { numRegularExits := 0, noFallthrough := true }
 ```
 
-精译器首先提取证明语法；如果未提供，就回退到默认值。
-然后，它会把该证明精译为 False 的一个证明。
+详译器首先提取证明语法；如果未提供，就回退到默认值。
+然后，它会把该证明详译为 False 的一个证明。
 如果成功，它就会用 {name Lean.Elab.Do.DoElemCont.elabAsSyntacticallyDeadCode}`DoElemCont.elabAsSyntacticallyDeadCode` 把剩余的 {keywordOf Lean.Parser.Term.do}`do` 序列标记为死代码，并把 {name}`False.elim` 作为结果项直接返回，而不是交给续延。
 {name}`False.elim` 会接收该项所期望具有的类型；这个类型通过 {name}`Lean.Elab.Do.mkMonadApp` 与结果类型共同确定。
 这里必须使用 {name Lean.Elab.Do.Context.doBlockResultType}`Do.Context.doBlockResultType`，而不是续延的结果类型，因为 {ref "do-elab-effect-lift"}[效应提升] 可能已经在局部修改了该类型。
@@ -505,7 +505,7 @@ tag := "do-elab-return-continue-break"
 
 {keywordOf Lean.Parser.Term.do}`do` 记法支持三种非局部跳转指令：{keywordOf Lean.Parser.Term.doReturn}`return` 用于提前终止整个 {keywordOf Lean.Parser.Term.do}`do` 块；{keywordOf Lean.Parser.Term.doBreak}`break` 用于提前终止循环；{keywordOf Lean.Parser.Term.doContinue}`continue` 用于提前终止循环中的单次迭代。
 {keywordOf Lean.Parser.Term.doReturn}`return` 总是允许出现，而 {keywordOf Lean.Parser.Term.doBreak}`break` 与 {keywordOf Lean.Parser.Term.doContinue}`continue` 只在循环体内部合法。
-在精译过程中，这三种跳转都由续延来表示。
+在详译过程中，这三种跳转都由续延来表示。
 
 {zhdocstring Lean.Elab.Do.getReturnCont ZhDoc.NotationsMacros.Do.getReturnCont}
 
@@ -549,8 +549,8 @@ def inferOnce : ControlInfoHandler := fun stx => do
     noFallthrough := !exits
   }
 ```
-{keywordOf doOnce}`once` 的实际精译器使用 {name Lean.Elab.Do.enterLoopBody}`enterLoopBody`，把该精译器的整体续延与主体内部的 {keywordOf Lean.Parser.Term.doBreak}`break` 和 {keywordOf Lean.Parser.Term.doContinue}`continue` 续延关联起来。
-由于精译后的主体可能从多个位置抵达该续延，精译器会对这些使用进行计数。
+{keywordOf doOnce}`once` 的实际详译器使用 {name Lean.Elab.Do.enterLoopBody}`enterLoopBody`，把该详译器的整体续延与主体内部的 {keywordOf Lean.Parser.Term.doBreak}`break` 和 {keywordOf Lean.Parser.Term.doContinue}`continue` 续延关联起来。
+由于详译后的主体可能从多个位置抵达该续延，详译器会对这些使用进行计数。
 主体的控制信息并不说明 {keywordOf Lean.Parser.Term.doBreak}`break` 与 {keywordOf Lean.Parser.Term.doContinue}`continue` 可能被调用多少次，因此这里把它们都安全地近似为两个出口，以确保只要二者之一被使用，续延就会被复制。
 近似后的总使用次数会传给 {name Lean.Elab.Do.DoElemCont.withDuplicableCont}`DoElemCont.withDuplicableCont`；当使用次数大于一时，它会共享续延而不是在每次使用处都复制它，从而避免代码爆炸。
 这里直接根据主体计算这个次数，因为控制信息处理器报告的值最多只有 {lean}`1`，并不能反映内部的实际使用次数。
@@ -591,10 +591,10 @@ def elabOnce : DoElab := fun stx dec => do
 tag := "do-elab-control-info"
 %%%
 
-除了精译器之外，自定义 {keywordOf Lean.Parser.Term.do}`do` 元素还必须提供 {deftech (key := "control information")}_控制信息_。
+除了详译器之外，自定义 {keywordOf Lean.Parser.Term.do}`do` 元素还必须提供 {deftech (key := "control information")}_控制信息_。
 这描述了自定义元素如何与外围控制结构和可变变量交互。
-控制信息使 Lean 能够生成合适的代码；特别是，它让 {name Lean.Elab.Do.DoElemCont.withDuplicableCont}`DoElemCont.withDuplicableCont` 能分析续延将要精译的代码，从而改进生成结果。
-控制信息之所以与精译器分离，是因为精译器需要在真正精译之前分析子元素的_语法_，才能知道应当如何组织自己的续延。
+控制信息使 Lean 能够生成合适的代码；特别是，它让 {name Lean.Elab.Do.DoElemCont.withDuplicableCont}`DoElemCont.withDuplicableCont` 能分析续延将要详译的代码，从而改进生成结果。
+控制信息之所以与详译器分离，是因为详译器需要在真正详译之前分析子元素的_语法_，才能知道应当如何组织自己的续延。
 *自定义 {keywordOf Lean.Parser.Term.do}`do` 元素必须提供准确的控制信息。错误的控制信息可能导致错误的代码生成。*
 
 :::syntax attr (title := "do 元素控制信息")
@@ -650,7 +650,7 @@ tag := "The-Lean-Language-Reference--Notations-and-Macros--Extending--do--Notati
 ```lean -show
 open Lean.Elab.Do (MutVar)
 ```
-上下文中的一个重要组成部分，是当前正在精译的 {keywordOf Lean.Parser.Term.do}`do` 元素可用的那组可变变量。
+上下文中的一个重要组成部分，是当前正在详译的 {keywordOf Lean.Parser.Term.do}`do` 元素可用的那组可变变量。
 这组信息存放在两个字段中：{name Lean.Elab.Do.Context.mutVars}`mutVars` 给出最初绑定这些变量的标识符，而 {name Lean.Elab.Do.Context.mutVarDefs}`mutVarDefs` 则把它们的名字映射到表示这些变量的局部变量上。
 由于 {tech (key := "hygiene")}[卫生] 机制，{name Lean.Elab.Do.Context.mutVars}`mutVars` 中的标识符带有 {tech (key := "macro scopes")}[宏作用域]；不过，{inst}`ToMessageData MutVar` 实例会自动将其移除。
 如果以其他方式显示这些名字，那么在构造面向用户的错误信息之前，应先使用 {name}`Name.simpMacroScopes` 去除宏作用域。
@@ -658,10 +658,10 @@ open Lean.Elab.Do (MutVar)
 
 {zhdocstring Lean.Elab.Do.MutVar ZhDoc.NotationsMacros.Do.MutVar}
 
-每个可变变量都至少对应一个精译后的变量（{name}`Expr.fvar`）。
-这些精译后的变量存在于一个跟踪其用户可见名称的局部上下文中。
-变量修改通过一个遮蔽性的 {keywordOf Lean.Parser.Term.«let»}`let` 绑定来实现，随后 {keywordOf Lean.Parser.Term.do}`do` 块中的步骤会在这样一个上下文中被精译：在该上下文里，这个遮蔽性的 {keywordOf Lean.Parser.Term.«let»}`let` 就是该变量用户可见名称所对应的绑定。
-使用标准精译辅助函数 {name}`Lean.Meta.getFVarFromUserName` 和 {name}`Lean.Meta.getLocalDeclFromUserName`，可以取回与某个用户名关联的局部变量；使用 {name}`TSyntax.getId` 则可把 {name}`Ident` 转换成可供查找的用户名。
+每个可变变量都至少对应一个详译后的变量（{name}`Expr.fvar`）。
+这些详译后的变量存在于一个跟踪其用户可见名称的局部上下文中。
+变量修改通过一个遮蔽性的 {keywordOf Lean.Parser.Term.«let»}`let` 绑定来实现，随后 {keywordOf Lean.Parser.Term.do}`do` 块中的步骤会在这样一个上下文中被详译：在该上下文里，这个遮蔽性的 {keywordOf Lean.Parser.Term.«let»}`let` 就是该变量用户可见名称所对应的绑定。
+使用标准详译辅助函数 {name}`Lean.Meta.getFVarFromUserName` 和 {name}`Lean.Meta.getLocalDeclFromUserName`，可以取回与某个用户名关联的局部变量；使用 {name}`TSyntax.getId` 则可把 {name}`Ident` 转换成可供查找的用户名。
 
 当某个可变变量通过 {keywordOf Lean.Parser.Term.doLet}`let mut` 建立时，会创建一个 {keywordOf Lean.Parser.Term.«let»}`let` 绑定来表示它，并把初始变量的绑定标识符与 {name}`Expr.fvar` 加入围绕续延所使用的上下文；这个续延会在 {name}`withReader` 下被调用，以便加入新变量。
 在建立该 {keywordOf Lean.Parser.Term.«let»}`let` 绑定之后，使用 {name Lean.Elab.Do.declareMutVar}`declareMutVar` 来注册一个可变变量，或注册它们组成的数组。
@@ -725,8 +725,8 @@ x = 5, y = 8
 ```
 ::::
 
-用于可变变量的内建精译器会处理许多细微细节，例如把生成出的每一个可变变量 {keywordOf Lean.Parser.Term.«let»}`let` 绑定注册为别名，以便 IDE 能提供合适的反馈。
-只要可能，最好复用这些内建精译器：要么通过宏，要么通过在适当语法上调用 {name Lean.Elab.Do.elabDoElem}`elabDoElem`。
+用于可变变量的内建详译器会处理许多细微细节，例如把生成出的每一个可变变量 {keywordOf Lean.Parser.Term.«let»}`let` 绑定注册为别名，以便 IDE 能提供合适的反馈。
+只要可能，最好复用这些内建详译器：要么通过宏，要么通过在适当语法上调用 {name Lean.Elab.Do.elabDoElem}`elabDoElem`。
 
 :::example "修改变量" (file := "Mutating Variables")
 ```imports -show
@@ -753,7 +753,7 @@ def elabCensor : DoElab := fun stx dec => do
     elabDoElems1 assigns dec
 ```
 
-{keywordOf Lean.Parser.Term.do}`do` 精译上下文在控制信息处理器中不可用，因此无法精确返回“所有被修改的可变变量集合”。
+{keywordOf Lean.Parser.Term.do}`do` 详译上下文在控制信息处理器中不可用，因此无法精确返回“所有被修改的可变变量集合”。
 不过，把所有局部变量的用户名称作为一个过近似是合适的：
 ```lean
 @[doElem_control_info doCensor]
@@ -796,12 +796,12 @@ tag := "do-elab-effect-lift"
 像 {name}`tryCatch` 这样的函数拥有专门语法，可以让“可能抛出异常的代码”和“处理该异常的代码”都成为外围 {keywordOf Lean.Parser.Term.do}`do` 块的一部分，因此它们也就可以重新赋值可变变量，或提前返回等。
 这些其他运算符则没有这样的语法。
 
-{keywordOf Lean.Parser.Term.do}`do` 元素精译器可以安排：在精译后表达式中传给这些运算符的那个函数，其函数体仍被当作源 {keywordOf Lean.Parser.Term.do}`do` 块的一部分，就像异常处理语法那样。
+{keywordOf Lean.Parser.Term.do}`do` 元素详译器可以安排：在详译后表达式中传给这些运算符的那个函数，其函数体仍被当作源 {keywordOf Lean.Parser.Term.do}`do` 块的一部分，就像异常处理语法那样。
 这借助 {name Lean.Elab.Do.EffectForwarder}`EffectForwarder` 完成；它会围绕内部的 {keywordOf Lean.Parser.Term.do}`do` 元素序列和函数本身生成合适的包装代码。
 分三步进行：
 1. 根据内部序列的控制信息与当前元素的续延，用 {name Lean.Elab.Do.EffectForwarder.ofCont}`EffectForwarder.ofCont` 为该内部序列创建一个 {name Lean.Elab.Do.EffectForwarder}`EffectForwarder`。
-2. 使用 {name Lean.Elab.Do.EffectForwarder.lift}`EffectForwarder.lift` 精译内部序列；它会向内部精译器提供一个合适的续延，用来生成包装代码。
-3. 精译器不会调用原始续延，而是调用由 {name Lean.Elab.Do.EffectForwarder.restoreCont}`EffectForwarder.restoreCont` 生成的续延；这个续延会为结果添加合适的解包代码。
+2. 使用 {name Lean.Elab.Do.EffectForwarder.lift}`EffectForwarder.lift` 详译内部序列；它会向内部详译器提供一个合适的续延，用来生成包装代码。
+3. 详译器不会调用原始续延，而是调用由 {name Lean.Elab.Do.EffectForwarder.restoreCont}`EffectForwarder.restoreCont` 生成的续延；这个续延会为结果添加合适的解包代码。
 
 这些提升代码与 Lean 内建 {ref "monad-transformers"}[单子变换器] 的实现很相似。
 例如，如果内部的 {keywordOf Lean.Parser.Term.do}`do` 序列修改了某个变量，那么包装与解包代码就会像 {name}`StateT` 那样，安排把该变量传入被提升的代码并以元组形式返回。
@@ -840,10 +840,10 @@ def inferLocally : ControlInfoHandler := fun stx => do
   InferControlInfo.ofSeq seq
 ```
 
-实际的精译器首先会计算主体的控制信息，然后根据该控制信息和原始续延导出一个控制提升器。
-这个控制提升器可以精译主体；它会向精译器提供自己的续延。
-构造 {name}`withReader` 的应用时，使用的是常规项精译技术；其中要特别注意，函数参数必须以适用于该单子的正确宇宙层级上的非依赖函数类型来精译（这个宇宙可在 {name}`Context.monadInfo` 的 {name}`MonadInfo.u` 中取得）。
-最后，还会再次使用控制提升器，为完整精译结果重建一个合适的续延：
+实际的详译器首先会计算主体的控制信息，然后根据该控制信息和原始续延导出一个控制提升器。
+这个控制提升器可以详译主体；它会向详译器提供自己的续延。
+构造 {name}`withReader` 的应用时，使用的是常规项详译技术；其中要特别注意，函数参数必须以适用于该单子的正确宇宙层级上的非依赖函数类型来详译（这个宇宙可在 {name}`Context.monadInfo` 的 {name}`MonadInfo.u` 中取得）。
+最后，还会再次使用控制提升器，为完整详译结果重建一个合适的续延：
 ```lean
 @[doElem_elab doLocally] def elabDoLocally : DoElab := fun stx dec => do
   let `(doElem| locally $x:ident => $e do $seq) := stx
@@ -857,7 +857,7 @@ def inferLocally : ControlInfoHandler := fun stx => do
   (← lifter.restoreCont).mkBindUnlessPure wrapped
 ```
 
-有了这个精译器之后，即便某个值由 {name}`ReaderT` 提供，也可以在局部覆写它，同时依然允许那些与外围 {keywordOf Lean.Parser.Term.do}`do` 块绑定在一起的效应继续工作：
+有了这个详译器之后，即便某个值由 {name}`ReaderT` 提供，也可以在局部覆写它，同时依然允许那些与外围 {keywordOf Lean.Parser.Term.do}`do` 块绑定在一起的效应继续工作：
 ```lean (name := locallyDemo)
 abbrev App := ReaderT Nat Id
 
@@ -916,11 +916,11 @@ def openMutInfo : ControlInfoHandler := fun
   | _ => throwUnsupportedSyntax
 ```
 
-这个精译器的核心是一个辅助函数，它会做如下几件事：
+这个详译器的核心是一个辅助函数，它会做如下几件事：
 1. 确保给定名称确实引用了一个子类型变量，并提取其底层类型与谓词。
 2. 从该子类型中取出内部值。
 3. 用 {keywordOf Lean.Parser.Term.«let»}`let` 绑定这个内部值，把这个 {keywordOf Lean.Parser.Term.«let»}`let` 绑定变量建立为别名，并把它安排成可变变量。
-4. 用一个会调用“关闭”该子类型、重新建立不变式的精译器的续延来精译主体。
+4. 用一个会调用“关闭”该子类型、重新建立不变式的详译器的续延来详译主体。
 ```lean
 def openMutBody (x : Ident) (seq : TSyntax ``doSeq)
     (mkClose : (p outerTy : Expr) → (base : FVarId) → DoElabM Expr) :
@@ -950,7 +950,7 @@ def openMutBody (x : Ident) (seq : TSyntax ``doSeq)
     mkLetFVars #[innerX] (← declareMutVar x (erased := false) do elabDoSeq seq bodyCont)
 ```
 
-调用 {name}`addLocalVarInfo` 会把精译后 {keywordOf Lean.Parser.Term.«let»}`let` 绑定变量与源码中的标识符之间的联系告知语言服务器，从而支持例如悬停显示类型信息等特性。
+调用 {name}`addLocalVarInfo` 会把详译后 {keywordOf Lean.Parser.Term.«let»}`let` 绑定变量与源码中的标识符之间的联系告知语言服务器，从而支持例如悬停显示类型信息等特性。
 {name}`pushInfoLeaf` 与 {name}`Info.ofFVarAliasInfo` 联合使用时，会把这个 {keywordOf Lean.Parser.Term.«let»}`let` 绑定变量注册为已有绑定的别名。
 
 关闭纯版本时，需要引入一个新的 {keywordOf Lean.Parser.Term.«let»}`let` 绑定，用更新后的值和证明来遮蔽并别名化这个可变变量。
@@ -966,7 +966,7 @@ def rebindMut (x : Ident) (outerTy repacked : Expr) (base : FVarId)
 
 ```
 
-纯版本的精译器把上述两个部分连接起来：
+纯版本的详译器把上述两个部分连接起来：
 ```lean
 @[doElem_elab openMutPure]
 def elabOpenMutPure : DoElab := fun stx dec => do
@@ -1019,7 +1019,7 @@ abbrev Pos := { n : Nat // 0 < n }
 ```
 
 对于无法证明返回值满足该谓词的情形，_检查_ 它是否满足仍然可能很有用。
-单子版本的精译器期望返回一个经过 {name}`PLift` 提升的证明：
+单子版本的详译器期望返回一个经过 {name}`PLift` 提升的证明：
 ```lean
 def closeInvariant {α : Type} {P : α → Prop} [Monad m]
     (val : α) (act : m (PLift (P val))) : m (Subtype P) :=

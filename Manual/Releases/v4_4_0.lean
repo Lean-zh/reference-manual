@@ -54,7 +54,7 @@ file := "v4.4.0"
 * `lake new` 和 `lake init` 现在会对无效包名报错，例如 `..`、`foo/bar`、`Init`、`Lean`、`Lake` 和 `Main`。参见 issue [#2637](https://github.com/leanprover/lean4/issues/2637) 与 PR [#2890](https://github.com/leanprover/lean4/pull/2890)。
 * `lean_lib` 不再将其名称转换为大驼峰命名（例如，`lean_lib bar` 现在会包含名为 `bar.*` 的模块，而不是 `Bar.*`）。参见 issue [#2567](https://github.com/leanprover/lean4/issues/2567) 与 PR [#2889](https://github.com/leanprover/lean4/pull/2889)。
 * Lean 和 Lake 现在已正确支持非标识符形式的库名（例如，`lake new 123-hello` 与 `import «123Hello»` 现在都能正常工作）。参见 issue [#2865](https://github.com/leanprover/lean4/issues/2865) 与 PR [#2889](https://github.com/leanprover/lean4/pull/2888)。
-* Lake 现在会过滤从已编译配置（`lakefile.olean`）中加载的环境扩展，只保留与 Lake 工作区加载流程有关的部分。这解决了因环境扩展类型不匹配而导致的段错误（例如在配置中通过 `elab` 定义自定义精译器时）。参见 issue [#2632](https://github.com/leanprover/lean4/issues/2632) 与 PR [#2896](https://github.com/leanprover/lean4/pull/2896)。
+* Lake 现在会过滤从已编译配置（`lakefile.olean`）中加载的环境扩展，只保留与 Lake 工作区加载流程有关的部分。这解决了因环境扩展类型不匹配而导致的段错误（例如在配置中通过 `elab` 定义自定义详译器时）。参见 issue [#2632](https://github.com/leanprover/lean4/issues/2632) 与 PR [#2896](https://github.com/leanprover/lean4/pull/2896)。
 * 如果构建目录被删除，云端发布现在会被正确地重新解包。参见 PR [#2928](https://github.com/leanprover/lean4/pull/2928)。
 * Lake 的 `math` 模板已简化。参见 PR [#2930](https://github.com/leanprover/lean4/pull/2930)。
 * `lake exe <target>` 现在会像帮助文本所说的那样，把 `target` 按构建目标解析，而不是按基础名称解析。例如，`lake exe @mathlib/runLinter` 现在应可正常工作。参见 PR [#2932](https://github.com/leanprover/lean4/pull/2932)。

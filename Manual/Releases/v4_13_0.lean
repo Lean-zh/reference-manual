@@ -68,7 +68,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___13___0-_LPAR_2024-1
   * 清理工作：[#5408](https://github.com/leanprover/lean4/pull/5408)、[#5493](https://github.com/leanprover/lean4/pull/5493)、[#5578](https://github.com/leanprover/lean4/pull/5578)
 
 
-* 精译改进
+* 详译改进
   * [#5266](https://github.com/leanprover/lean4/pull/5266) 在 `elab_as_elim` 过程中保留过度应用参数的顺序。
   * [#5510](https://github.com/leanprover/lean4/pull/5510) 泛化了 `elab_as_elim`，允许任意 motive 应用。
   * [#5283](https://github.com/leanprover/lean4/pull/5283)、[#5512](https://github.com/leanprover/lean4/pull/5512) 改进了具名参数抑制显式参数的方式。破坏性变更：某些此前可省略的显式参数现在可能需要显式写出 `_`。
@@ -112,10 +112,10 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___13___0-_LPAR_2024-1
 * [#5205](https://github.com/leanprover/lean4/pull/5205) 降低了策略块中自动补全的延迟。
 * [#5237](https://github.com/leanprover/lean4/pull/5237) 修复了 VS Code 中的符号出现高亮：当从标识符右侧将光标移入时，不会高亮其出现位置的问题。
 * [#5257](https://github.com/leanprover/lean4/pull/5257) 修复了若干自动补全错误报告的情况。
-* [#5299](https://github.com/leanprover/lean4/pull/5299) 允许在精译器无法提供上下文相关补全时，自动补全回退报告全局标识符补全项。
+* [#5299](https://github.com/leanprover/lean4/pull/5299) 允许在详译器无法提供上下文相关补全时，自动补全回退报告全局标识符补全项。
 * [#5312](https://github.com/leanprover/lean4/pull/5312) 修复了模块头之后修改空白会导致服务器损坏的问题。
 * [#5322](https://github.com/leanprover/lean4/pull/5322) 修复了多处自动补全报告不存在命名空间的情况。
-* [#5428](https://github.com/leanprover/lean4/pull/5428) 确保在等待精译时，总会将某个最近的文件范围作为进度进行报告。
+* [#5428](https://github.com/leanprover/lean4/pull/5428) 确保在等待详译时，总会将某个最近的文件范围作为进度进行报告。
 
 
 ```
@@ -150,7 +150,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___13___0-_LPAR_2024-1
   * [#5268](https://github.com/leanprover/lean4/pull/5268) 修复了 `ite_eq_left_iff` 的 binder。
   * [#5284](https://github.com/leanprover/lean4/pull/5284) 关闭了 `Inhabited (Sum α β)` 实例。
   * [#5355](https://github.com/leanprover/lean4/pull/5355) 为 `LawfulBEq` 添加了 simp 引理。
-  * [#5374](https://github.com/leanprover/lean4/pull/5374) 为积类型添加了 `Nonempty` 实例，使更多 `partial` 函数能成功精译。
+  * [#5374](https://github.com/leanprover/lean4/pull/5374) 为积类型添加了 `Nonempty` 实例，使更多 `partial` 函数能成功详译。
   * [#5447](https://github.com/leanprover/lean4/pull/5447) 更新了 Pi 实例名称。
   * [#5454](https://github.com/leanprover/lean4/pull/5454) 让某些实例参数变为隐式。
   * [#5456](https://github.com/leanprover/lean4/pull/5456) 添加了 `heq_comm`。

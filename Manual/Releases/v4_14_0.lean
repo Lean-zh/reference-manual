@@ -45,14 +45,14 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___14___0-_LPAR_2024-1
           s := s + (children ⟨i, h.2⟩).size
         pure s
     ```
-  * [#5814](https://github.com/leanprover/lean4/pull/5814) 修复了一个 bug：Mathlib 的 `Type*` 精译器可能导致 `inductive` 命令生成错误的宇宙参数。
+  * [#5814](https://github.com/leanprover/lean4/pull/5814) 修复了一个 bug：Mathlib 的 `Type*` 详译器可能导致 `inductive` 命令生成错误的宇宙参数。
   * [#3152](https://github.com/leanprover/lean4/pull/3152) 和 [#5844](https://github.com/leanprover/lean4/pull/5844) 修复了结构体实例记法中默认值处理的 bug。（与 @arthur-adjedj 合作）
   * [#5399](https://github.com/leanprover/lean4/pull/5399) 将实例合成顺序计算失败从软错误提升为硬错误。
   * [#5542](https://github.com/leanprover/lean4/pull/5542) 弃用了 `inductive` 和 `structure` 的 `:=` 变体（见破坏性变更）。
 
-* **应用精译改进**
-  * [#5671](https://github.com/leanprover/lean4/pull/5671) 令 `@[elab_as_elim]` 至少需要一个判别式，否则这种替代精译器就没有优势。
-  * [#5528](https://github.com/leanprover/lean4/pull/5528) 在显式模式下启用字段记法。语法 `@x.f` 会被精译为 `@S.f`，并将 `x` 提供给相应参数。
+* **应用详译改进**
+  * [#5671](https://github.com/leanprover/lean4/pull/5671) 令 `@[elab_as_elim]` 至少需要一个判别式，否则这种替代详译器就没有优势。
+  * [#5528](https://github.com/leanprover/lean4/pull/5528) 在显式模式下启用字段记法。语法 `@x.f` 会被详译为 `@S.f`，并将 `x` 提供给相应参数。
   * [#5692](https://github.com/leanprover/lean4/pull/5692) 修改了点记法解析算法，使其可以应用 `CoeFun` 实例。例如，Mathlib 中有 `Multiset.card : Multiset α →+ Nat`；现在若 `m : Multiset α`，记法 `m.card` 会解析为 `⇑Multiset.card m`。
   * [#5658](https://github.com/leanprover/lean4/pull/5658) 修复了一个 bug：启用 eta 参数特性时，'don't know how to synthesize implicit argument' 错误可能显示错误的局部上下文。
   * [#5933](https://github.com/leanprover/lean4/pull/5933) 修复了模式中的 `..` 省略号会使用 optparams 和 autoparams 的 bug。
@@ -94,7 +94,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___14___0-_LPAR_2024-1
   * [#5780](https://github.com/leanprover/lean4/pull/5780) 改进了 `partial` 无法证明某个类型可居住时的错误消息。加入 delta deriving。
   * [#5821](https://github.com/leanprover/lean4/pull/5821) 让 `partial` 的可居住性推导能够根据参数创建局部 `Inhabited` 实例。
 
-* **新的策略配置语法。** 现在，所有核心策略的配置语法都得到了升级。过去写作 `simp (config := { contextual := true, maxSteps := 22})`，现在可以写成 `simp +contextual (maxSteps := 22)`。策略作者可将策略语法中的 `(config)?` 改为 `optConfig`，并且可能可以删除精译器中的 `mkOptionalNode`，以完成迁移。[#5883](https://github.com/leanprover/lean4/pull/5883)、[#5898](https://github.com/leanprover/lean4/pull/5898)、[#5928](https://github.com/leanprover/lean4/pull/5928) 和 [#5932](https://github.com/leanprover/lean4/pull/5932)。（策略作者请参见破坏性变更。）
+* **新的策略配置语法。** 现在，所有核心策略的配置语法都得到了升级。过去写作 `simp (config := { contextual := true, maxSteps := 22})`，现在可以写成 `simp +contextual (maxSteps := 22)`。策略作者可将策略语法中的 `(config)?` 改为 `optConfig`，并且可能可以删除详译器中的 `mkOptionalNode`，以完成迁移。[#5883](https://github.com/leanprover/lean4/pull/5883)、[#5898](https://github.com/leanprover/lean4/pull/5898)、[#5928](https://github.com/leanprover/lean4/pull/5928) 和 [#5932](https://github.com/leanprover/lean4/pull/5932)。（策略作者请参见破坏性变更。）
 
 * `simp` 策略
   * [#5632](https://github.com/leanprover/lean4/pull/5632) 修复了 `Fin` 字面量 simpproc，使其规约行为更加一致。
@@ -137,7 +137,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___14___0-_LPAR_2024-1
   * [#4846](https://github.com/leanprover/lean4/pull/4846) 修复了 `generalize ... at *` 会作用于实现细节的 bug。（@ymherklotz）
   * [#5730](https://github.com/leanprover/lean4/pull/5730) 上游合入了 `classical` 策略组合子。
   * [#5815](https://github.com/leanprover/lean4/pull/5815) 改进了尝试展开一个并非局部定义的局部假设时的错误消息。
-  * [#5862](https://github.com/leanprover/lean4/pull/5862) 和 [#5863](https://github.com/leanprover/lean4/pull/5863) 修改了 `apply` 和 `simp` 的精译方式，使其不再禁用错误恢复。这提升了术语存在精译错误时的悬停和补全体验。
+  * [#5862](https://github.com/leanprover/lean4/pull/5862) 和 [#5863](https://github.com/leanprover/lean4/pull/5863) 修改了 `apply` 和 `simp` 的详译方式，使其不再禁用错误恢复。这提升了术语存在详译错误时的悬停和补全体验。
 
 * `deriving` 子句
   * [#5899](https://github.com/leanprover/lean4/pull/5899) 为 delta 派生的实例增加了声明范围。
@@ -164,7 +164,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___14___0-_LPAR_2024-1
   * [#5566](https://github.com/leanprover/lean4/pull/5566) 修复了 [#4781](https://github.com/leanprover/lean4/pull/4781) 引入的一个 bug：heartbeat 异常不再被正确处理。现在这类异常会带上 `runtime.maxHeartbeats` 标签。（@eric-wieser）
   * [#5708](https://github.com/leanprover/lean4/pull/5708) 修改了反射证明策略 `ac_nf0` 和 `simp_arith` 生成的证明对象，使内核不那么容易规约昂贵的原子。
   * [#5768](https://github.com/leanprover/lean4/pull/5768) 添加了 `#version` 命令，用于打印 Lean 的版本信息。
-  * [#5822](https://github.com/leanprover/lean4/pull/5822) 修复了精译器算法，使其与内核对原始投影（`Expr.proj`）的算法保持一致。
+  * [#5822](https://github.com/leanprover/lean4/pull/5822) 修复了详译器算法，使其与内核对原始投影（`Expr.proj`）的算法保持一致。
   * [#5811](https://github.com/leanprover/lean4/pull/5811) 改进了 `rwa` 策略的文档字符串。
 
 
@@ -197,13 +197,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___14___0-_LPAR_2024-1
 * [#5640](https://github.com/leanprover/lean4/pull/5640) 修复了一个 bug：消息中的目标状态可能会把换行打印为空格。
 * [#5643](https://github.com/leanprover/lean4/pull/5643) 添加了选项 `pp.mvars.delayed`（默认 false）；当其为 false 时，延迟赋值元变量会被美观打印为它们已赋的内容。现在 `fun x : Nat => ?a` 会打印为 `fun x : Nat => ?a`，而不是 `fun x ↦ ?m.7 x`。
 * [#5711](https://github.com/leanprover/lean4/pull/5711) 添加了选项 `pp.mvars.anonymous` 和 `pp.mvars.levels`；当它们为 false 时，表达式元变量和层级元变量会分别被美观打印为 `?_`。
-* [#5710](https://github.com/leanprover/lean4/pull/5710) 调整了 `⋯` 精译警告，使其提到 `pp.maxSteps`。
+* [#5710](https://github.com/leanprover/lean4/pull/5710) 调整了 `⋯` 详译警告，使其提到 `pp.maxSteps`。
 
 * [#5759](https://github.com/leanprover/lean4/pull/5759) 修复了 `sorryAx` 的应用反展开器。
 * [#5827](https://github.com/leanprover/lean4/pull/5827) 提高了签名美观打印器（如 `#check` 输出）中 binder 名称的准确性。同时修复了连续 hygienic 名称打印时缺少空格分隔的问题，因此现在会得到 `(x✝ y✝ : Nat)`，而不是 `(x✝y✝ : Nat)`。
-* [#5830](https://github.com/leanprover/lean4/pull/5830) 确保所有核心反精译器在适当情况下都会响应 `pp.explicit`。
+* [#5830](https://github.com/leanprover/lean4/pull/5830) 确保所有核心反详译器在适当情况下都会响应 `pp.explicit`。
 * [#5639](https://github.com/leanprover/lean4/pull/5639) 确保名称字面量在美观打印时使用转义。
-* [#5854](https://github.com/leanprover/lean4/pull/5854) 为 `<|>`、`<*>`、`>>`、`<*` 和 `*>` 添加了反精译器。
+* [#5854](https://github.com/leanprover/lean4/pull/5854) 为 `<|>`、`<*>`、`>>`、`<*` 和 `*>` 添加了反详译器。
 
 ````
 # 库
@@ -346,5 +346,5 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___14___0-_LPAR_2024-1
 * 支持的最低 Windows 版本已提升到 Windows 10 1903（2019 年 5 月发布）。([#5753](https://github.com/leanprover/lean4/pull/5753))
 * `lake` 的 `--lean` CLI 选项已被移除。请改用 `LEAN` 环境变量。([#5684](https://github.com/leanprover/lean4/pull/5684))
 * `inductive ... :=`、`structure ... :=` 和 `class ... :=` 语法已弃用，推荐改用 `... where` 变体。旧语法会产生警告，由 `linter.deprecated` 选项控制。([#5542](https://github.com/leanprover/lean4/pull/5542))
-* 生成的策略配置精译器现在落在 `TacticM` 中，以利用当前恢复状态。希望精译配置的命令现在应使用 `declare_command_config_elab` 而不是 `declare_config_elab`，以得到落在 `CommandElabM` 中的精译器。语法应从 `(config)?` 迁移到 `optConfig`，不过这些精译器保持反向兼容。([#5883](https://github.com/leanprover/lean4/pull/5883))
+* 生成的策略配置详译器现在落在 `TacticM` 中，以利用当前恢复状态。希望详译配置的命令现在应使用 `declare_command_config_elab` 而不是 `declare_config_elab`，以得到落在 `CommandElabM` 中的详译器。语法应从 `(config)?` 迁移到 `optConfig`，不过这些详译器保持反向兼容。([#5883](https://github.com/leanprover/lean4/pull/5883))
 ````

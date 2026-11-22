@@ -1,6 +1,6 @@
 # Lean 中文术语表
 
-本表继承旧中文手册术语并按当前项目规范维护。出现冲突时，以更具体的 Lean 语境条目为准。**elaboration 固定译为“精译”，elaborator 固定译为“精译器”**。新增或修改术语应在 PR 中说明。
+本表继承旧中文手册术语并按当前项目规范维护。出现冲突时，以更具体的 Lean 语境条目为准。**elaboration 固定译为“详译”，elaborator 固定译为“详译器”**。新增或修改术语应在 PR 中说明。
 
 | English                      | 中文                             |
 | ---------------------------- | -------------------------------- |
@@ -31,8 +31,8 @@
 | definitional equality        | 定义等价                         |
 | defined constant             | 已定义常量                       |
 | distribute                   | 分配律                           |
-| elaborate / elaboration      | 精译                             |
-| elaborator                   | 精译器                           |
+| elaborate / elaboration      | 详译                             |
+| elaborator                   | 详译器                           |
 | environment extensions       | 环境扩展                         |
 | equational lemma             | 等式引理                         |
 | evidence                     | 证据                             |

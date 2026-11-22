@@ -34,9 +34,9 @@ tag := "lake-builds"
 
 : {deftech (key := "configure package")}[配置包]
 
-  如果 {tech (key := "package configuration")}[包配置] 文件比缓存的配置文件 `lakefile.olean` 更新，那么包配置就会被重新精译。
+  如果 {tech (key := "package configuration")}[包配置] 文件比缓存的配置文件 `lakefile.olean` 更新，那么包配置就会被重新详译。
   当缓存文件缺失或者提供了 {lakeOpt}`--reconfigure` 或 {lakeOpt}`-R` 标志时，也会发生这种情况。
-  使用 {lakeOpt}`-K` 对选项的更改不会触发配置文件的重新精译；在这些情况下，必须使用 {lakeOpt}`-R`。
+  使用 {lakeOpt}`-K` 对选项的更改不会触发配置文件的重新详译；在这些情况下，必须使用 {lakeOpt}`-R`。
 
 : 计算依赖
 
@@ -74,7 +74,7 @@ Lake 使用两种不同的哈希算法。
  * {deftech (key := "source directory")}_源码目录_ 包含可供导入的 Lean 源代码。
  * {deftech (key := "library directories")}_库目录_ 包含 {tech (key := ".olean files")}[`.olean` 文件] 以及可用于链接的共享库和静态库；它通常由 {tech (key := "root package")}[根包] 的库目录（在 `.lake/build/lib` 下）、工作区中其他包的库目录、当前 Lean 工具链的库目录以及系统库目录组成。
  * {deftech (key := "Lake home")}_Lake 主目录_ 是安装 Lake 的目录，包含二进制文件、源代码和库。
-   Lake 目录中的库在精译 Lake 配置文件时不可或缺，这样配置文件就能访问 Lean 的全部功能。
+   Lake 目录中的库在详译 Lake 配置文件时不可或缺，这样配置文件就能访问 Lean 的全部功能。
 :::
 
 # 分面
@@ -234,11 +234,11 @@ info: [`lean_lib.elabArts, `lean_lib.extraDep, `lean_lib.leanArts, `lean_lib.irA
 
 : `elabArts`
 
-  库的精译工件（{tech (key := ".olean files")}`*.olean` 和 `*.ilean` 文件）。
+  库的详译工件（{tech (key := ".olean files")}`*.olean` 和 `*.ilean` 文件）。
 
 : `irArts` (default)
 
-  库的精译工件和代码生成工件（`*.ir`、`*.ir.sig` 和 `*.c` 文件）。
+  库的详译工件和代码生成工件（`*.ir`、`*.ir.sig` 和 `*.c` 文件）。
 
 : `leanArts`
 
@@ -323,11 +323,11 @@ module.transImports
 
 : `elabArts`
 
-  模块的精译工件（`*.olean` 和 `*.ilean` 文件）。
+  模块的详译工件（`*.olean` 和 `*.ilean` 文件）。
 
 : `irArts` (default)
 
-  模块的精译工件和代码生成工件（`*.ir`、`*.ir.sig` 和 `*.c` 文件）。
+  模块的详译工件和代码生成工件（`*.ir`、`*.ir.sig` 和 `*.c` 文件）。
 
 : `leanArts`
 

@@ -34,7 +34,7 @@ E-匹配会基于定理索引，把新的事实加入这个比喻意义上的白
 为定理添加 E-匹配标注、从而把它们加入索引，是让 {tactic}`grind` 有效利用库内容的关键。
 
 除了用户指定的定理以外，{tactic}`grind` 还会把为 {keywordOf Lean.Parser.Term.match}`match` 表达式自动生成的等式当作 E-匹配定理使用。
-在幕后，{tech (key := "Lean elaborator")}[精译器]会生成实现模式匹配的辅助函数，以及描述其行为的等式定理。
+在幕后，{tech (key := "Lean elaborator")}[详译器]会生成实现模式匹配的辅助函数，以及描述其行为的等式定理。
 将这些等式与 E-匹配配合使用，就能让 {tactic}`grind` 化简这些模式匹配实例。
 
 

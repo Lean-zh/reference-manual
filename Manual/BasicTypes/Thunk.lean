@@ -83,7 +83,7 @@ tag := "Thunk-coercions"
 variable {α : Type u} {e : α}
 ```
 存在从任意类型 {lean}`α` 到 {lean}`Thunk α` 的强制转换，它会把项 {lean}`e` 转换成 {lean}`Thunk.mk fun () => e`。
-由于精译器会 {ref "coercion-insertion"}[展开强制转换]，原始项 {lean}`e` 的求值会被延迟；这种强制转换并不等价于 {name}`Thunk.pure`。
+由于详译器会 {ref "coercion-insertion"}[展开强制转换]，原始项 {lean}`e` 的求值会被延迟；这种强制转换并不等价于 {name}`Thunk.pure`。
 :::
 
 :::example "惰性列表"

@@ -115,7 +115,7 @@ variable {α : Sort u} {β : Sort v} {γ : Type w}
 ```
 
 还存在变体 {lean}`α ×' β`（它是 {lean}`PProd α β` 的记法）以及 {lean}`MProd`，它们在 {tech (key := "universe")}[宇宙] 层级方面有所不同：与 {name}`PSum` 类似，{name}`PProd` 允许 {lean}`α` 或 {lean}`β` 之一是命题，而 {lean}`MProd` 要求二者都是位于_同一_宇宙层级的类型。
-一般来说，{name}`PProd` 主要用于证明自动化和精译器的实现，因为它往往会引发无法解决的宇宙层级合一问题。
+一般来说，{name}`PProd` 主要用于证明自动化和详译器的实现，因为它往往会引发无法解决的宇宙层级合一问题。
 另一方面，{lean}`MProd` 在某些高级用例中可以简化宇宙层级问题。
 
 ```lean -show

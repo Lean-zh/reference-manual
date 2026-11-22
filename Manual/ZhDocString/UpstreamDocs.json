@@ -7,7 +7,7 @@
     {
         "name": "Lean.withSetOptionIn",
         "source": "Given a function `cmd` on command syntax, returns a new function that\nfirst peels off and evaluates `set_option ... in ...` syntax recursively, updating the options\naccordingly, and then invokes `cmd` on the inner syntax. The result type is arbitrary, so that\nbesides `CommandElab`s this can also wrap functions that return values, such as the phases of a\nstateful linter.\n\nThis is expected to be used in linters, after elaboration is complete. It is not appropriate for\nordinary elaboration of outer `set_option`s, since it\n* does not update the infotrees with info for the `set_option` commands\n* silently ignores failures in setting the given options (e.g. we do not error if the option is\n  unknown or the wrong type of value is provided), as these should have been reported during\n  original elaboration.",
-        "translation": "给定一个处理命令语法的函数 `cmd`，返回一个新函数：先递归剥离并求值 `set_option ... in ...` 语法，相应地更新选项，再对内层语法调用 `cmd`。\n结果类型任意，因此除了 `CommandElab`，也能包装返回值的函数，例如有状态检查器的各个阶段。\n\n预期在精译完成后的代码检查器中使用它。\n它不适用于外层 `set_option` 的常规精译，因为它：\n* 不会在信息树中记录 `set_option` 命令的信息；\n* 会静默忽略设置选项时的失败（例如选项未知或值的类型不正确时不会报错），因为这些问题应当已在原始精译过程中报告。"
+        "translation": "给定一个处理命令语法的函数 `cmd`，返回一个新函数：先递归剥离并求值 `set_option ... in ...` 语法，相应地更新选项，再对内层语法调用 `cmd`。\n结果类型任意，因此除了 `CommandElab`，也能包装返回值的函数，例如有状态检查器的各个阶段。\n\n预期在详译完成后的代码检查器中使用它。\n它不适用于外层 `set_option` 的常规详译，因为它：\n* 不会在信息树中记录 `set_option` 命令的信息；\n* 会静默忽略设置选项时的失败（例如选项未知或值的类型不正确时不会报错），因为这些问题应当已在原始详译过程中报告。"
     },
     {
         "name": "Lean.Elab.Command.StatefulLinter",
@@ -227,7 +227,7 @@
     {
         "name": "Std.WP.Invariant.withEarlyReturnNewDo",
         "source": "An invariant combinator for loops with early return, for the new `do` elaborator which\nuses `Prod` for the state tuple: `onContinue` is the invariant while iterating, `onReturn`\nholds once the loop returned early with a value.",
-        "translation": "用于带提前返回的循环的不变式组合子，适用于使用 `Prod` 表示状态元组的新 `do` 精译器：`onContinue` 是迭代期间的不变式，`onReturn` 在循环提前返回一个值后成立。"
+        "translation": "用于带提前返回的循环的不变式组合子，适用于使用 `Prod` 表示状态元组的新 `do` 详译器：`onContinue` 是迭代期间的不变式，`onReturn` 在循环提前返回一个值后成立。"
     },
     {
         "name": "Lean.Order.PredTrans.apply",

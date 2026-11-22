@@ -264,7 +264,7 @@ axiom onExcept : ExceptConds PostShape.pure
 ```
 证明具有与最初 {name}`mySum` 示例相同的简短结构，因为我们再次将全部证明交给 {tactic}`grind` 及其已有的 {name}`List.Nodup` 自动化。
 因此，唯一差别在于{tech (key := "mvcgen loop invariant") (remote := "reference")}[循环不变式]。
-由于循环有{ref "early-return" (remote := "reference")}[提前返回]，我们用支持{ref "do-elab" (remote := "reference")}[可扩展 `do` 记法精译器]的辅助函数 {lean}`Invariant.withEarlyReturnNewDo` 构造不变式。
+由于循环有{ref "early-return" (remote := "reference")}[提前返回]，我们用支持{ref "do-elab" (remote := "reference")}[可扩展 `do` 记法详译器]的辅助函数 {lean}`Invariant.withEarlyReturnNewDo` 构造不变式。
 此函数允许将不变式分为三部分：
 
 * 循环通过提前返回值 {lean}`ret` 离开后，{lean}`onReturn ret seen` 成立。

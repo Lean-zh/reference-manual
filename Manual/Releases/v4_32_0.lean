@@ -35,7 +35,7 @@ file := "v4.32.0"
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-07-13_RPAR_--Highlights"
 %%%
 
-Lean 4.32.0 使新的 {ref "do-notation"}`do` 精译器成为默认值，使用 `do←` 标记扩展 `do` 表示法以进行效果转发，并带来显着的性能改进，包括 `import Mathlib` 时间减少约 10%。 Lake 的检查框架获得了基于选项的控制和模块级检查器，并且实验性增量编译模式支持命令行界面标志。
+Lean 4.32.0 使新的 {ref "do-notation"}`do` 详译器成为默认值，使用 `do←` 标记扩展 `do` 表示法以进行效果转发，并带来显着的性能改进，包括 `import Mathlib` 时间减少约 10%。 Lake 的检查框架获得了基于选项的控制和模块级检查器，并且实验性增量编译模式支持命令行界面标志。
 
 _此亮点部分由 Juanjo Madrigal 贡献。_
 
@@ -44,7 +44,7 @@ _此亮点部分由 Juanjo Madrigal 贡献。_
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-07-13_RPAR_--Highlights--New--do--Elaborator-is-Now-the-Default"
 %%%
 
-[#13305](https://github.com/leanprover/lean4/pull/13305) 通过将 {option}`backward.do.legacy` 翻转为 `false`，使新的 {ref "do-notation"}`do` 精译器（在 v4.31.0 中作为实验引入）成为默认值。旧版精译器仍可通过 `set_option backward.do.legacy true` 使用。 [#13912](https://github.com/leanprover/lean4/pull/13912) 和 [#13931](https://github.com/leanprover/lean4/pull/13931) 添加了重要的新功能：
+[#13305](https://github.com/leanprover/lean4/pull/13305) 通过将 {option}`backward.do.legacy` 翻转为 `false`，使新的 {ref "do-notation"}`do` 详译器（在 v4.31.0 中作为实验引入）成为默认值。旧版详译器仍可通过 `set_option backward.do.legacy true` 使用。 [#13912](https://github.com/leanprover/lean4/pull/13912) 和 [#13931](https://github.com/leanprover/lean4/pull/13931) 添加了重要的新功能：
 
 ### `do←` — 效果转发
 %%%
@@ -139,7 +139,7 @@ def bumpAndUse : IO Nat := do
 
 `(← do …)` 或 `(← try … catch …)` 内的 `return e` 现在从封闭 `do` 块提前返回，而不是从嵌套操作中返回。这是一个*重大更改*：当打算从嵌套块返回值时替换为 `pure e`，或者将 `do` 块括在括号中 (`(← (do …))`)。
 
-### 其他 `do` 精译器改进
+### 其他 `do` 详译器改进
 %%%
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-07-13_RPAR_--Highlights--New--do--Elaborator-is-Now-the-Default--Other--do--Elaborator-Improvements"
 %%%
@@ -238,7 +238,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-0
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-07-13_RPAR_--Highlights--Lake___-Linter-Overhaul-and-Cache-Improvements--Module-Linters"
 %%%
 
-[#13917](https://github.com/leanprover/lean4/pull/13917) 添加了模块检查器，它在精译模块结束时运行一次，而不是在每个命令之后运行。模块检查器接收模块的完整顶级命令语法数组，使其适合需要整个模块视图的检查（例如强制执行模块范围的语法约定）。
+[#13917](https://github.com/leanprover/lean4/pull/13917) 添加了模块检查器，它在详译模块结束时运行一次，而不是在每个命令之后运行。模块检查器接收模块的完整顶级命令语法数组，使其适合需要整个模块视图的检查（例如强制执行模块范围的语法约定）。
 
 ### 其他湖改进
 %%%
@@ -272,9 +272,9 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-0
 tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-07-13_RPAR_--Highlights--Breaking-Changes"
 %%%
 
-除了上述 `do` 精译器和 检查器更改之外：
+除了上述 `do` 详译器和 检查器更改之外：
 
-- [#13305](https://github.com/leanprover/lean4/pull/13305)（新的 `do` 精译器默认值）：`do` 表示法现在需要 `Pure` 实例，而不仅仅是 `Bind`。默认情况下，`do match` 的臂是非相关的 - 写入 `do match (dependent := true)` 以恢复旧的术语匹配扩展。 `try`/`catch` 不再接受结果类型仅通过强制与周围预期类型匹配的主体。无法访问的代码现在会触发警告而不是错误。语法 `let pat := rhs | otherwise` 现在的范围涵盖后面的 `doSeq`。
+- [#13305](https://github.com/leanprover/lean4/pull/13305)（新的 `do` 详译器默认值）：`do` 表示法现在需要 `Pure` 实例，而不仅仅是 `Bind`。默认情况下，`do match` 的臂是非相关的 - 写入 `do match (dependent := true)` 以恢复旧的术语匹配扩展。 `try`/`catch` 不再接受结果类型仅通过强制与周围预期类型匹配的主体。无法访问的代码现在会触发警告而不是错误。语法 `let pat := rhs | otherwise` 现在的范围涵盖后面的 `doSeq`。
 - [#13912](https://github.com/leanprover/lean4/pull/13912)（嵌套操作）：`(← do …)` 或 `(← try … catch …)` 内的 `return e` 现在从*封闭* `do` 块提前返回。 *迁移：* 当需要从嵌套块返回值时替换为 `pure e`，或者用括号 `(← (do …))` 括起来。
 - [#13893](https://github.com/leanprover/lean4/pull/13893)（Lake lint）：删除 `--extra`、`--lint-all` 标志和 `@[builtin_nolint]` 属性。请改用 `lake lint --linters=linter.X,-linter.Y` 和 `set_option linter.X false in ...`。
 - [#13798](https://github.com/leanprover/lean4/pull/13798)（标准时间）：`DateTime (tz : TimeZone)` 已删除；使用 `DateTime` （以前的 `ZonedDateTime`）。 *迁移：*用新的 `DateTime` 替换带有显式时区参数的 `DateTime` 的使用，并将对旧 `ZonedDateTime` 的引用重命名为 `DateTime` 。
@@ -294,7 +294,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-0
 删除`Sym`模式下`cbv`的假设重写功能（使用`cbv at`语法引入）。此外，此 PR 修复了处理 `cbv` 中的投影时的透明度级别。
 
 - [#14025](https://github.com/leanprover/lean4/pull/14025)
-添加 `Lean.DoElem` 和 `Lean.DoSeq` 作为 ``TSyntax `doElem`` and ``TSyntax `Lean.Parser.Term.doSeq`` 的缩写，镜像 `Lean.Term`，并在整个 `do` 精译器中使用它们。
+添加 `Lean.DoElem` 和 `Lean.DoSeq` 作为 ``TSyntax `doElem`` and ``TSyntax `Lean.Parser.Term.doSeq`` 的缩写，镜像 `Lean.Term`，并在整个 `do` 详译器中使用它们。
 
 - [#13961](https://github.com/leanprover/lean4/pull/13961)
 向 `lake lint` 添加一个 `--record-exceptions` 标志，这样通过放置适当的 `set_option` 标志，触发内置检查框架警告的定义将被静音。
@@ -309,13 +309,13 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-0
 修复了私有归纳类型在定义后不能立即用作命名空间的问题。
 
 - [#13970](https://github.com/leanprover/lean4/pull/13970)
-使 `do`-精译器错误消息中变量的打印名称携带悬停信息，以便信息视图显示其类型。大部分更改是一个小的重构，引入了 `MutVar` 结构（声明标识符 + 初始 `FVarId`）并将其通过 do-精译器帮助程序进行线程化。
+使 `do`-详译器错误消息中变量的打印名称携带悬停信息，以便信息视图显示其类型。大部分更改是一个小的重构，引入了 `MutVar` 结构（声明标识符 + 初始 `FVarId`）并将其通过 do-详译器帮助程序进行线程化。
 
 - [#13954](https://github.com/leanprover/lean4/pull/13954)
 准备`mvcgen`使用的`@[spec]`属性来支持新旧`mvcgen'`元理论的规范定理。
 
 - [#13912](https://github.com/leanprover/lean4/pull/13912)
-扩展`nestedAction`解析器（`do`块内的`←`）以接受`←`之后的任意`doElem`，而不仅仅是术语。新的`do`精译器可处理任何`doElem`；遗留的精译器（`set_option backward.do.legacy true`）保留了旧的术语限制，并拒绝了更一般的`doElem`，并出现了明确的错误。
+扩展`nestedAction`解析器（`do`块内的`←`）以接受`←`之后的任意`doElem`，而不仅仅是术语。新的`do`详译器可处理任何`doElem`；遗留的详译器（`set_option backward.do.legacy true`）保留了旧的术语限制，并拒绝了更一般的`doElem`，并出现了明确的错误。
 
 - [#13931](https://github.com/leanprover/lean4/pull/13931)
 引入了 `do← body` 标记（ASCII `do<- body`），它让普通的连续获取包装器（如 `withReader` 或 `Meta.withLocalDecl`）参与周围的 `do` 块的控制流。当 `do← body` 作为应用程序的最后一个参数出现在 `do` 块内时，主体的 `return`、`break`、`continue` 和 `mut` 变量重新分配将通过包装器转发到封闭块。
@@ -324,7 +324,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-0
 添加内置检查器集 - 在初始化期间从核心 Lean 代码注册的检查器集，补充面向用户的 `register_linter_set` 命令 - 并使 `linter.extra` 其中之一。启用 `linter.extra` （例如，通过 `set_option linter.extra true` 或 `lake lint --extra`）现在可以通过与任何其他检查器集相同的集成员机制激活额外的检查器。
 
 - [#13917](https://github.com/leanprover/lean4/pull/13917)
-添加了模块检查器，它在精译模块结束时运行一次，而不是在每个命令之后运行。模块检查器接收模块的完整顶级命令语法数组，使其适合需要整个模块视图的检查（例如强制执行模块范围的语法约定）而不是每个命令检查。
+添加了模块检查器，它在详译模块结束时运行一次，而不是在每个命令之后运行。模块检查器接收模块的完整顶级命令语法数组，使其适合需要整个模块视图的检查（例如强制执行模块范围的语法约定）而不是每个命令检查。
 
 - [#13928](https://github.com/leanprover/lean4/pull/13928)
 修复了 DiscrTree 插入中的非线性问题，将 `import Mathlib` 所需的时间减少了约 10%
@@ -339,7 +339,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-0
 重命名 `liftMethod` 解析器（`do` 块内的 `← <action>` 语法）及其所有相关帮助程序，以使用文档已采用的更具描述性的“嵌套操作”术语。
 
 - [#13305](https://github.com/leanprover/lean4/pull/13305)
-通过将 `backward.do.legacy` 翻转为 `false`，使新的 `do` 精译器 (#12459) 成为默认值。旧版行为仍然可以通过 `set_option backward.do.legacy true` 获得。
+通过将 `backward.do.legacy` 翻转为 `false`，使新的 `do` 详译器 (#12459) 成为默认值。旧版行为仍然可以通过 `set_option backward.do.legacy true` 获得。
 
 ```
 
@@ -435,7 +435,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___32___0-_LPAR_2026-0
 为 `Sym.dsimp` 实现 `evalGround` `dsimproc`。
 
 - [#13621](https://github.com/leanprover/lean4/pull/13621)
-修复了 `rcases` 系列策略中的一个错误，当光标位于模式内时，InfoView 可能会给出“未知的自由变量”错误。它提升应用 fvar 替换来为 `addTermInfo'` 和 `addLocalVarInfo` 提供正确的表达式。以前，替换仅发生在 `rfl`/typed/tuple/alternative 分支中，这导致过时的自由变量被记录在信息树中。在像`.paren`这样的递归情况下重复应用应该没问题，因为`fs`的域应该是旧的fvar，并且替换表达式应该仅引用当前目标fvar，而不是旧域fvar。证明的精译不应受到此 PR 的影响。
+修复了 `rcases` 系列策略中的一个错误，当光标位于模式内时，InfoView 可能会给出“未知的自由变量”错误。它提升应用 fvar 替换来为 `addTermInfo'` 和 `addLocalVarInfo` 提供正确的表达式。以前，替换仅发生在 `rfl`/typed/tuple/alternative 分支中，这导致过时的自由变量被记录在信息树中。在像`.paren`这样的递归情况下重复应用应该没问题，因为`fs`的域应该是旧的fvar，并且替换表达式应该仅引用当前目标fvar，而不是旧域fvar。证明的详译不应受到此 PR 的影响。
 
 - [#13909](https://github.com/leanprover/lean4/pull/13909)
 使`intersperse`库建议组合器在端点尊重`ratio`，因此`ratio = 0`完全从`selector₂`提取，`ratio = 1`完全从`selector₁`提取，而两个选择器仍然有结果。以前，每个元素的选择都是通过将`selector₁`贡献与`ratio`的贡献分数与严格的`<`（空时播种到`0`）进行比较，这使得`ratio = 1`在稳定之前从`selector₂`提取一个杂散元素。组合器现在选择下一个状态中保持运行分数最接近`ratio`的候选者，并与`selector₁`保持联系。
