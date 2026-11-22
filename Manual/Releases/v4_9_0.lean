@@ -121,7 +121,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___9___0-_LPAR_2024-07
   * [#4177](https://github.com/leanprover/lean4/pull/4177) 和 [#4359](https://github.com/leanprover/lean4/pull/4359) 让 `simp` 在策略状态处于恢复模式时，即便某条 simp 引理无法详译，也能继续执行。
   * [#4341](https://github.com/leanprover/lean4/pull/4341) 修复了对格式错误的定理语法施加 `@[simp]` 时的 panic。
   * [#4345](https://github.com/leanprover/lean4/pull/4345) 修复了 `simp` 错误使用用户指定反向定理的正向版本的问题。
-  * [#4352](https://github.com/leanprover/lean4/pull/4352) 为生成的 congruence 定理的固定参数补上了缺失的 `dsimp` 化简。
+  * [#4352](https://github.com/leanprover/lean4/pull/4352) 为生成的同余定理的固定参数补上了缺失的 `dsimp` 化简。
   * [#4362](https://github.com/leanprover/lean4/pull/4362) 改进了 `simp` 的跟踪消息，使其中的常量可以悬停。
 * **详译**
   * [#4046](https://github.com/leanprover/lean4/pull/4046) 让 subst 记法（`he ▸ h`）即便在没有期望类型时，也会尝试双向重写。
@@ -263,7 +263,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___9___0-_LPAR_2024-07
   * [#4155](https://github.com/leanprover/lean4/pull/4155) 简化了表达式规范化器。
   * [#4151](https://github.com/leanprover/lean4/pull/4151) 和 [#4369](https://github.com/leanprover/lean4/pull/4369)
     补充了许多缺失的跟踪类。
-  * [#4185](https://github.com/leanprover/lean4/pull/4185) 让 congruence 定理生成器会清理参数类型上的类型标注。
+  * [#4185](https://github.com/leanprover/lean4/pull/4185) 让同余定理生成器会清理参数类型上的类型标注。
   * [#4192](https://github.com/leanprover/lean4/pull/4192) 修复了自动绑定隐式特性启用时信息树恢复的问题，
     从而修复了悬停中的一个漂亮打印错误，并增强了未使用变量 linter。
   * [dfb496](https://github.com/leanprover/lean4/commit/dfb496a27123c3864571aec72f6278e2dad1cecf) 修复了 `declareBuiltin`，使其每个声明可被多次调用。

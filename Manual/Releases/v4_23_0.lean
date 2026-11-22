@@ -170,7 +170,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___23___0-_LPAR_2025-0
 
 * [#9293](https://github.com/leanprover/lean4/pull/9293) 用一个高效得多的版本替换了 `grind` 中使用的 `reduceCtorEq` simproc。`simp` 中默认使用的那个版本在这里纯属额外开销，因为 `grind` 的归一化器已经会做算术归一化。后续我们会在单独的 PR 中把这些性能改进推回默认的 `reduceCtorEq`。
 
-* [#9305](https://github.com/leanprover/lean4/pull/9305) 在 `simp` 中使用 `mkCongrSimpForConst?` API，以减少重复生成同一个 congruence 引理的次数。在这个 PR 之前，`grind` 在 `grind_bitvec2.lean` 基准的归一化阶段会花费 `1.5`s 来生成同余定理；现在降到了 `0.6`s。等我们合并 #9300 后，这一改动的效果还会更明显。
+* [#9305](https://github.com/leanprover/lean4/pull/9305) 在 `simp` 中使用 `mkCongrSimpForConst?` API，以减少重复生成同一个同余引理的次数。在这个 PR 之前，`grind` 在 `grind_bitvec2.lean` 基准的归一化阶段会花费 `1.5`s 来生成同余定理；现在降到了 `0.6`s。等我们合并 #9300 后，这一改动的效果还会更明显。
 
 * [#9315](https://github.com/leanprover/lean4/pull/9315) 改进了函数应用与匹配模式中的 “invalid named argument” 错误消息：它会给出包含合法参数名的可点击提示。同时，它还修复了一个问题：这条错误消息此前会错误地把合法的匹配模式参数名标记为错误。
 

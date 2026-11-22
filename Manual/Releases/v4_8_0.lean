@@ -369,7 +369,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___8___0-_LPAR_2024-06
     该选项建议在一些特殊情形下使用，例如确定性超时和最大递归深度时。
   * [283587](https://github.com/leanprover/lean4/commit/283587987ab2eb3b56fbc3a19d5f33ab9e04a2ef)
     为 `simp` 添加了诊断信息。
-  * [#4043](https://github.com/leanprover/lean4/pull/4043) 为 congruence 定理添加了诊断信息。
+  * [#4043](https://github.com/leanprover/lean4/pull/4043) 为同余定理添加了诊断信息。
   * [#4048](https://github.com/leanprover/lean4/pull/4048) 为
     `set_option diagnostics true in <tactic>` 和 `set_option diagnostics true in <term>`
     显示诊断信息。

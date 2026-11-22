@@ -17,7 +17,7 @@
 | commutative                  | 交换律                           |
 | composite type               | 复合类型                         |
 | confluence                   | 合流性                           |
-| congruence                   | 合同性                           |
+| congruence                   | 同余性                           |
 | construct                    | 构造                             |
 | constructor                  | 构造子                           |
 | context                      | 上下文（必要时按语境译为“语境”） |

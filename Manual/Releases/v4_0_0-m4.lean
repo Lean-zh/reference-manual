@@ -137,7 +137,7 @@ $ git shortlog -s -n v4.0.0-m3..v4.0.0-m4
                     ∀ {i j} (h : i = j) (x : p i) (y : α) (hx : x = y), Pi.single (f := (p ·)) i x = Pi.single (f := (p ·)) j ⟨y, hx ▸ h ▸ x.2⟩ :=
   ```
 
-* [部分应用的 congruence 定理。](https://github.com/leanprover/lean4/issues/988)
+* [部分应用的同余定理。](https://github.com/leanprover/lean4/issues/988)
 
 * 在期望类型是元变量时，改进详译延后启发式。Lean 现在会先归约期望类型，再执行测试。
 
@@ -145,7 +145,7 @@ $ git shortlog -s -n v4.0.0-m3..v4.0.0-m4
 
 * 对“跳转到定义”和“查找所有引用”的准确性做了多项改进。
 
-* 自动生成的 congruence lemma 现已支持对证明和 `Decidable` 实例进行 cast（见 [wishlist](https://github.com/leanprover/lean4/issues/988)）。
+* 自动生成的同余引理现已支持对证明和 `Decidable` 实例进行 cast（见 [wishlist](https://github.com/leanprover/lean4/issues/988)）。
 
 * 将选项 `autoBoundImplicitLocal` 重命名为 `autoImplicit`。
 
