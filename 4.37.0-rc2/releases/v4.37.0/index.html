@@ -1,0 +1,3407 @@
+<!-- Generated from commit 1d379ed33e1f2d4e1aeb4150ab7300fa3584e5a9 at 2026-12-04T16:41:47Z -->
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta http-equiv="Content-Security-Policy" content="script-src 'self' https://plausible.io 'sha256-+Fr7+DxftNUa1tWIyp3IY5G2vt47Na/H3JYqNenT0kk=' 'sha256-3Ej+uTUd0zE1i+D08i4W08T+Jmd2byhiIsyadM56rUQ=' 'sha256-41Jspjl0QcJtoZT9bkus76dBWzQelY2tackT+pfKkc8=' 'sha256-AsaUHx2GGwT8S2aVE13iSnSQSklcmChiPt86fLVkjuM=' 'sha256-EUeEs0vM2jwKP8vLslvIssdeoBjV+jCmrSgAOxlY9S4=' 'sha256-fJ6RIJtSCfiT3J0WImbE5R77hoATgimTEYVol/3Qq+M=' 'sha256-kDG6AonwVHxGcjBNvc4di2Oq/H24iQ1vilZu3D99LhM=' 'sha256-u2NcCvsfPpP8Jgt2jqLLM0qtLh4wjBgZKy6yfAj6m4Y='; base-uri 'self'"/><script>(function () {
+    const {
+        protocol: proto,
+        host: hostName,
+        pathname: path,
+        search: srch,
+        hash: hsh,
+    } = window.location;
+    if (!(path.endsWith("/") || path.endsWith(".html"))) {
+        window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+    }
+})();
+</script><script>// Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script><base href="./../../"/><meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1"/><title>Lean 4.37.0-rc2 (2026-12-02)</title><link rel="stylesheet" href="book.css"/><link rel="stylesheet" href="verso-vars.css"/><script defer="defer" src="-verso-search/elasticlunr.min.js"></script><script defer="defer" src="-verso-search/fuzzysort.min.js"></script><script defer="defer" src="-verso-search/searchIndex.js"></script><script defer="defer" src="-verso-search/search-config.js"></script><script type="module" src="-verso-search/search-init.js"></script><link rel="stylesheet" href="-verso-search/search-box.css"/><link rel="stylesheet" href="-verso-search/search-page.css"/><link rel="stylesheet" href="-verso-search/search-highlight.css"/><link rel="stylesheet" href="-verso-search/domain-display.css"/><script src="-verso-search/search-highlight.js" defer="defer"></script><script src="toc-resize.js" defer="defer"></script><script src="-verso-data/katex/katex.js" defer="defer"></script><script src="-verso-data/katex/math.js" defer="defer"></script><script src="-verso-data/popper.min.js"></script><script src="-verso-data/tippy-bundle.umd.min.js"></script><link rel="stylesheet" href="-verso-data/tippy-border.css"/><link rel="stylesheet" href="-verso-data/katex/katex.css"/><style>
+.field-category > :first-child {
+}
+
+.field-category > :not(:first-child) {
+  margin-left: 1rem;
+}
+</style><style>
+.error-example-container:not(:last-child) {
+  border-bottom: 1px solid gray;
+  padding-bottom: var(--verso--box-padding);
+}
+.error-example-tab-list [role="tab"] {
+  position: relative;
+  z-index: 1;
+  background: white;
+  border: 0;
+  padding: 0.2em;
+  cursor: pointer;
+}
+.error-example-tab-list [role="tab"]:not(:last-child) {
+  margin-right: 1rem;
+}
+.error-example-tab-list [role="tab"][aria-selected="true"] {
+  border-bottom: 1px solid gray;
+}
+/* this rule and the following ensure that all tabs are the same height */
+.error-example-tab-view {
+  display: flex;
+}
+.error-example-tabpanel {
+  margin-right: -100%;
+  width: 100%;
+  display: block;
+}
+.error-example-tabpanel.error-example-tabpanel-hidden {
+  visibility: hidden;
+}
+.error-example-tabpanel .hl.lean .token {
+  /* unset transition to avoid lag when switching panels */
+  transition: visibility 0s;
+}
+  </style><style>
+.marginalia-note {
+  box-sizing: border-box;
+  padding: 0.5rem;
+  font-family: var(--verso-text-font-family);
+  font-size: 1rem;
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1.45;
+  color: var(--verso-text-color);
+  text-align: left;
+  white-space: normal;
+}
+
+/* Neutralize the user-agent popover box when the note is participating in document layout.
+   The user agent makes popovers scroll containers, which would clip the number that ::before
+   places to the left of the note. */
+.marginalia-note[popover] {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/*
+The margin-note layout responds to the width of <main>, not the viewport, because the
+ToC is resizable: a wider ToC leaves less room beside the text for notes. <main> is a
+query container (see Html/Style.lean), so the container queries below track the actual
+content width.
+
+There are two "in the margin" regimes, split at the same width where the content stops
+being left-aligned and becomes centered (1112px and 1212px of content width; at the
+default ToC width these are the old 1400px and 1500px viewport breakpoints):
+
+  * While the content is left-aligned there is a large area to its right, so a fixed
+    13rem note with a fixed 16rem overhang fits comfortably.
+  * Once the content is centered the note must fit the symmetric right gap, whose width
+    is (content - text column) / 2. A fixed overhang would overflow the page for content
+    widths just above the centering threshold, so the note and its overhang are sized in
+    container units, which always fit that gap.
+*/
+
+/* Narrow viewport (e.g. phone): the ToC is hidden and the note spans the text column. */
+@media screen and (width <= 700px) {
+  .marginalia-note[popover] {
+    position: static;
+    float: left;
+    clear: left;
+    width: 90%;
+    margin: 1rem 5%;
+  }
+}
+
+/* Wider than a phone: by default float the note at the right of the text column,
+   overlapping the content. The container queries below lift it into the true margin
+   once there is room. */
+@media screen and (min-width: 701px) {
+  .marginalia-note[popover] {
+    display: block;
+    position: relative;
+    inset: auto;
+    float: right;
+    clear: right;
+    width: 40%;
+    margin: 1rem 0;
+    margin-left: 10%;
+  }
+
+  /* The first note moved immediately before a barrier starts at the barrier's position. */
+  .marginalia-note[data-verso-hoisted="before"]:not(.marginalia-note + .marginalia-note) {
+    margin-top: 0;
+  }
+}
+
+/* Left-aligned content: a fixed-size note in the wide area to its right. */
+@container main (width >= 1112px) {
+  .marginalia-note[popover] {
+    float: right;
+    clear: right;
+    width: 13rem;
+    margin: 1rem -16rem 0 0;
+  }
+}
+
+/* Centered content: size the note in container units so it always fits the symmetric
+   right gap. The threshold matches the content-centering threshold in Html/Style.lean,
+   so the fixed-overhang note above is only ever used while the content is left-aligned.
+   The overhang (18cqi) stays below the gap, (100cqi - text column) / 2, for every
+   content width at which the content is centered. */
+@container main (width >= 1212px) {
+  .marginalia-note[popover] {
+    width: 15cqi;
+    margin-right: -18cqi;
+  }
+}
+
+.marginalia-reference.marginalia-highlight, .marginalia-note.marginalia-highlight {
+  background-color: var(--verso-selected-color, #def);
+  border-radius: 0.2rem;
+}
+
+/* The counter must be established inside <main>, whose container declaration (see
+   Html/Style.lean) applies style containment: a counter established outside the
+   containment boundary cannot be incremented by the notes within it. */
+.content-wrapper {
+  counter-reset: margin-note-reference-counter margin-note-body-counter;
+}
+
+.content-wrapper::after {
+  content: "";
+  display: block;
+  clear: both;
+  height: 1rem;
+}
+
+.marginalia-reference {
+  counter-increment: margin-note-reference-counter;
+}
+.marginalia-note {
+  counter-increment: margin-note-body-counter;
+}
+.marginalia-note::before {
+  content: counter(margin-note-body-counter) ".";
+  position: absolute;
+  vertical-align: baseline;
+  font-size: 0.9em;
+  font-weight: bold;
+  left: -3rem;
+  width: 3rem;
+  text-align: right;
+}
+.marginalia-marker::after {
+  content: counter(margin-note-reference-counter);
+  vertical-align: super;
+  font-size: 0.7em;
+  font-weight: bold;
+  margin-right: 0.5em;
+}
+
+.marginalia-marker-mobile {
+  display: none;
+}
+
+.marginalia-accessible-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@supports selector(:popover-open) {
+  @media screen and (width <= 700px) {
+    .marginalia-marker-desktop {
+      display: none;
+    }
+
+    .marginalia-marker-mobile {
+      display: inline;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .marginalia-marker-mobile:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .marginalia-note[popover] {
+      position: fixed;
+      float: none;
+      inset: 50% auto auto 50%;
+      width: calc(100vw - 2rem);
+      max-width: min(32rem, calc(100vw - 2rem));
+      max-height: calc(100vh - 2rem);
+      margin: 0;
+      transform: translate(-50%, -50%);
+      overflow: auto;
+      border: 1px solid currentColor;
+      background: var(--verso-code-background-color, white);
+      color: inherit;
+      box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 30%);
+    }
+
+    .marginalia-note[popover]::before {
+      content: none;
+    }
+
+    .marginalia-note[popover]::backdrop {
+      background: rgb(0 0 0 / 18%);
+    }
+  }
+}
+</style><style>
+
+.hl.lean {
+  white-space: pre;
+  font-weight: normal;
+  font-style: normal;
+  font-size: inherit;
+}
+
+.hl.lean .keyword {
+  color: var(--verso-code-keyword-color,);
+  font-weight: var(--verso-code-keyword-weight, bold);
+  font-style: var(--verso-code-keyword-style, normal);
+  font-family: var(--verso-code-keyword-font-family,);
+}
+
+.hl.lean .const {
+  color: var(--verso-code-const-color,);
+  font-weight: var(--verso-code-const-weight, normal);
+  font-style: var(--verso-code-const-style, normal);
+  font-family: var(--verso-code-const-font-family,);
+}
+
+.hl.lean .var {
+  color: var(--verso-code-var-color,);
+  font-weight: var(--verso-code-var-weight, normal);
+  font-style: var(--verso-code-var-style, italic);
+  font-family: var(--verso-code-var-font-family,);
+
+  position: relative;
+}
+
+.hl.lean .literal, .hl.lean .unknown {
+  color: var(--verso-code-color,);
+  font-weight: normal;
+  font-style: normal;
+  font-family: var(--verso-code-font-family,);
+}
+
+/* These lexically-classified token kinds default to the `.unknown` appearance. The rule follows
+   `.const` so it wins for the `anon-ctor` tokens, which also carry the `const` class. */
+.hl.lean .anon-ctor,
+.hl.lean .number,
+.hl.lean .char,
+.hl.lean .comment,
+.hl.lean .punctuation,
+.hl.lean .delim,
+.hl.lean .wildcard {
+  color: var(--verso-code-color,);
+  font-weight: normal;
+  font-style: normal;
+  font-family: var(--verso-code-font-family,);
+}
+
+.hover-container {
+  width: 0;
+  height: 0;
+  position: relative;
+  display: inline;
+}
+
+.hl.lean a {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+
+.hl.lean a:hover {
+  text-decoration: currentcolor underline solid;
+}
+
+/* Links inside tooltips show their underline only when hovered. */
+.tippy-box .hl.lean a {
+  text-decoration: none;
+}
+
+.hl.lean .hover-info {
+  white-space: normal;
+}
+
+.hl.lean .token .hover-info {
+  display: none;
+  position: absolute;
+  color: var(--verso-tooltip-color, black);
+  background-color: var(--verso-tooltip-bg-color, #e5e5e5);
+  border: 1px solid var(--verso-tooltip-border-color, black);
+  padding: 0.5rem;
+  z-index: 300;
+}
+
+.hl.lean .hover-info.messages {
+  max-height: 10rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding: 0 0.5rem 0 0;
+  display: block;
+}
+
+.hl.lean .hover-info code {
+  white-space: pre-wrap;
+  background: none;
+}
+
+.hl.lean .hover-info code:not(.verso-message) {
+  color: var(--verso-tooltip-color, black);
+}
+
+.hl.lean .hover-info.messages > code {
+  padding: 0.5rem;
+  display: block;
+  width: fit-content;
+}
+
+.hl.lean .hover-info.messages > code:only-child {
+  margin: 0;
+}
+
+.hl.lean .hover-info.messages > code {
+  margin: 0.1rem;
+}
+
+.hl.lean .hover-info.messages > code:not(:first-child) {
+  margin-top: 0rem;
+}
+
+.hl.lean {
+}
+
+.hl.lean.block {
+  display: block;
+}
+
+.hl.lean.inline {
+  display: inline;
+  white-space: pre-wrap;
+}
+
+.hl.lean * {
+}
+
+.hl.lean .token {
+  transition: all 0.25s; /* Slight fade for highlights */
+}
+
+@media (hover: hover) {
+  /* Hovered content nested in a collapsed tactic region keeps its plain background: the
+     region's proof state is the tooltip that appears there, and its label is what
+     highlights. `:where` keeps the exclusion out of the specificity computation. */
+  .hl.lean .token.binding-hl,
+  .hl.lean :is(.literal, .token.typed, .token[data-verso-hover]):hover:not(:where(.tactic:has(> .tactic-toggle:not(:checked)) > label *)) {
+    background-color: var(--verso-code-hover-bg-color, #eeeeee);
+    border-radius: 2px;
+    transition: none;
+  }
+
+  /* Within a hovered message span, token hover backgrounds are removed so the span's own
+     hover background shows across the whole span. The exception is a hovered documented
+     token, which keeps its background because its tooltip is the one shown. */
+  .hl.lean .has-info:hover .token.binding-hl:not(:hover),
+  .hl.lean .has-info:hover .token.binding-hl:not([data-verso-hover]),
+  .hl.lean .has-info:hover .literal:hover:not([data-verso-hover]),
+  .hl.lean .has-info:hover .token.typed:hover:not([data-verso-hover]) {
+    background-color: transparent;
+  }
+}
+
+
+.hl.lean .has-info .token:not(.tactic-state):not(.tactic-state *), .hl.lean .has-info .inter-text:not(.tactic-state):not(.tactic-state *) {
+  text-decoration-style: wavy;
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-decoration-skip-ink: none;
+}
+
+/*
+The underline color comes from the nearest enclosing message span: each severity's span rule
+sets `--verso--region-indicator-color`, which inherits, so a region nested inside one of
+another severity keeps its own indicator color.
+*/
+.hl.lean .has-info :not(.tactic-state):not(.tactic-state *) {
+  text-decoration-color: var(--verso--region-indicator-color);
+}
+
+.hl.lean .has-info .hover-info {
+  display: none;
+  position: absolute;
+  transform: translate(0.25rem, 0.3rem);
+  color: var(--verso-tooltip-color, black);
+  border: 1px solid var(--verso-tooltip-border-color, black);
+  padding: 0.5rem;
+  z-index: 400;
+  text-align: left;
+}
+
+.hl.lean .has-info.error {
+  --verso--region-indicator-color: var(--verso-error-indicator-color, #ff0000);
+  --verso--region-hover-color: var(--verso-code-error-hover-color, currentcolor);
+  --verso--region-hover-bg-color: var(--verso-code-error-hover-bg-color, #ffb3b3);
+  color: var(--verso-code-error-color, currentcolor);
+  background-color: var(--verso-code-error-bg-color, transparent);
+}
+
+/*
+The hover highlight follows the tooltip: a message span highlights only when its own tooltip
+is the one that appears. When a hovered nested message span, a hovered documented token, or
+a hovered collapsed tactic label shows its own tooltip instead, the message span does not
+highlight. A span nested in a collapsed tactic region likewise stays plain, because hovering
+it shows the region's proof state; `:where` keeps that exclusion out of the specificity
+computation.
+
+The hover colors come from `--verso--region-hover-color` and `--verso--region-hover-bg-color`,
+which each severity's span rule sets. This keeps the hover conditions in this one rule, and
+because the properties inherit, a region nested inside one of another severity keeps its own
+hover colors.
+*/
+@media (hover: hover) {
+  .hl.lean .has-info:hover:not(:has(.has-info:hover)):not(:has([data-verso-hover]:hover)):not(:has(.tactic > label:hover + .tactic-toggle:not(:checked))):not(:where(.tactic:has(> .tactic-toggle:not(:checked)) > label *)) {
+    color: var(--verso--region-hover-color, currentcolor);
+    background-color: var(--verso--region-hover-bg-color, transparent);
+  }
+}
+
+.hl.lean .hover-info.messages > code.error {
+  background-color: var(--verso-tooltip-error-bg-color, #e5e5e5);
+  border-left: 0.2rem solid var(--verso-tooltip-error-border-color, #ffb3b3);
+}
+
+/*
+A tooltip that shows only messages of the box's own severity leaves severity styling to the
+box itself. When messages of several severities share the tooltip, or a `mixed` tooltip
+combines messages with other content (such as documentation), each message keeps its
+severity accent to distinguish them.
+*/
+.tippy-box .hl.lean.mixed > .hover-info.messages {
+  margin-bottom: 0.5rem;
+}
+
+.tippy-box[data-theme~='error'] .hl.lean:not(.mixed) .hover-info.messages:not(:has(> code.warning)):not(:has(> code.information)) > code.error {
+  background: none;
+  border: none;
+}
+
+.error .verso-message, .error .verso-message .token, .error .verso-message label {
+  color: var(--verso-message-error-color, #cc0000);
+}
+
+.error .verso-message .case-label:has(input[type="checkbox"])::before {
+  background-color: var(--verso-message-error-color, #cc0000) !important;
+}
+
+.hl.lean .has-info.warning {
+  --verso--region-indicator-color: var(--verso-warning-indicator-color, #e7a71d);
+  --verso--region-hover-color: var(--verso-code-warning-hover-color, currentcolor);
+  --verso--region-hover-bg-color: var(--verso-code-warning-hover-bg-color, #ffd580);
+  color: var(--verso-code-warning-color, currentcolor);
+  background-color: var(--verso-code-warning-bg-color, transparent);
+}
+
+.hl.lean .hover-info.messages > code.warning {
+  background-color: var(--verso-tooltip-warning-bg-color, #e5e5e5);
+  border-left: 0.2rem solid var(--verso-tooltip-warning-border-color, #ffd580);
+}
+
+.lean-output {
+  border-left: 0.2em solid transparent;
+  padding: 0 0 0 0.5em;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.lean-output.error {
+  border-color: var(--verso-output-error-color, var(--verso-error-indicator-color, #ff0000));
+}
+
+.lean-output.information {
+  border-color: var(--verso-output-info-color, var(--verso-info-indicator-color, #4777ff));
+}
+
+.lean-output.warning {
+  border-color: var(--verso-output-warning-color, var(--verso-warning-indicator-color, #e7a71d));
+}
+
+.tippy-box[data-theme~='warning'] .hl.lean:not(.mixed) .hover-info.messages:not(:has(> code.error)):not(:has(> code.information)) > code.warning {
+  background: none;
+  border: none;
+}
+
+.warning .verso-message, .warning .verso-message .token, .warning .verso-message label {
+  color: var(--verso-message-warning-color, currentcolor);
+}
+
+.warning .verso-message .case-label:has(input[type="checkbox"])::before {
+  background-color: var(--verso-message-warning-color, currentcolor) !important;
+}
+
+
+.hl.lean .has-info.information {
+  --verso--region-indicator-color: var(--verso-info-indicator-color, #4777ff);
+  --verso--region-hover-color: var(--verso-code-info-hover-color, currentcolor);
+  --verso--region-hover-bg-color: var(--verso-code-info-hover-bg-color, #4777ff);
+  color: var(--verso-code-info-color, currentcolor);
+  background-color: var(--verso-code-info-bg-color, transparent);
+}
+
+
+.hl.lean .hover-info.messages > code.information {
+  background-color: var(--verso-tooltip-info-bg-color, #e5e5e5);
+  border-left: 0.2rem solid var(--verso-tooltip-info-border-color, #4777ff);
+}
+
+.tippy-box[data-theme~='info'] .hl.lean:not(.mixed) .hover-info.messages:not(:has(> code.error)):not(:has(> code.warning)) > code.information {
+  background: none;
+  border: none;
+}
+
+.information .verso-message, .information .verso-message .token, .information .verso-message label {
+  color: var(--verso-message-info-color, currentcolor);
+}
+
+.information .verso-message .case-label:has(input[type="checkbox"])::before {
+  background-color: var(--verso-message-info-color, currentcolor) !important;
+}
+
+.hl.lean div.docstring {
+  font-family: var(--verso-text-font-family, sans-serif);
+  white-space: normal;
+  max-width: calc(min(40rem, 90vw));
+  width: max-content;
+}
+
+.hl.lean div.docstring > :last-child {
+  margin-bottom: 0;
+}
+
+.hl.lean div.docstring > :first-child {
+  margin-top: 0;
+}
+
+.hl.lean .hover-info .sep {
+  display: block;
+  width: auto;
+  margin-left: 1rem;
+  margin-right: 1rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  height: 1px;
+  border-top: 1px solid var(--verso-tooltip-separator-color, #ccc);
+}
+
+.hl.lean code {
+  font-family: var(--verso-code-font-family);
+}
+
+.hl.lean .tactic-state {
+  display: none;
+  position: relative;
+  width: fit-content;
+  border: 1px solid var(--verso-tactic-state-border-color, #888888);
+  border-radius: 0.1rem;
+  padding: 0.5rem;
+  font-family: sans-serif;
+  color: var(--verso-tactic-state-color, black);
+  background-color: var(--verso-tactic-state-bg-color, white);
+}
+
+.hl.lean.popup .tactic-state {
+  position: static;
+  display: block;
+  width: auto;
+  border: none;
+  padding: 0.5rem;
+  font-family: sans-serif;
+  background-color: var(--verso-tactic-state-bg-color, white);
+}
+
+
+.hl.lean .tactic {
+  position: relative;
+  display: inline;
+  vertical-align: top;
+  /* Without these, mobile Safari will start making font sizes inconsistent when its text size adjustment feature is triggered.*/
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.hl.lean .tactic:has(> .tactic-toggle:checked) {
+  display: inline-grid;
+  grid-template-columns: 1fr;
+}
+
+.hl.lean .tactic-toggle:checked ~ .tactic-state {
+  display: inline-block;
+  vertical-align: top;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.hl.lean .tactic > label {
+  position: relative;
+  grid-row: 1;
+  display: inline;
+}
+
+@media (hover: hover) {
+  /* Highlight a region on hover only when its own toggle is unchecked, and only the innermost
+     hovered region: `label:hover` bubbles to ancestor labels, so suppress the highlight on a region
+     whose label contains a more deeply nested hovered tactic label. The region's proof state is the
+     tooltip for everything else in its label, so the label keeps its highlight while any of that
+     content is hovered. */
+  .hl.lean .tactic:has(> .tactic-toggle:not(:checked)) > label:hover:not(:has(.tactic > label:hover)) {
+    background-color: var(--verso-code-hover-bg-color, #eeeeee);
+  }
+}
+
+.hl.lean .tactic-toggle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  height: 0;
+  width: 0;
+  z-index: -10;
+}
+
+.hl.lean .tactic > label::after {
+  content: "";
+  border: 1px solid var(--verso-tactic-toggle-color, #bbbbbb);
+  /* These need to be em, not rem, to scale with the font */
+  border-radius: 1em;
+  height: 0.25em;
+  vertical-align: middle;
+  width: 0.6em;
+  margin-left: 0.1em;
+  margin-right: 0.1em;
+  display: inline-block;
+  transition: all 0.5s;
+}
+
+/*
+@media (hover: hover) {
+  .hl.lean .tactic > label:hover::after {
+    border: 1px solid #aaaaaa;
+    background-color: #aaaaaa;
+    transition: all 0.5s;
+  }
+}
+*/
+
+.hl.lean .tactic > label:has(+ .tactic-toggle:checked)::after {
+  border: 1px solid var(--verso-tactic-toggle-checked-color, #999999);
+  background-color: var(--verso-tactic-toggle-checked-color, #999999);
+  transition: all 0.5s;
+}
+
+.hl.lean .tactic-state .goal + .goal {
+  margin-top: 1.5em;
+}
+
+/*
+Some CSS frameworks customize details/summary in ways not compatible with Verso's output.
+*/
+
+.hl.lean details {
+  display: block !important;
+  margin: 0;
+}
+
+.hl.lean details summary {
+  display: list-item !important;
+  margin: 0;
+}
+
+.hl.lean details summary:focus {
+  outline: none;
+  outline-offset: none;
+  color: inherit;
+}
+
+.hl.lean ul > li {
+  margin-bottom: 0;
+}
+
+.hl.lean details summary::marker {
+  display: inline !important;
+}
+
+.hl.lean details > summary:first-of-type {
+  list-style-type: disclosure-closed;
+  list-style-position: inside;
+}
+
+.hl.lean details[open] > summary:first-of-type {
+  list-style-type: disclosure-open;
+}
+
+.hl.lean details summary::before, .hl.lean details summary::after {
+  content: "" !important;
+  background: none;
+  display: none;
+}
+
+.hl.lean .tactic-state summary {
+  /* These need to be em, not rem, to scale with the font */
+  margin-left: -0.5em;
+}
+
+.hl.lean .tactic-state details {
+  /* These need to be em, not rem, to scale with the font */
+  padding-left: 0.5em;
+}
+
+.hl.lean .case-label {
+  display: block;
+  position: relative;
+}
+
+.hl.lean .case-label input[type="checkbox"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  height: 0;
+  width: 0;
+  z-index: -10;
+}
+
+.hl.lean .case-label:has(input[type="checkbox"])::before {
+  display: inline-block;
+  background-color: currentcolor;
+  content: ' ';
+  transition: ease 0.2s;
+  margin-right: 0.7em;
+  clip-path: polygon(100% 0, 0 0, 50% 100%);
+  width: 0.6em;
+  height: 0.6em;
+  vertical-align: middle;
+}
+
+.hl.lean .case-label:has(input[type="checkbox"]:not(:checked))::before {
+  transform: rotate(-90deg);
+}
+
+.hl.lean .case-label:has(input[type="checkbox"]) {
+
+}
+
+.hl.lean .case-label:has(input[type="checkbox"]:checked) {
+
+}
+
+
+.hl.lean .labeled-case > :not(:first-child) {
+  max-height: 0px;
+  display: block;
+  overflow: hidden;
+  transition: max-height 0.1s ease-in;
+  /* These need to be em, not rem, to scale with the font */
+  margin-left: 0.5em;
+  margin-top: 0.1em;
+}
+
+.hl.lean .labeled-case:has(.case-label input[type="checkbox"]:checked) > :not(:first-child) {
+  max-height: 100%;
+}
+
+
+.hl.lean .goal-name::before {
+  font-style: normal;
+  content: "case ";
+}
+
+.hl.lean .goal-name {
+  font-style: italic;
+  font-family: var(--verso-code-font-family);
+  color: inherit;
+}
+
+.hl.lean .hypotheses {
+  display: table;
+}
+
+.hl.lean .hypothesis {
+  display: table-row;
+}
+
+.hl.lean .hypothesis > * {
+  display: table-cell;
+}
+
+
+.hl.lean .hypotheses .colon {
+  text-align: center;
+  /* This needs to be em, not rem, to scale with the font */
+  min-width: 1em;
+}
+
+.hl.lean .hypotheses .name {
+  text-align: right;
+}
+
+.hl.lean .hypotheses .name,
+.hl.lean .hypotheses .type,
+.hl.lean .conclusion .type {
+  font-family: var(--verso-code-font-family);
+}
+
+.tippy-box {
+  /* Without these, mobile Safari will start making font sizes inconsistent when its text size adjustment feature is triggered.*/
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/*
+Tippy's stylesheet paints each arrow's fill triangle with the arrow element's `color` (its
+placement-specific `::before` rules use `border-color: initial`, which is `currentcolor`),
+and its border extension paints the outline triangle with the box's border color. Setting
+`color` on the arrow therefore matches it to the tooltip background for every placement.
+*/
+.tippy-box[data-theme~='lean'] {
+  background-color: var(--verso-tooltip-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-color, black);
+  border: 1px solid var(--verso-tooltip-border-color, black);
+}
+.tippy-box[data-theme~='lean'] > .tippy-arrow {
+  color: var(--verso-tooltip-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='message'][data-placement^='top'] > .tippy-arrow::before {
+  border-width: 11px 11px 0;
+}
+.tippy-box[data-theme~='message'][data-placement^='top'] > .tippy-arrow::after {
+  bottom: -11px;
+  border-width: 11px 11px 0;
+}
+.tippy-box[data-theme~='message'][data-placement^='bottom'] > .tippy-arrow::before {
+  border-width: 0 11px 11px;
+}
+.tippy-box[data-theme~='message'][data-placement^='bottom'] > .tippy-arrow::after {
+  top: -11px;
+  border-width: 0 11px 11px;
+}
+.tippy-box[data-theme~='message'][data-placement^='left'] > .tippy-arrow::before {
+  border-width: 11px 0 11px 11px;
+}
+.tippy-box[data-theme~='message'][data-placement^='left'] > .tippy-arrow::after {
+  right: -11px;
+  border-width: 11px 0 11px 11px;
+}
+
+.tippy-box[data-theme~='message'][data-placement^='right'] > .tippy-arrow::before {
+  border-width: 11px 11px 11px 0;
+}
+.tippy-box[data-theme~='message'][data-placement^='right'] > .tippy-arrow::after {
+  left: -11px;
+  border-width: 11px 11px 11px 0;
+}
+
+
+
+.tippy-box[data-theme~='warning'] {
+  background-color: var(--verso-tooltip-warning-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-warning-color, black);
+  border: 3px solid var(--verso-tooltip-warning-border-color, #ffd580);
+}
+.tippy-box[data-theme~='warning'] > .tippy-arrow {
+  color: var(--verso-tooltip-warning-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='error'] {
+  background-color: var(--verso-tooltip-error-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-error-color, black);
+  border: 3px solid var(--verso-tooltip-error-border-color, #ffb3b3);
+}
+.tippy-box[data-theme~='error'] > .tippy-arrow {
+  color: var(--verso-tooltip-error-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='info'] {
+  background-color: var(--verso-tooltip-info-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-info-color, black);
+  border: 3px solid var(--verso-tooltip-info-border-color, #4777ff);
+}
+.tippy-box[data-theme~='info'] > .tippy-arrow {
+  color: var(--verso-tooltip-info-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='tactic'] {
+  background-color: var(--verso-tactic-state-bg-color, white);
+  color: var(--verso-tactic-state-color, black);
+  border: 1px solid var(--verso-tactic-state-border-color, #888888);
+}
+.tippy-box[data-theme~='tactic'] > .tippy-arrow {
+  color: var(--verso-tactic-state-bg-color, white);
+}
+
+.extra-doc-links {
+  list-style-type: none;
+  margin-left: 0;
+  padding: 0;
+}
+
+.extra-doc-links > li {
+  display: inline-block;
+}
+
+.extra-doc-links > li:not(:last-child)::after {
+  content: '|';
+  display: inline-block;
+  margin: 0 0.25em;
+}
+
+.verso-message .trace {
+  display: block;
+}
+
+.verso-message .trace > summary::marker {
+  color: var(--verso-text-color, black);
+}
+
+.verso-message .trace-children {
+  margin: 0;
+  padding: 0;
+}
+
+.verso-message .trace-children > li {
+  list-style-type: none;
+  margin-left: 1.5em;
+}
+
+.verso-message .trace-children > li:not(:has(.trace)) {
+  margin-left: 0;
+}
+
+.verso-message .trace-class {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-weight: bold;
+  margin: 0;
+  padding: 0;
+}
+
+.verso-message .text {
+  white-space: pre-wrap;
+}
+
+</style><style>
+a.elan-command {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+a.elan-command:hover {
+  text-decoration: currentcolor underline solid;
+}
+
+</style><style>
+div.TODO {
+  border: 5px solid red;
+  position: relative;
+}
+div.TODO::before {
+  content: "TODO";
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: red;
+  font-size: large;
+  font-weight: bold;
+  transform: rotate(-90deg) translate(-2em);
+}
+</style><style>
+    main .theIndex {
+      padding-left: 0;
+      font-family: var(--verso-text-font-family);
+    }
+
+    main .theIndex nav {
+      position: sticky;
+      top: var(--verso-header-height);
+      background: white;
+      font-family: var(--verso-structure-font-family);
+    }
+
+    main .theIndex [id] {
+      /* This needs the combined height of the index header and the page header. We
+         know the height of the page header, but the index header height varies, so
+         we use the maximum height it gets which also works well for readers with
+         wide screens */
+      scroll-margin-top: calc(var(--verso-header-height) + 7.5rem);
+    }
+
+    @media screen and (max-width: 700px) {
+      /* On mobile, the sticky index takes up half the screen. */
+      main .theIndex nav {
+        position: static;
+      }
+
+      main .theIndex [id] {
+        /* On mobile, the index header is not sticky, so we just need to
+        be below the page header. */
+        scroll-margin-top: var(--verso-header-height);
+      }
+    }
+
+    main .theIndex nav ol {
+      padding: 0;
+    }
+
+    main .theIndex nav ol li {
+      display: inline-block;
+    }
+
+    main .theIndex nav ol li a {
+      /* Padding instead of margin to have a bigger click target */
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+    /* Increase the size of the touch target on phones */
+    @media screen and (max-width: 700px) {
+      main .theIndex nav ol li a {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+    }
+
+    main .theIndex nav ol li:first-child a {
+      padding-left: 0;
+    }
+
+    main .theIndex nav ol li + li:before {
+      content: "|";
+    }
+
+    main .theIndex h1,
+    main .theIndex h2,
+    main .theIndex h3,
+    main .theIndex h4,
+    main .theIndex h5,
+    main .theIndex h6 {
+      margin-top: 0;
+    }
+
+    main .theIndex ol {
+      list-style-type: none;
+    }
+
+    main .theIndex .division > ol {
+      padding-left: 0;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      overflow-wrap: break-word;
+    }
+
+   main .theIndex .division > ol > li {
+      margin-bottom: 0.5rem;
+    }
+
+    main .theIndex .division ol ol {
+      padding-left: 1rem;
+    }
+
+    main .theIndex .division {
+      break-inside: avoid;
+      counter-reset: none;
+      max-width: none;
+      width: auto;
+    }
+    </style><style>
+  .error-explanation-metadata {
+    margin-bottom: 2rem; /* Double the paragraph margin */
+  }
+
+  .error-explanation-metadatum:not(:last-child):after {
+    content: '|';
+    margin: 0 10px;
+  }
+  .error-explanation-removed-warning {
+    border: 1px solid var(--verso-warning-color);
+    border-radius: 0.5rem;
+    padding-left: var(--verso--box-padding);
+    padding-right: var(--verso--box-padding);
+  }
+  </style><style>
+.hl.lean.tactic-view {
+  white-space: collapse;
+}
+.hl.lean.tactic-view .tactic-state {
+  display: block;
+  left: 0;
+  padding: 0;
+  border: none;
+}
+.hl.lean.tactic-view .tactic-state .goal {
+  margin-top: 1em;
+  margin-bottom: 1em;
+  display: block;
+}
+.hl.lean.tactic-view .tactic-state .goal:first-child {
+  margin-top: 0.25em;
+}
+.hl.lean.tactic-view .tactic-state .goal:last-child {
+  margin-bottom: 0.25em;
+}
+
+
+</style><style>.listBullet li::marker { content: var(--bullet); font-size: 1.2em; }</style><style>
+.json {
+  font-family: var(--verso-code-font-family);
+}
+
+pre.json {
+  margin: 0.5rem .75rem;
+  padding: 0.1rem 0;
+}
+
+.json .bool, .json .null {
+  font-weight: 600;
+}
+
+.json .bool {
+  color: #107090;
+}
+
+.json .str {
+  color: #601020;
+}
+
+.json .num {
+  color: #3030c0;
+}
+
+</style><style>
+.namedocs {
+  position: relative;
+  border: solid 1px #98B2C0;
+  border-radius: .5rem;
+  padding-top: var(--verso--box-padding);
+  margin-top: var(--verso--box-vertical-margin);
+  margin-bottom: var(--verso--box-vertical-margin);
+}
+
+.namedocs .text {
+  /* Causes margins on child elements to collapse inside the element, such
+     that the margins don't extend into parent with the background color.
+     The effect is that weird borders in the definition box don't happen anymore. */
+  display: flow-root;
+  /* Add a padding. this is the same as the margin applied to the first and last child.
+     The effect is that the padding looks the same size on all sides. */
+  padding: 0 var(--verso--box-padding);
+  border-top: 1px solid #98B2C0;
+}
+
+.namedocs .text > pre {
+  overflow-x: auto;
+}
+
+.namedocs .signature {
+  font-family: var(--verso-code-font-family);
+  margin-top: 0 !important;
+  margin-left: var(--verso--box-padding) !important;
+  margin-bottom: .75rem !important;
+}
+
+.namedocs .label {
+  display: block;
+  font-size: small;
+  font-family: var(--verso-structure-font-family);
+  position: absolute;
+  top: -0.65rem;
+  left: 1rem;
+  background: #fff;
+  padding: 0 .5rem .125rem;
+  border: 1px solid #98B2C0;
+  border-radius: 1rem;
+  color: #555;
+}
+
+.namedocs .docstring-section {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.namedocs .docstring-section-label {
+  font-size: inherit;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.namedocs > .text .constructor {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  margin-top: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.namedocs > .text .constructor::before {
+  content: '| ';
+  display: block;
+  font-family: var(--verso-code-font-family);
+  font-weight: bold;
+  float: left;
+  width: 0.5rem;
+  white-space: pre;
+}
+
+.namedocs > .text .constructor .name-and-type {
+  padding-left: 0.5rem;
+  float: left;
+  margin-top: 0;
+  max-width: calc(100% - 1rem);
+}
+.namedocs > .text .constructor .docs {
+  clear: both;
+  padding-left: 1rem;
+}
+
+/* These margins work together with the padding on .text */
+.namedocs .text > :first-child {
+  margin-top: var(--verso--box-padding);
+}
+.namedocs .text > :last-child {
+  margin-bottom: var(--verso--box-padding);
+}
+
+.namedocs .methods td, .namedocs .fields td {
+  vertical-align: top;
+}
+.namedocs .inheritance {
+  vertical-align: top;
+  font-size: smaller;
+  font-family: var(--verso-structure-font-family);
+}
+.namedocs .inheritance ol {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+}
+.namedocs .inheritance ol li {
+  list-style-type: none;
+  display: inline-block;
+}
+.namedocs .inheritance ol li::after {
+  content: " > "
+}
+.namedocs .inheritance ol li:last-child::after {
+  content: "";
+}
+
+.namedocs .extends {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+
+.namedocs .extends li {
+  list-style-type: none;
+  display: inline-block;
+}
+
+.namedocs .extends li label {
+  padding-right: 1rem;
+}
+
+.namedocs .subdocs .name-and-type {
+  font-size: 1rem;
+  margin-left: 0;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0.5rem;
+}
+
+.namedocs .subdocs .docs {
+  margin-left: 1.5rem;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0.5rem;
+}
+
+.namedocs:has(input[data-parent-idx]) [data-inherited-from] {
+  transition-property: opacity, display;
+  transition-duration: 0.4s;
+  transition-behavior: allow-discrete;
+  @starting-style { opacity: 0 !important; }
+}
+
+#this-page-items .tactic-name { font-weight: bold; }
+.namedocs:has(input[data-parent-idx="0"]) [data-inherited-from="0"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="0"]:checked) [data-inherited-from="0"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="0"]:checked):has(.inheritance[data-inherited-from="0"]:hover) [data-inherited-from]:not([data-inherited-from="0"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="1"]) [data-inherited-from="1"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="1"]:checked) [data-inherited-from="1"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="1"]:checked):has(.inheritance[data-inherited-from="1"]:hover) [data-inherited-from]:not([data-inherited-from="1"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="2"]) [data-inherited-from="2"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="2"]:checked) [data-inherited-from="2"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="2"]:checked):has(.inheritance[data-inherited-from="2"]:hover) [data-inherited-from]:not([data-inherited-from="2"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="3"]) [data-inherited-from="3"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="3"]:checked) [data-inherited-from="3"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="3"]:checked):has(.inheritance[data-inherited-from="3"]:hover) [data-inherited-from]:not([data-inherited-from="3"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="4"]) [data-inherited-from="4"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="4"]:checked) [data-inherited-from="4"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="4"]:checked):has(.inheritance[data-inherited-from="4"]:hover) [data-inherited-from]:not([data-inherited-from="4"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="5"]) [data-inherited-from="5"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="5"]:checked) [data-inherited-from="5"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="5"]:checked):has(.inheritance[data-inherited-from="5"]:hover) [data-inherited-from]:not([data-inherited-from="5"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="6"]) [data-inherited-from="6"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="6"]:checked) [data-inherited-from="6"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="6"]:checked):has(.inheritance[data-inherited-from="6"]:hover) [data-inherited-from]:not([data-inherited-from="6"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="7"]) [data-inherited-from="7"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="7"]:checked) [data-inherited-from="7"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="7"]:checked):has(.inheritance[data-inherited-from="7"]:hover) [data-inherited-from]:not([data-inherited-from="7"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="8"]) [data-inherited-from="8"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="8"]:checked) [data-inherited-from="8"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="8"]:checked):has(.inheritance[data-inherited-from="8"]:hover) [data-inherited-from]:not([data-inherited-from="8"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="9"]) [data-inherited-from="9"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="9"]:checked) [data-inherited-from="9"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="9"]:checked):has(.inheritance[data-inherited-from="9"]:hover) [data-inherited-from]:not([data-inherited-from="9"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="10"]) [data-inherited-from="10"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="10"]:checked) [data-inherited-from="10"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="10"]:checked):has(.inheritance[data-inherited-from="10"]:hover) [data-inherited-from]:not([data-inherited-from="10"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="11"]) [data-inherited-from="11"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="11"]:checked) [data-inherited-from="11"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="11"]:checked):has(.inheritance[data-inherited-from="11"]:hover) [data-inherited-from]:not([data-inherited-from="11"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="12"]) [data-inherited-from="12"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="12"]:checked) [data-inherited-from="12"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="12"]:checked):has(.inheritance[data-inherited-from="12"]:hover) [data-inherited-from]:not([data-inherited-from="12"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="13"]) [data-inherited-from="13"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="13"]:checked) [data-inherited-from="13"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="13"]:checked):has(.inheritance[data-inherited-from="13"]:hover) [data-inherited-from]:not([data-inherited-from="13"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="14"]) [data-inherited-from="14"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="14"]:checked) [data-inherited-from="14"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="14"]:checked):has(.inheritance[data-inherited-from="14"]:hover) [data-inherited-from]:not([data-inherited-from="14"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="15"]) [data-inherited-from="15"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="15"]:checked) [data-inherited-from="15"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="15"]:checked):has(.inheritance[data-inherited-from="15"]:hover) [data-inherited-from]:not([data-inherited-from="15"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="16"]) [data-inherited-from="16"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="16"]:checked) [data-inherited-from="16"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="16"]:checked):has(.inheritance[data-inherited-from="16"]:hover) [data-inherited-from]:not([data-inherited-from="16"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="17"]) [data-inherited-from="17"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="17"]:checked) [data-inherited-from="17"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="17"]:checked):has(.inheritance[data-inherited-from="17"]:hover) [data-inherited-from]:not([data-inherited-from="17"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="18"]) [data-inherited-from="18"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="18"]:checked) [data-inherited-from="18"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="18"]:checked):has(.inheritance[data-inherited-from="18"]:hover) [data-inherited-from]:not([data-inherited-from="18"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="19"]) [data-inherited-from="19"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="19"]:checked) [data-inherited-from="19"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="19"]:checked):has(.inheritance[data-inherited-from="19"]:hover) [data-inherited-from]:not([data-inherited-from="19"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="20"]) [data-inherited-from="20"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="20"]:checked) [data-inherited-from="20"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="20"]:checked):has(.inheritance[data-inherited-from="20"]:hover) [data-inherited-from]:not([data-inherited-from="20"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="21"]) [data-inherited-from="21"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="21"]:checked) [data-inherited-from="21"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="21"]:checked):has(.inheritance[data-inherited-from="21"]:hover) [data-inherited-from]:not([data-inherited-from="21"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="22"]) [data-inherited-from="22"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="22"]:checked) [data-inherited-from="22"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="22"]:checked):has(.inheritance[data-inherited-from="22"]:hover) [data-inherited-from]:not([data-inherited-from="22"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="23"]) [data-inherited-from="23"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="23"]:checked) [data-inherited-from="23"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="23"]:checked):has(.inheritance[data-inherited-from="23"]:hover) [data-inherited-from]:not([data-inherited-from="23"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="24"]) [data-inherited-from="24"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="24"]:checked) [data-inherited-from="24"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="24"]:checked):has(.inheritance[data-inherited-from="24"]:hover) [data-inherited-from]:not([data-inherited-from="24"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="25"]) [data-inherited-from="25"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="25"]:checked) [data-inherited-from="25"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="25"]:checked):has(.inheritance[data-inherited-from="25"]:hover) [data-inherited-from]:not([data-inherited-from="25"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="26"]) [data-inherited-from="26"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="26"]:checked) [data-inherited-from="26"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="26"]:checked):has(.inheritance[data-inherited-from="26"]:hover) [data-inherited-from]:not([data-inherited-from="26"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="27"]) [data-inherited-from="27"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="27"]:checked) [data-inherited-from="27"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="27"]:checked):has(.inheritance[data-inherited-from="27"]:hover) [data-inherited-from]:not([data-inherited-from="27"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="28"]) [data-inherited-from="28"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="28"]:checked) [data-inherited-from="28"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="28"]:checked):has(.inheritance[data-inherited-from="28"]:hover) [data-inherited-from]:not([data-inherited-from="28"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="29"]) [data-inherited-from="29"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="29"]:checked) [data-inherited-from="29"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="29"]:checked):has(.inheritance[data-inherited-from="29"]:hover) [data-inherited-from]:not([data-inherited-from="29"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="30"]) [data-inherited-from="30"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="30"]:checked) [data-inherited-from="30"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="30"]:checked):has(.inheritance[data-inherited-from="30"]:hover) [data-inherited-from]:not([data-inherited-from="30"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="31"]) [data-inherited-from="31"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="31"]:checked) [data-inherited-from="31"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="31"]:checked):has(.inheritance[data-inherited-from="31"]:hover) [data-inherited-from]:not([data-inherited-from="31"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="32"]) [data-inherited-from="32"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="32"]:checked) [data-inherited-from="32"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="32"]:checked):has(.inheritance[data-inherited-from="32"]:hover) [data-inherited-from]:not([data-inherited-from="32"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="33"]) [data-inherited-from="33"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="33"]:checked) [data-inherited-from="33"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="33"]:checked):has(.inheritance[data-inherited-from="33"]:hover) [data-inherited-from]:not([data-inherited-from="33"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="34"]) [data-inherited-from="34"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="34"]:checked) [data-inherited-from="34"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="34"]:checked):has(.inheritance[data-inherited-from="34"]:hover) [data-inherited-from]:not([data-inherited-from="34"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="35"]) [data-inherited-from="35"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="35"]:checked) [data-inherited-from="35"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="35"]:checked):has(.inheritance[data-inherited-from="35"]:hover) [data-inherited-from]:not([data-inherited-from="35"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="36"]) [data-inherited-from="36"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="36"]:checked) [data-inherited-from="36"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="36"]:checked):has(.inheritance[data-inherited-from="36"]:hover) [data-inherited-from]:not([data-inherited-from="36"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="37"]) [data-inherited-from="37"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="37"]:checked) [data-inherited-from="37"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="37"]:checked):has(.inheritance[data-inherited-from="37"]:hover) [data-inherited-from]:not([data-inherited-from="37"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="38"]) [data-inherited-from="38"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="38"]:checked) [data-inherited-from="38"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="38"]:checked):has(.inheritance[data-inherited-from="38"]:hover) [data-inherited-from]:not([data-inherited-from="38"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="39"]) [data-inherited-from="39"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="39"]:checked) [data-inherited-from="39"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="39"]:checked):has(.inheritance[data-inherited-from="39"]:hover) [data-inherited-from]:not([data-inherited-from="39"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="40"]) [data-inherited-from="40"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="40"]:checked) [data-inherited-from="40"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="40"]:checked):has(.inheritance[data-inherited-from="40"]:hover) [data-inherited-from]:not([data-inherited-from="40"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="41"]) [data-inherited-from="41"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="41"]:checked) [data-inherited-from="41"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="41"]:checked):has(.inheritance[data-inherited-from="41"]:hover) [data-inherited-from]:not([data-inherited-from="41"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="42"]) [data-inherited-from="42"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="42"]:checked) [data-inherited-from="42"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="42"]:checked):has(.inheritance[data-inherited-from="42"]:hover) [data-inherited-from]:not([data-inherited-from="42"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="43"]) [data-inherited-from="43"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="43"]:checked) [data-inherited-from="43"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="43"]:checked):has(.inheritance[data-inherited-from="43"]:hover) [data-inherited-from]:not([data-inherited-from="43"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="44"]) [data-inherited-from="44"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="44"]:checked) [data-inherited-from="44"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="44"]:checked):has(.inheritance[data-inherited-from="44"]:hover) [data-inherited-from]:not([data-inherited-from="44"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="45"]) [data-inherited-from="45"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="45"]:checked) [data-inherited-from="45"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="45"]:checked):has(.inheritance[data-inherited-from="45"]:hover) [data-inherited-from]:not([data-inherited-from="45"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="46"]) [data-inherited-from="46"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="46"]:checked) [data-inherited-from="46"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="46"]:checked):has(.inheritance[data-inherited-from="46"]:hover) [data-inherited-from]:not([data-inherited-from="46"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="47"]) [data-inherited-from="47"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="47"]:checked) [data-inherited-from="47"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="47"]:checked):has(.inheritance[data-inherited-from="47"]:hover) [data-inherited-from]:not([data-inherited-from="47"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="48"]) [data-inherited-from="48"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="48"]:checked) [data-inherited-from="48"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="48"]:checked):has(.inheritance[data-inherited-from="48"]:hover) [data-inherited-from]:not([data-inherited-from="48"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="49"]) [data-inherited-from="49"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="49"]:checked) [data-inherited-from="49"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="49"]:checked):has(.inheritance[data-inherited-from="49"]:hover) [data-inherited-from]:not([data-inherited-from="49"]) {
+  opacity: 0.5;
+}
+</style><style>
+.executable a {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+.executable a:hover {
+  text-decoration: currentcolor underline solid;
+}
+</style><style>.keyword-of .kw {
+  font-weight: 500;
+}
+.keyword-of .hover-info {
+  display: none;
+}
+.keyword-of .kw:hover {
+  background-color: #eee;
+  border-radius: 2px;
+}
+</style><style>
+.export-format {
+  font-family: var(--verso-code-font-family);
+}
+
+figure.export-format {
+  margin: 1rem 0;
+}
+
+figure.export-format > figcaption {
+  font-family: var(--verso-structure-font-family);
+  font-weight: 600;
+  margin: 0 .75rem;
+  text-align: left;
+}
+
+pre.export-format {
+  margin: 0.25rem .75rem 0.5rem;
+  padding: 0.1rem 0;
+}
+
+.export-format .key, code.export-format.key {
+  color: #601020;
+}
+
+.export-format .lit {
+  color: #107040;
+}
+
+
+.export-format {
+  --export-format-type-color: #3030c0;
+}
+
+.export-format .type {
+  color: var(--export-format-type-color);
+  font-weight: 600;
+}
+
+/* Linked type names look exactly like unlinked ones, apart from the underline, in every link state. */
+.export-format .type a,
+.export-format .type a:link,
+.export-format .type a:visited,
+.export-format .type a:active,
+.export-format .type a:focus {
+  color: var(--export-format-type-color);
+  font: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--export-format-type-color);
+}
+
+.export-format .type a:hover {
+  text-decoration-style: solid;
+}
+
+.export-format .alt, .export-format .angle {
+  font-weight: 600;
+}
+</style><style>#toc .split-toc > ol .syntax .keyword { font-family: var(--verso-code-font-family); font-weight: 600; }</style><style>.example {
+  border: 1px solid #98B2C0;
+  border-radius: 0.5rem;
+  margin-bottom: var(--verso--box-vertical-margin);
+  margin-top: var(--verso--box-vertical-margin);
+}
+/* 1400 px is the cutoff for when the margin notes move out of the margin and into floated elements. */
+@media screen and (700px < width <= 1400px) {
+  .example {
+    clear: both; /* Don't overlap margin notes with examples */
+  }
+}
+.example .description::before {
+  content: "Example: ";
+}
+.example .description {
+  font-style: italic;
+  font-family: var(--verso-structure-font-family);
+  padding: var(--verso--box-padding);
+}
+.example[open] .description {
+  margin-bottom: 0;
+}
+.example-content {
+  padding: 0 var(--verso--box-padding) var(--verso--box-padding);
+  position: relative;
+}
+.example-content > :first-child {
+  margin-top: 0;
+}
+.example-content p:last-child {
+  margin-bottom:0;
+}
+.example .hl.lean.block {
+  overflow-x: auto;
+}
+.live-link {
+  font-family: var(--verso-structure-font-family);
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  padding: 0.5rem;
+  border-top: 1px solid #98B2C0;
+  border-left: 1px solid #98B2C0;
+  border-top-left-radius: 0.5rem;
+  display: none; /* default to not showing */
+}
+.live-link a {
+  text-decoration: none;
+  color: var(--lean-blue);
+}
+</style><style>
+.toml {
+  font-family: var(--verso-code-font-family);
+}
+
+pre.toml {
+  margin: 0.5rem .75rem;
+  padding: 0.1rem 0;
+}
+
+.toml .bool, .toml .table-header {
+    font-weight: 600;
+}
+
+.toml .table-header .key {
+    color: #3030c0;
+}
+
+.toml .bool {
+    color: #107090;
+}
+
+.toml .string {
+    color: #0a5020;
+}
+
+.toml a, .toml a:link {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted #a2a2a2;
+}
+
+.toml a:hover {
+    border-bottom-style: solid;
+}
+</style><style>
+.syntax-error {
+  white-space: normal;
+}
+.syntax-error::before {
+  counter-reset: linenumber;
+}
+.syntax-error > .line {
+  display: block;
+  white-space: pre;
+  counter-increment: linenumber;
+  font-family: var(--verso-code-font-family);
+}
+.syntax-error > .line::before {
+  -webkit-user-select: none;
+  display: inline-block;
+  content: counter(linenumber);
+  border-right: 1px solid #ddd;
+  width: 2em;
+  padding-right: 0.25em;
+  margin-right: 0.25em;
+  font-family: var(--verso-code-font-family);
+  text-align: right;
+}
+
+:is(.syntax-error > .line):has(.parse-message)::before {
+  color: var(--verso-message-error-color);
+  font-weight: bold;
+}
+
+.syntax-error .parse-message > code.hover-info {
+  display:none;
+}
+
+.syntax-error .parse-message {
+  white-space: pre;
+  text-decoration-skip-ink: none;
+  color: var(--verso-message-error-color);
+  font-weight: 600;
+}
+</style><style>.grammar .keyword {
+  font-weight: 500 !important;
+}
+
+.grammar {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.grammar .comment {
+  font-style: italic;
+  font-family: var(--verso-text-font-family);
+  /* TODO add background and text colors to Verso theme, then compute a background here */
+  background-color: #fafafa;
+  border: 1px solid #f0f0f0;
+}
+
+.grammar .local-name {
+  font-family: var(--verso-code-font-family);
+  font-style: italic;
+}
+
+.grammar .nonterminal {
+  font-style: italic;
+}
+.grammar .nonterminal > .hover-info, .grammar .from-nonterminal > .hover-info, .grammar .local-name > .hover-info {
+  display: none;
+}
+.grammar .active {
+  background-color: #eee;
+  border-radius: 2px;
+}
+.grammar a {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+</style><style>
+span.TODO {
+  border: 3px solid red;
+  display: inline;
+  position: relative;
+  float: right;
+  clear: right;
+  margin-top: 1rem;
+  width: 15vw;
+  margin-right: -17vw;
+  color: red;
+  font-size: large;
+  font-weight: bold;
+}
+</style><style>
+.namedocs .title {
+  font-family: var(--verso-structure-font-family);
+  font-size: 1.1rem;
+  margin-top: 0;
+  margin-left: 1rem;
+  margin-right: 1.5rem;
+  margin-bottom: 0.75rem;
+  display: inline-block;
+}
+</style><style>
+.lake-opt a {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+.lake-opt a:hover {
+  text-decoration: currentcolor underline solid;
+}
+</style><style>
+.env-var a {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+.env-var a:hover {
+  text-decoration: currentcolor underline solid;
+}
+
+</style><style>
+a.lake-command {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+a.lake-command:hover {
+  text-decoration: currentcolor underline solid;
+}
+
+</style><style>
+.example-file {
+  white-space: normal;
+  font-family: var(--verso-structure-font-family);
+  margin: 1rem;
+  width: fit-content;
+  border: 1px solid #ddd;
+  padding: 0.5rem;
+
+  /* These are necessary for the container to behave nicely on mobile */
+  overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.example-file::before {
+  counter-reset: linenumber;
+}
+.example-file > .line {
+  display: block;
+  white-space: pre;
+  counter-increment: linenumber;
+  font-family: var(--verso-code-font-family);
+}
+.example-file > .line::before {
+  -webkit-user-select: none;
+  display: inline-block;
+  content: counter(linenumber);
+  border-right: 1px solid #ddd;
+  width: 2em;
+  padding-right: 0.25em;
+  margin-right: 0.25em;
+  font-family: var(--verso-code-font-family);
+  text-align: right;
+}
+.example-file > .line::after {
+  -webkit-user-select: none;
+  display: inline-block;
+  content: "⏎";
+  opacity: 0;
+}
+.example-file > .line:hover::after {
+  opacity: 1;
+}
+.example-file > .line:hover, .example-file > .line:hover::before {
+  background-color: #eee;
+}
+.example-file > .empty {
+  display: block;
+  white-space: pre;
+  font-family: var(--verso-code-font-family);
+  font-style: italic;
+}
+.example-file > .empty::before {
+  -webkit-user-select: none;
+  display: inline-block;
+  content: "";
+  border-right: 1px solid #ddd;
+  width: 2em;
+  padding-right: 0.25em;
+  margin-right: 0.25em;
+  font-family: var(--verso-code-font-family);
+  text-align: right;
+}
+</style><style>.namedocs .label a { color: inherit; }</style><style>
+dl.toml-table-field-spec {
+}
+</style><style>
+.toml-field a {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+.toml-field a:hover {
+  text-decoration: currentcolor underline solid;
+}
+</style><style>.error-explanation-short-name { hyphenate-character: ''; }</style><style>
+.diagram svg text[font-family="text"] {
+  font-family: var(--verso-text-font-family);
+}
+.diagram svg text[font-family="monospace"] {
+  font-family: var(--verso-code-font-family);
+}
+</style><style>.plain-keyword {
+  font-weight: 500;
+}
+</style><style>
+table.tabular {
+  margin: auto;
+  border-spacing: 1rem;
+}
+table.tabular.left-align {
+  margin-right: auto;
+  margin-left: 0;
+}
+table.tabular.center-align {
+  margin: auto;
+}
+table.tabular.right-align {
+  margin-left auto;
+  margin-right: 0;
+}
+table.tabular td, table.tabular th {
+  text-align: left;
+  vertical-align: top;
+}
+table.tabular td > p:first-child, table.tabular th > p:first-child {
+  margin-top: 0;
+}
+table.tabular td > p:last-child, table.tabular th > p:first-child {
+  margin-bottom: 0;
+}
+</style><style>
+.section-note .note {
+  position: relative;
+  padding: 0.5rem;
+  border: 1px solid #98B2C0;
+  border-radius: 0.5rem;
+  margin-bottom: var(--verso--box-vertical-margin);
+  padding: 0 var(--verso--box-padding) var(--verso--box-padding);
+}
+
+.section-note .note > h1 {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.section-note .note > :first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* Wide viewport */
+@media screen and (min-width: 1400px) {
+  .section-note .note {
+    float: right;
+    clear: right;
+    margin-right: -16rem;
+    width: 13rem;
+  }
+}
+
+/* Very wide viewport */
+@media screen and (min-width: 1600px) {
+  .section-note .note {
+    margin-right: -19vw;
+    width: 15vw;
+  }
+}
+
+/* Medium viewport */
+@media screen and (700px < width <= 1400px) {
+  .section-note .note {
+    float: right;
+    clear: right;
+    width: calc(50% - 2rem);
+    min-width: 12rem;
+    margin: 1rem 0;
+    margin-left: 10%;
+  }
+}
+
+/* Narrow viewport (e.g. phone) */
+@media screen and (width <= 700px) {
+  .section-note .note {
+    float: left;
+    clear: left;
+    width: calc(100% - 2rem);
+    margin: 1rem 0;
+  }
+}
+
+</style><style>
+a.export-type {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+a.export-type:hover {
+  text-decoration: currentcolor underline solid;
+}
+</style><style>
+a.technical-term {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+a.technical-term:hover {
+  text-decoration: currentcolor underline solid;
+}
+/* Highlight the clicked term */
+.def-technical-term:target {
+  background-color: var(--verso-selected-color);
+  outline: auto;
+}
+</style><style>
+.c .type { font-weight: 600; }
+.c .kw { font-weight: 600; }
+.c .comment { font-style: italic; }
+</style><style>
+.namedocs.warn { border-color: #cc3333; }
+.namedocs.warn > .label { border-color: #cc3333; color: #a02020; }
+.namedocs.warn > .text { border-top: none; }
+</style><script>window.versoLoadDocData = () => (fetch("-verso-docs.json").then((resp) => resp.json()));
+window.onload = async () => {
+    /**
+     * @param {Element} tactic
+     * @returns {HTMLInputElement | null}
+     */
+    function tacticToggle(tactic) {
+        const toggle = tactic.querySelector(":scope > input.tactic-toggle");
+        return toggle instanceof HTMLInputElement ? toggle : null;
+    }
+
+    // Don't show hovers inside of closed tactic states
+    /** @param {Element} elem */
+    function blockedByTactic(elem) {
+        let parent = elem.parentElement;
+        while (parent) {
+            if (parent.classList.contains("tactic")) {
+                const toggle = tacticToggle(parent);
+                if (toggle) {
+                    return !toggle.checked;
+                }
+            }
+            parent = parent.parentElement;
+        }
+        return false;
+    }
+
+    // The innermost element under the pointer, used to show only the most specific hover
+    /** @type {Element | null} */
+    let hoverTarget = null;
+    document.addEventListener(
+        "mouseover",
+        (e) => {
+            hoverTarget = e.target instanceof Element ? e.target : null;
+        },
+        true,
+    );
+
+    // Visible tippy references; a tooltip is blocked while an unrelated one is visible
+    /** @type {Set<HTMLElement>} */
+    const visibleTippies = new Set();
+    /** @param {Element} elem */
+    function blockedByTippy(elem) {
+        for (const ref of visibleTippies) {
+            if (!ref.contains(elem) && !elem.contains(ref)) return true;
+        }
+        return false;
+    }
+
+    // Whether the element's tooltip would have content to show. Content nested in a
+    // collapsed tactic region is covered by the region's proof-state tooltip, whether or
+    // not a tippy instance is currently attached to it.
+    /** @param {HTMLElement} el */
+    function showsContent(el) {
+        if (!el._tippy) return false;
+        if (el.classList.contains("tactic")) {
+            const toggle = tacticToggle(el);
+            return !!toggle && !toggle.checked;
+        }
+        return (
+            (!!el.querySelector(".hover-info") || "versoHover" in el.dataset) &&
+            !blockedByTactic(el)
+        );
+    }
+
+    // The nearest enclosing element whose tooltip has content
+    /**
+     * @param {Element | null} el
+     * @returns {HTMLElement | null}
+     */
+    function innermostShowable(el) {
+        while (el) {
+            if (el instanceof HTMLElement && showsContent(el)) return el;
+            el = el.parentElement;
+        }
+        return null;
+    }
+
+    // Binding highlights via event delegation with cached lookups
+    /** @type {Map<string, Element[]>} */
+    const bindingCache = new Map(); // context+binding -> [token elements]
+    /** @type {Element[]} */
+    let highlightedTokens = [];
+    /**
+     * @param {string | undefined} context
+     * @param {string} binding
+     */
+    function getBindingTokens(context, binding) {
+        const key = `${context}\0${binding}`;
+        let tokens = bindingCache.get(key);
+        if (!tokens) {
+            tokens = [];
+            for (const example of document.querySelectorAll(".hl.lean")) {
+                if (example instanceof HTMLElement && example.dataset["leanContext"] === context) {
+                    for (const tok of example.querySelectorAll(
+                        `.token[data-binding="${CSS.escape(binding)}"]`,
+                    )) {
+                        tokens.push(tok);
+                    }
+                }
+            }
+            bindingCache.set(key, tokens);
+        }
+        return tokens;
+    }
+    /**
+     * @param {Event} event
+     * @returns {HTMLElement | null}
+     */
+    function eventToken(event) {
+        const token = event.target instanceof Element ? event.target.closest(".token") : null;
+        return token instanceof HTMLElement ? token : null;
+    }
+    for (const container of document.querySelectorAll(".hl.lean")) {
+        if (!(container instanceof HTMLElement)) continue;
+        container.addEventListener("mouseover", (event) => {
+            const c = eventToken(event);
+            const binding = c?.dataset["binding"];
+            if (!c || !binding || !container.contains(c)) return;
+            if (blockedByTactic(c)) return;
+            const tokens = getBindingTokens(container.dataset["leanContext"], binding);
+            for (const tok of tokens) {
+                tok.classList.add("binding-hl");
+            }
+            highlightedTokens = tokens;
+        });
+        container.addEventListener("mouseout", (event) => {
+            const c = eventToken(event);
+            if (!c || !container.contains(c)) return;
+            for (const tok of highlightedTokens) {
+                tok.classList.remove("binding-hl");
+            }
+            highlightedTokens = [];
+        });
+    }
+    // Add hovers
+    const versoDocData = await window.versoLoadDocData();
+
+    /** @param {Element} element */
+    function hideParentTooltips(element) {
+        let parent = element.parentElement;
+        while (parent) {
+            const tippyInstance = parent._tippy;
+            if (tippyInstance) {
+                tippyInstance.hide();
+            }
+            parent = parent.parentElement;
+        }
+    }
+
+    /** @param {Element} element */
+    function hideDescendantTooltips(element) {
+        for (const ref of visibleTippies) {
+            if (ref !== element && element.contains(ref)) {
+                ref._tippy?.hide();
+            }
+        }
+    }
+
+    // Renders the documentation for a hover ID from the doc table
+    /** @param {string} hoverId */
+    function docHoverContent(hoverId) {
+        const info = document.createElement("span");
+        info.className = "hover-info";
+        info.style.display = "block";
+        const data = versoDocData[hoverId];
+        if (data) {
+            /* Verso generated the HTML from the Markdown at site build time. */
+            const parsed = new DOMParser().parseFromString(data, "text/html");
+            info.append(...parsed.body.childNodes);
+            if (typeof versoRenderMath === "function") versoRenderMath(info);
+        } else {
+            info.textContent = `Failed to load doc ID: ${hoverId}`;
+        }
+        return info;
+    }
+
+    /** @type {TippyProps} */
+    const defaultTippyProps = {
+        /* theme: "lean", */
+        maxWidth: "none",
+        appendTo: () => document.body,
+        interactive: true,
+        delay: [100, null],
+        /* ignoreAttributes: true, */
+        followCursor: "initial",
+        onShow(inst) {
+            const ref = inst.reference;
+            if (ref.className === "tactic") {
+                const toggle = tacticToggle(ref);
+                if (toggle && toggle.checked) {
+                    return false;
+                }
+            } else if (ref.querySelector(".hover-info") || "versoHover" in ref.dataset) {
+                if (blockedByTactic(ref)) {
+                    return false;
+                }
+            } else {
+                // Nothing to show here!
+                return false;
+            }
+            // Show only the most specific hover under the pointer
+            if (
+                hoverTarget &&
+                ref.contains(hoverTarget) &&
+                innermostShowable(hoverTarget) !== ref
+            ) {
+                return false;
+            }
+            hideParentTooltips(ref);
+            hideDescendantTooltips(ref);
+            return !blockedByTippy(ref);
+        },
+        onShown(inst) {
+            visibleTippies.add(inst.reference);
+        },
+        onHidden(inst) {
+            visibleTippies.delete(inst.reference);
+        },
+        content(tgt) {
+            const content = document.createElement("span");
+            if (tgt.className === "tactic") {
+                const state = tgt.querySelector(":scope > .tactic-state")?.cloneNode(true);
+                if (state instanceof HTMLElement) {
+                    state.style.display = "block";
+                    content.appendChild(state);
+                }
+                content.style.display = "block";
+                content.className = "hl lean popup";
+            } else {
+                content.className = "hl lean";
+                content.style.display = "block";
+                content.style.maxHeight = "300px";
+                content.style.overflowY = "auto";
+                content.style.overflowX = "hidden";
+                // Messages come from the inline hover-info; documentation comes from the doc
+                // table. An element with both (a message span sharing a documented token's
+                // extent) shows both in one tooltip.
+                const hoverId = tgt.dataset["versoHover"];
+                const hoverInfo = tgt.querySelector(".hover-info");
+                if (hoverInfo) {
+                    content.appendChild(hoverInfo.cloneNode(true));
+                }
+                if (hoverId) {
+                    content.appendChild(docHoverContent(hoverId));
+                }
+                if (hoverInfo && hoverId) {
+                    content.classList.add("mixed");
+                }
+                const extraLinks =
+                    tgt.dataset["versoLinks"] || tgt.parentElement?.dataset["versoLinks"];
+                if (extraLinks) {
+                    try {
+                        /** @type {{href: string, long: string, short: string}[]} */
+                        const extras = JSON.parse(extraLinks);
+                        const links = document.createElement("ul");
+                        links.className = "extra-doc-links";
+                        extras.forEach((l) => {
+                            const li = document.createElement("li");
+                            const a = document.createElement("a");
+                            a.href = l.href;
+                            a.title = l.long;
+                            a.textContent = l.short;
+                            li.appendChild(a);
+                            links.appendChild(li);
+                        });
+                        content.appendChild(links);
+                    } catch (error) {
+                        console.error(error);
+                    }
+                }
+            }
+            return content;
+        },
+    };
+
+    document
+        .querySelectorAll(
+            ".hl.lean .const.token, .hl.lean .keyword.token, .hl.lean .literal.token, .hl.lean .option.token, .hl.lean .var.token, .hl.lean .typed.token, .hl.lean .level-var, .hl.lean .level-const, .hl.lean .level-op, .hl.lean .sort",
+        )
+        .forEach((element) => {
+            element.setAttribute("data-tippy-theme", "lean");
+        });
+    document.querySelectorAll(".hl.lean .has-info.warning").forEach((element) => {
+        element.setAttribute("data-tippy-theme", "warning message");
+    });
+    document.querySelectorAll(".hl.lean .has-info.information").forEach((element) => {
+        element.setAttribute("data-tippy-theme", "info message");
+    });
+    document.querySelectorAll(".hl.lean .has-info.error").forEach((element) => {
+        element.setAttribute("data-tippy-theme", "error message");
+    });
+    document.querySelectorAll(".hl.lean .tactic").forEach((element) => {
+        element.setAttribute("data-tippy-theme", "tactic");
+    });
+    // Skip tokens inside closed tactics — they interfere with tactic tippys
+    /** @type {Set<Element>} */
+    const closedTactics = new Set();
+    document.querySelectorAll(".hl.lean .tactic").forEach((tactic) => {
+        const toggle = tacticToggle(tactic);
+        if (toggle && !toggle.checked) closedTactics.add(tactic);
+    });
+    /** @param {Element} el */
+    function isInsideClosedTactic(el) {
+        const tactic = el.closest(".tactic");
+        return tactic !== null && tactic !== el && closedTactics.has(tactic);
+    }
+
+    const tokenSelector =
+        ".hl.lean .const.token, .hl.lean .keyword.token, .hl.lean .literal.token, .hl.lean .option.token, .hl.lean .var.token, .hl.lean .typed.token, .hl.lean .has-info, .hl.lean .tactic, .hl.lean .level-var, .hl.lean .level-const, .hl.lean .level-op, .hl.lean .sort";
+    tippy(
+        Array.from(document.querySelectorAll(tokenSelector)).filter(
+            (el) => !isInsideClosedTactic(el),
+        ),
+        defaultTippyProps,
+    );
+
+    // Create/destroy token tippys when tactic checkbox toggles
+    const tacticTippySelector =
+        ".const.token, .keyword.token, .literal.token, .option.token, .var.token, .typed.token, .has-info, .level-var, .level-const, .level-op, .sort";
+    document.querySelectorAll(".hl.lean .tactic").forEach((tactic) => {
+        const toggle = tacticToggle(tactic);
+        if (toggle)
+            toggle.addEventListener("change", () => {
+                if (toggle.checked) {
+                    closedTactics.delete(tactic);
+                    tactic.querySelectorAll(tacticTippySelector).forEach((el) => {
+                        if (!el._tippy) {
+                            tippy(el, defaultTippyProps);
+                        }
+                    });
+                } else {
+                    closedTactics.add(tactic);
+                    tactic.querySelectorAll(tacticTippySelector).forEach((el) => {
+                        if (el._tippy) el._tippy.destroy();
+                    });
+                }
+                // The toggle changes which element's tooltip belongs to the pointer's position,
+                // but the pointer stays put, so no hover event announces the change. Show the
+                // right tooltip once the click that flipped the toggle has hidden the old one.
+                setTimeout(() => {
+                    if (hoverTarget && hoverTarget.isConnected) {
+                        const showable = innermostShowable(hoverTarget);
+                        if (showable && showable._tippy) showable._tippy.show();
+                    }
+                }, 0);
+            });
+    });
+};
+</script><script>(() => {
+    const setupHover = () => {
+        document.querySelectorAll(".marginalia-reference").forEach((reference) => {
+            const noteId = reference.querySelector("[aria-details]")?.getAttribute("aria-details");
+            const note = noteId ? document.getElementById(noteId) : null;
+            if (!note) return;
+
+            const highlight = () => {
+                reference.classList.add("marginalia-highlight");
+                note.classList.add("marginalia-highlight");
+            };
+            const unhighlight = () => {
+                reference.classList.remove("marginalia-highlight");
+                note.classList.remove("marginalia-highlight");
+            };
+            reference.addEventListener("pointerenter", highlight);
+            reference.addEventListener("pointerleave", unhighlight);
+            note.addEventListener("pointerenter", highlight);
+            note.addEventListener("pointerleave", unhighlight);
+        });
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupHover, { once: true });
+    } else {
+        setupHover();
+    }
+
+    const mobile = matchMedia("(width <= 700px)");
+    mobile.addEventListener("change", (event) => {
+        if (!event.matches) {
+            document.querySelectorAll(".marginalia-note:popover-open").forEach((note) => {
+                if (note instanceof HTMLElement) note.hidePopover();
+            });
+        }
+    });
+})();
+</script><script>function openDetailsForHashTarget() {
+  // Get the current hash from the URL
+  const hash = window.location.hash;
+
+  // Exit early if no hash is present
+  if (!hash) return;
+
+  // Remove the # to get the actual ID
+  const targetId = hash.substring(1);
+
+  // Find the target element
+  const targetElement = document.getElementById(targetId);
+
+  // Exit if target element doesn't exist
+  if (!targetElement) return;
+
+  // Find the closest details element that contains the target
+  const detailsElement = targetElement.closest('details');
+
+  // If the target is inside a details element, open it
+  if (detailsElement) {
+    detailsElement.open = true;
+  }
+}
+
+function liveLinkUrlOfCodez(codez) {
+  if (window.metadata !== undefined && window.metadata.stable) {
+    return "https://live.lean-lang.org/#project=mathlib-stable&codez=" + codez;
+  }
+  if (window.metadata !== undefined && window.metadata.latest) {
+    return "https://live.lean-lang.org/#codez=" + codez;
+  }
+  return undefined;
+}
+
+function maybeShowLiveLinks() {
+  if (liveLinkUrlOfCodez('') !== undefined) {
+    const style = document.createElement('style');
+    style.textContent = `.live-link { display: initial !important; }`;
+    document.head.appendChild(style);
+  }
+}
+
+function openLiveLink(codez) {
+  const url = liveLinkUrlOfCodez(codez);
+  if (url !== undefined) {
+    window.open(url, '_blank')
+  }
+  else {
+    // This case shouldn't be possible, because maybeShowLiveLinks returns undefined,
+    // then maybeShowLiveLinks wouldn't have ever shown the links in the first place.
+    // Just in case, throw up a dialog.
+    alert("Don't know which version of live to use. Please report this at https://github.com/leanprover/reference-manual/issues");
+  }
+}
+
+function pageInit() {
+  openDetailsForHashTarget();
+  maybeShowLiveLinks();
+}
+
+// Run the function when the page loads
+document.addEventListener('DOMContentLoaded', pageInit);
+
+// Also run when the hash changes (for single-page applications)
+window.addEventListener('hashchange', pageInit);
+
+// Run immediately in case the script loads after DOMContentLoaded
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', pageInit);
+} else {
+  pageInit();
+}
+</script><script>
+window.addEventListener("load", () => {
+  const innerProps = {
+    onShow(inst) { console.log(inst); },
+    onHide(inst) { console.log(inst); },
+    content(tgt) {
+      const content = document.createElement("span");
+      const state = tgt.querySelector(".hover-info").cloneNode(true);
+      state.style.display = "block";
+      content.appendChild(state);
+      /* Render docstrings - TODO server-side */
+      if ('undefined' !== typeof marked) {
+          for (const d of content.querySelectorAll("code.docstring, pre.docstring")) {
+              const str = d.innerText;
+              const html = marked.parse(str);
+              const rendered = document.createElement("div");
+              rendered.classList.add("docstring");
+              rendered.innerHTML = html;
+              d.parentNode.replaceChild(rendered, d);
+          }
+      }
+      content.style.display = "block";
+      content.className = "hl lean popup";
+      return content;
+    }
+  };
+  const outerProps = {
+    allowHtml: true,
+    theme: "lean",
+    placement: 'bottom-start',
+    maxWidth: "none",
+    delay: 100,
+    moveTransition: 'transform 0.2s ease-out',
+    onTrigger(inst, event) {
+      const ref = event.currentTarget;
+      const block = ref.closest('.hl.lean');
+      block.querySelectorAll('.active').forEach((i) => i.classList.remove('active'));
+      ref.classList.add("active");
+    },
+    onUntrigger(inst, event) {
+      const ref = event.currentTarget;
+      const block = ref.closest('.hl.lean');
+      block.querySelectorAll('.active').forEach((i) => i.classList.remove('active'));
+    }
+  };
+  tippy.createSingleton(tippy('pre.grammar.hl.lean .nonterminal.documented, pre.grammar.hl.lean .from-nonterminal.documented, pre.grammar.hl.lean .local-name.documented', innerProps), outerProps);
+});
+</script><script>
+window.addEventListener('DOMContentLoaded', () => {
+  const tabLists = document.querySelectorAll('.error-example-tab-list')
+  tabLists.forEach(tabList => {
+    const tabs = tabList.querySelectorAll(':scope > [role="tab"]')
+
+    const setActiveTab = (e) => {
+      for (const tab of tabs) {
+        const controllee = document.getElementById(tab.getAttribute('aria-controls'))
+        if (tab === e.target) {
+          tab.setAttribute('aria-selected', true)
+          controllee.classList.remove('error-example-tabpanel-hidden')
+        } else {
+          tab.setAttribute('aria-selected', false)
+          controllee.classList.add('error-example-tabpanel-hidden')
+        }
+      }
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', setActiveTab)
+    })
+
+    let focusedIdx = 0
+    tabList.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        tabs[focusedIdx].setAttribute('tabindex', -1)
+        focusedIdx =
+          e.key === 'ArrowRight'
+          ? (focusedIdx + 1) % tabs.length
+          : (focusedIdx - 1 + tabs.length) % tabs.length
+        tabs[focusedIdx].setAttribute('tabindex', 0)
+        tabs[focusedIdx].focus()
+      }
+    })
+  })
+})
+  </script><script>
+window.addEventListener("load", () => {
+  tippy('.keyword-of.hl.lean', {
+    allowHtml: true,
+    /* DEBUG -- remove the space: * /
+    onHide(any) { return false; },
+    trigger: "click",
+    // */
+    maxWidth: "none",
+
+    theme: "lean",
+    placement: 'bottom-start',
+    content (tgt) {
+      const content = document.createElement("span");
+      const state = tgt.querySelector(".hover-info").cloneNode(true);
+      state.style.display = "block";
+      content.appendChild(state);
+      /* Render docstrings - TODO server-side */
+      if ('undefined' !== typeof marked) {
+          for (const d of content.querySelectorAll("code.docstring, pre.docstring")) {
+              const str = d.innerText;
+              const html = marked.parse(str);
+              const rendered = document.createElement("div");
+              rendered.classList.add("docstring");
+              rendered.innerHTML = html;
+              d.parentNode.replaceChild(rendered, d);
+          }
+      }
+      content.style.display = "block";
+      content.className = "hl lean popup";
+      return content;
+    }
+  });
+});
+</script><script defer="defer" data-domain="www.leanprover.cn" src="https://plausible.io/js/script.outbound-links.js"></script><script src="static/metadata.js"></script><script src="static/print.js"></script><link rel="stylesheet" href="static/colors.css"/><link rel="stylesheet" href="static/theme.css"/><link rel="stylesheet" href="static/print.css"/><link rel="stylesheet" href="static/fonts/source-serif/source-serif-text.css"/><link rel="stylesheet" href="static/fonts/source-code-pro/source-code-pro.css"/><link rel="stylesheet" href="static/fonts/source-sans/source-sans-3.css"/><link rel="stylesheet" href="static/fonts/noto-sans-mono/noto-sans-mono.css"/></head><body><header><div class="header-logo-wrapper"><a href id="logo"><img src="static/lean_logo.svg"/></a></div><div class="header-title-wrapper"><a href class="header-title"><h1>Lean 语言参考手册</h1></a></div></header><label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc"><div class="toc-backdrop"></div><nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href class="toc-title"><h1>Lean 语言参考手册</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot"/></label><span class>目录</span></div><table><tr class="numbered"><td class="num">1.</td><td><a href="Introduction/#introduction">简介</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="Elaboration and Compilation/#elaboration-and-compilation">详译与编译</a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="Interacting-with-Lean/#interaction">与 Lean 交互</a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="The Type System/#type-system">类型系统</a></td></tr><tr class="numbered"><td class="num">5.</td><td><a href="Source Files and Modules/#files">源文件与模块</a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="Namespaces and Sections/#namespaces-sections">命名空间与区段</a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="Definitions/#definitions">定义</a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="Axioms/#axioms">公理</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="Attributes/#attributes">属性</a></td></tr><tr class="numbered"><td class="num">10.</td><td><a href="Type-Classes/#type-classes">类型类</a></td></tr><tr class="numbered"><td class="num">11.</td><td><a href="Coercions/#coercions">强制转换</a></td></tr><tr class="numbered"><td class="num">12.</td><td><a href="Run-Time-Code/#runtime">运行时代码</a></td></tr><tr class="numbered"><td class="num">13.</td><td><a href="Terms/#terms">项</a></td></tr><tr class="numbered"><td class="num">14.</td><td><a href="Tactic-Proofs/#tactics">策略证明</a></td></tr><tr class="numbered"><td class="num">15.</td><td><a href="The-Simplifier/#the-simplifier">简化器</a></td></tr><tr class="numbered"><td class="num">16.</td><td><a href="The--grind--tactic/#grind-tactic"><code>grind</code> 策略</a></td></tr><tr class="numbered"><td class="num">17.</td><td><a href="The--vcgen--tactic/#vcgen-tactic"><code>vcgen</code> 策略</a></td></tr><tr class="numbered"><td class="num">18.</td><td><a href="The--mvcgen--tactic/#mvcgen-tactic"><code>mvcgen</code> 策略</a></td></tr><tr class="numbered"><td class="num">19.</td><td><a href="Functors___-Monads-and--do--Notation/#monads-and-do">函子、单子与 <code>do</code> 记法</a></td></tr><tr class="numbered"><td class="num">20.</td><td><a href="Basic-Propositions/#basic-props">基本命题</a></td></tr><tr class="numbered"><td class="num">21.</td><td><a href="Basic-Types/#basic-types">基本类型</a></td></tr><tr class="numbered"><td class="num">22.</td><td><a href="IO/#io">IO</a></td></tr><tr class="numbered"><td class="num">23.</td><td><a href="Iterators/#iterators">迭代器</a></td></tr><tr class="numbered"><td class="num">24.</td><td><a href="Lean-as-a-Library/#lean-as-a-library">用作库的 Lean</a></td></tr><tr class="numbered"><td class="num">25.</td><td><a href="Notations-and-Macros/#language-extension">记法与宏</a></td></tr><tr class="numbered"><td class="num">26.</td><td><a href="Build-Tools-and-Distribution/#build-tools-and-distribution">构建工具与发行</a></td></tr><tr class="numbered"><td class="num">27.</td><td><a href="Linters-and-Code-Quality/#linters">代码检查器与代码质量</a></td></tr><tr class="numbered"><td class="num">28.</td><td><a href="External-Kernels/#external-kernels">外部内核</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="ValidatingProofs/#validating-proofs">验证 Lean 证明</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="Error-Explanations/#Lean-__________________--Error-Explanations">错误说明</a></td></tr><tr class="current unnumbered"><td class="num"></td><td><a href="releases/#release-notes">发行说明</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="platforms/#platforms">支持的平台</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="the-index/#index">索引</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="--verso-manual-toc-release-notes" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-release-notes" checked="checked"/></label><span class="unnumbered"></span><span class><a href="releases/#release-notes">发行说明</a></span></div><table><tr class="current unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#release-v4___37___0">Lean 4.37.0-rc2 (2026-12-02)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.36.0/#release-v4___36___0">Lean 4.36.0 (2026-11-16)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.35.0/#release-v4___35___0">Lean 4.35.0 (2026-10-12)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.34.1/#release-v4___34___1">Lean 4.34.1 (2026-09-24)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.34.0/#release-v4___34___0">Lean 4.34.0 (2026-09-14)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.33.1/#release-v4___33___1">Lean 4.33.1 (2026-08-21)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.33.0/#release-v4___33___0">Lean4.33.0 (2026-08-10)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.32.2/#release-v4___32___2">Lean4.32.2 (2026-07-28)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.32.1/#release-v4___32___1">Lean4.32.1 (2026-07-22)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.32.0/#release-v4___32___0">Lean4.32.0 (2026-07-13)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.31.0/#release-v4___31___0">Lean4.31.0 (2026-06-13)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.30.0/#release-v4___30___0">Lean4.30.0 (2026-05-26)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.29.1/#release-v4___29___1">Lean4.29.1 (2026-04-14)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.29.0/#release-v4___29___0">Lean4.29.0 (2026-03-27)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.28.1/#release-v4___28___1">Lean4.28.1 (2026-04-14)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.28.0/#release-v4___28___0">Lean4.28.0 (2026-02-17)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.27.0/#release-v4___27___0">Lean 4.27.0 (2026-01-24)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.26.0/#release-v4___26___0">Lean 4.26.0 (2025-12-13)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.25.1/#release-v4___25___1">Lean 4.25.1 (2025-11-18)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.25.0/#release-v4___25___0">Lean 4.25.0 (2025-11-14)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.24.0/#release-v4___24___0">Lean 4.24.0 (2025-10-14)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.23.0/#release-v4___23___0">Lean 4.23.0 (2025-09-15)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.22.0/#release-v4___22___0">Lean 4.22.0 (2025-08-14)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.21.0/#release-v4___21___0">Lean 4.21.0 (2025-06-30)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.20.0/#release-v4___20___0">Lean 4.20.0 (2025-06-02)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.19.0/#release-v4___19___0">Lean 4.19.0 (2025-05-01)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.18.0/#release-v4___18___0">Lean 4.18.0 (2025-04-02)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.17.0/#release-v4___17___0">Lean 4.17.0 (2025-03-03)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.16.0/#release-v4___16___0">Lean 4.16.0 (2025-02-03)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.15.0/#release-v4___15___0">Lean 4.15.0 (2025-01-04)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.14.0/#release-v4___14___0">Lean 4.14.0 (2024-12-02)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.13.0/#release-v4___13___0">Lean 4.13.0 (2024-11-01)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.12.0/#release-v4___12___0">Lean 4.12.0 (2024-10-01)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.11.0/#release-v4___11___0">Lean 4.11.0 (2024-09-02)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.10.0/#release-v4___10___0">Lean 4.10.0 (2024-07-31)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.9.0/#release-v4___9___0">Lean 4.9.0 (2024-07-01)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.8.0/#release-v4___8___0">Lean 4.8.0 (2024-06-05)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.7.0/#release-v4___7___0">Lean 4.7.0 (2024-04-03)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.6.0/#release-v4___6___0">Lean 4.6.0 (2024-02-29)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.5.0/#release-v4___5___0">Lean 4.5.0 (2024-02-01)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.4.0/#release-v4___4___0">Lean 4.4.0 (2023-12-31)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.3.0/#release-v4___3___0">Lean 4.3.0 (2023-11-30)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.2.0/#release-v4___2___0">Lean 4.2.0 (2023-10-31)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.1.0/#release-v4___1___0">Lean 4.1.0 (2023-09-26)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.0.0/#release-v4___0___0">Lean 4.0.0 (2023-09-08)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.0.0-m5/#release-v4___0___0-m5">Lean 4.0.0-m5 (2022-08-22)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.0.0-m4/#release-v4___0___0-m4">Lean 4.0.0-m4 (2022-03-27)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.0.0-m3/#release-v4___0___0-m3">Lean 4.0.0-m3 (2022-01-31)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.0.0-m2/#release-v4___0___0-m2">Lean 4.0.0-m2 (2021-03-02)</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.0.0-m1/#release-v4___0___0-m1">Lean 4.0.0-m1 (2021-01-04)</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="--verso-manual-toc-release-v4___37___0" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-release-v4___37___0" checked="checked"/></label><span class="unnumbered"></span><span class="current"><a href="releases/v4.37.0/#release-v4___37___0">Lean 4.37.0-rc2 (2026-12-02)</a></span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-Language">语言</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-Library">库</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-Tactics">策略</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-Compiler">编译器</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-FFI">FFI</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-Server">服务器</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-Lake">Lake</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="releases/v4.37.0/#Manual-Releases-v4_37_0-Other">其他</a></td></tr></table></div></div></div><div class="last"><ul id="meta-links"><li><a href="https://github.com/Lean-zh/reference-manual">Source Code</a></li><li><a href="https://github.com/Lean-zh/reference-manual/issues">Report Issues</a></li></ul></div></nav><div class="toc-resize-handle"></div><main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="releases/#release-notes" rel="prev" title="发行说明"><span class="arrow">←</span><span class="where">发行说明</span></a><a class="local-button active" href="releases/v4.36.0/#release-v4___36___0" rel="next" title="Lean 4.36.0 (2026-11-16)"><span class="where">Lean 4.36.0 (2026-11-16)</span><span class="arrow">→</span></a></nav><section><h1 id="release-v4___37___0">Lean 4.37.0-rc2 (2026-12-02)<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=release-v4.37.0" title="永久链接">🔗</a></span></h1><div class="namedocs warn"><span class="label">Warning</span><div class="text"><p>这些发布说明描述的是<em>候选版本</em>。
+内容可能不完整，后续仍可能调整。</p></div></div><p>此版本合入了 374 项更改。
+除下文列出的 71 项新增功能
+和 160 项修复外，
+还有 7 项重构、
+1 项文档改进、
+109 项性能改进、
+4 项测试套件改进，
+以及 22 项其他更改。</p><section><h2 id="Manual-Releases-v4_37_0-Language">语言<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-Language" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/16533">#16533</a>
+<code>registerReservedNamePredicate</code> 改为接收两个函数：一个测试名称的最后一个分量，另一个是谓词本身。只有最后一个分量通过测试，名称才可能被保留。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16531">#16531</a>
+修复两个模块实现同一个 <code>match</code> 同余方程时出现的“environment already contains”导入错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16512">#16512</a>
+修复归纳声明有时未检查松散绑定变量的问题。该问题看起来无害，目前没有发现能由此证明假命题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16519">#16519</a>
+加快为含大量分支及兜底分支的 <code>match</code> 生成 <code>match</code> 方程。128 个分支的 <code>big_match_string</code> 基准测试约快 14%（#16313）。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16505">#16505</a>
+按需独立生成 <code>match</code> 的各个同余方程 <code>f.match_1.congr_eq_i</code>，修复 #16502 引入的性能回退。在有许多分支、只有少数方程不能由 <code>rfl</code> 证明的 <code>match</code>（如字面量或构造子后接兜底分支）中，<code>big_match_nat_split</code> 和 <code>big_match_partial</code> 分别快了 18% 和 7%。按名称引用 <code>f.match_1.congr_eq_i</code> 也只会生成该定理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16503">#16503</a>
+内核现在只对嵌套实现产生的每个常量做一次类型检查。例如函数的方程定理会请求其 <code>match</code> 的方程，以前内核检查这些定理两次；若它们再请求其他定理，则检查三次。为含 128 个字面量分支的 <code>String → Nat</code> 函数生成方程约快 25%。这类常量的内核错误也只报告一次，而不再每嵌套一层就重报一次。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16501">#16501</a>
+新增 <code>shiftLeft.threshold</code>（默认 65536）。字面量左移超过该阈值时，<code>whnf</code>、<code>simp</code> 和 <code>grind</code> 会给出警告，不再求值，与指数超过 <code>exponentiation.threshold</code> 时的行为一致。此前移位量达到 2^32 时会以 <code>INTERNAL PANIC: Nat.shiftl exponent is too big</code> 中止进程，例如 <code>example : (1 &lt;&lt;&lt; 4294967296 : Nat) = 0 := by simp</code>。<code>cbv</code> 和编译器使用相同的固定上限。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16404">#16404</a>
+<code>do</code> 详译器会拒绝在 <code>finally</code> 块中重新赋值给进入 <code>try</code> 时已在作用域内的 <code>mut</code> 变量，并在错误消息中列出变量名：</p><pre>A `finally` block cannot reassign the `mut` variable `s`.
+</pre></li><li><p><a href="https://github.com/leanprover/lean4/pull/16482">#16482</a>
+将 <code>csimpCore</code> 测试改为检查器。它检查由 <code>csimp</code> 替换的声明是否标为 <code>noncomputable</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16480">#16480</a>
+加快对非递归定义的方程定理的类型检查，适用于定义体按字面量进行 <code>match</code> 的情况。对于含 128 个 <code>String</code> 字面量分支的 <code>String → Nat</code> 函数，生成 <code>simp [f]</code> 和 <code>cbv</code> 所需的方程定理由 25.7 秒缩短至 15.5 秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15856">#15856</a>
+<code>Lean.Parser.parseHeader</code> 新增可选的起始位置，使 Verso 等工具能够在较大源文件内解析模块头，同时保留原始源位置。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16477">#16477</a>
+当判别式带有 <code>h :</code> 标注且模式是值时，加快 <code>match</code> 方程的生成。例如 <code>match h : s with</code> 带有 64 个 <code>String</code> 字面量分支时，耗时从 1.50 秒降至 0.40 秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16476">#16476</a>
+进一步降低内核检查两个 <code>String</code> 字面量不相等的证明的开销（改进 #16474）。对共享 512 字符前缀的两个字面量，检查时间从 4.4 毫秒降至 3.5 毫秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16474">#16474</a>
+加快构造和检查两个 <code>String</code> 字面量不相等的证明。<code>simp</code>、<code>cbv</code> 以及带 <code>String</code> 模式的 <code>match</code> 表达式的方程都会使用这类证明。对共享 64 字符前缀的两个字面量，内核检查时间从 1.85 毫秒降至 0.60 毫秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16465">#16465</a>
+加快为含大量值模式的 <code>match</code> 生成方程。对于有两个判别式、64 个形如 <code>| "name", 0 =&gt; ..</code> 的分支以及兜底分支的 <code>match</code>，耗时从 1.16 秒降至 0.38 秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16460">#16460</a>
+当模式含有嵌在构造子中的字面量（如 <code>| some "a" =&gt; ..</code>）时，加快为多分支 <code>match</code> 生成方程。含 32 个此类分支时，生成 <code>match</code> 方程从 1.45 秒降至 0.53 秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16354">#16354</a>
+加快为对 <code>String</code> 字面量作 <code>match</code> 的定义生成方程引理。此前有 64 个字面量模式就可能耗尽心跳预算。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16408">#16408</a>
+加快通过良基递归定义的大型 <code>mutual</code> 块的详译。清理终止性证明目标的耗时不再与函数数量成正比，避免了整块详译的二次复杂度。此外，含嵌套递归调用（如 <code>f (f x)</code>）的函数的函数归纳原理不再为内层调用重复产生归纳假设；按位置命名这些假设的证明需要删去一个名称。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16422">#16422</a>
+简化良基递归 <code>mutual</code> 块打包函数的结果类型。若对打包参数作情形拆分的两个分支具有相同的非依赖结果类型，就省略拆分。若各函数结果类型相同，打包函数也具有该类型，与 <code>ArgsPacker.Mutual.uncurryType</code> 的文档一致。此前结果类型会对整块的所有函数作拆分，反复出现在定义及展开引理中各次拆分的动机里，使大块的类型检查变慢。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16409">#16409</a>
+将良基递归 <code>mutual</code> 块的参数打包成 <code>PSum</code> 类型的平衡树，取代向右嵌套的链。打包参数及拆解它们的情形拆分的嵌套深度降为函数数量的对数，大幅减少大块的详译和类型检查开销。函数不超过三个时沿用原有打包方式。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16320">#16320</a>
+修复 #15291 引入的段错误：在同一进程中第二次调用 <code>withImportModules</code>，且导入的模块还导入另一个包的根时，可能发生崩溃。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16279">#16279</a>
+修复 <code>Expr.hasLooseBVar</code>、<code>Expr.liftLooseBVars</code>、<code>Expr.lowerLooseBVars</code>、任务优先级，以及内核对归纳声明参数个数的处理。此前大于或等于 <code>2^32</code> 的值被静默截断为 32 位，例如内核接受 <code>numParams := 2^32</code> 却记录为 <code>numParams = 0</code>，而优先级为 <code>2^32 - 1</code> 的任务会在调用线程同步运行，未使用专用线程。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15889">#15889</a>
+提高类型类解析结果的缓存复用率。只要搜索用到的各个类的局部实例相同，不同局部上下文就能共享结果；声明或删除某实例只使查过该类的结果失效。构建整个 Mathlib 的实际耗时减少约 2.7%，类型类解析时间减少约 6.7%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16273">#16273</a>
+在编译器和宏展开中，<code>set_option maxRecDepth 0</code> 表示“不限”；内核也将极大的 <code>maxRecDepth</code> 视为不限，避免溢出回绕为较小的限制。此前 <code>maxRecDepth 0</code> 比 <code>maxRecDepth 10000</code> 等设置更严格，<code>2^60</code> 等值甚至可能导致很浅的声明被拒绝。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16235">#16235</a>
+生成方程引理 <code>f.eq_&lt;i&gt;</code> 时，若须在右侧的 <code>have</code> 或 <code>let</code> 内拆分 <code>match</code>，会保留这些绑定，不再将其值内联到每个方程。内联会复制值，嵌套 <code>have</code> 时甚至呈指数增长，也会破坏 <code>do</code> 记法引入、<code>vcgen +jp [f]</code> 所需的汇合点共享（#16122）。除此之外方程不变，内联 <code>have</code> 即可得到原方程。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16252">#16252</a>
+修复生成含强制转换证明的方程引理时出现的内核错误 <code>unknown constant 'f.match_1.eq_1'</code>，例如在依赖实参内归约字面量上的 <code>match</code> 时。对于定义体消去空类型的定义，现在生成一个陈述展开结果的方程引理，此前不会生成任何引理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16219">#16219</a>
+修复比较不同 <code>Float</code> 或 <code>Float32</code> 字面量时的超时，例如为浮点字面量上的 <code>match</code> 生成方程引理时。此前合一会同步展开两侧的浮点数模型。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16215">#16215</a>
+修复 <code>match</code> 处理 <code>Float</code> 和 <code>Float32</code> 字面量模式的方式。过去它将表示同一值的字面量（如 <code>5</code> 和 <code>5.0</code>，或作为 <code>Float32</code> 的 <code>16777216</code> 和 <code>16777217</code>）视作不同模式，可能跳过匹配分支。现在也会报告这类重叠分支冗余。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16208">#16208</a>
+方程引理 <code>f.eq_&lt;i&gt;</code> 保留右侧最外层的 <code>have</code> 和 <code>let</code>，除非拆分 <code>match</code> 必须进行 ζ 归约。对于不含 <code>match</code> 的定义，<code>f.eq_1</code> 现在与 <code>f.eq_def</code> 相同。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16138">#16138</a>
+<code>Kernel.Environment.replay</code> 在添加互归纳块前先添加其全部成员类型用到的常量。此前只添加引导重放进入该块的成员及各构造子的依赖，因而可能随哈希顺序而以 <code>unknown constant</code> 拒绝有效导出。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16132">#16132</a>
+加快实例众多的类型类的解析。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16105">#16105</a>
+将用于长列表的宏改写为项详译器；它遵循原宏的逻辑，但运行明显更快。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16091">#16091</a>
+已知数值字面量类型时，不再为该类型引入元变量。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16078">#16078</a>
+加快长列表字面量的详译。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16047">#16047</a>
+修复结构递归函数的方程引理用 <code>rfl</code> 证明时内核检查成本过高的问题。此前为以下定义生成 <code>f.eq_2</code> 会导致内核递归过深，<code>cbv</code>、<code>rw [f.eq_2]</code> 和 <code>simp [f]</code> 也随之失败：</p><pre>def f : Nat → Nat → Nat
+  | 0, x =&gt; x
+  | n+1, x =&gt; f n ((x * 1103515245) % 5)
+</pre></li><li><p><a href="https://github.com/leanprover/lean4/pull/16046">#16046</a>
+修复 <code>theorem t : s = String.ofList l := rfl</code> 等大型字符串字面量等式的详译耗时呈二次增长的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15959">#15959</a>
+更改 <code>return</code> 解析器，允许 <code>return</code> 后的项从后续行开始。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15968">#15968</a>
+加快 <code>Environment.hasUnsafe</code>。<code>mkAuxTheorem</code> 会对每个辅助定理的类型和值调用它，例如 <code>grind</code> 产生的每个证明。现在每次遍历只计算一次已导入常量映射，并从中读取。此前 <code>findAsync?</code> 会将每个常量包装成 <code>AsyncConstantInfo</code>，为此分配包装器、两个 <code>Task</code> 和一个 <code>ConstantVal</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15955">#15955</a>
+新增 <code>@[vcgen_simp]</code> 属性，以便为 <code>vcgen</code> 策略收集 <code>Sym.simp</code> 定理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15951">#15951</a>
+若某个局部实例不是自由变量，类型类缓存的规范化就会失败。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15855">#15855</a>
+新增 <code>mkInstanceNameOfType</code> 以确定实例的全限定名，并让 delta 派生使用它。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15898">#15898</a>
+将 <code>@[deprecated]</code> 用于 <code>syntax</code>、<code>macro</code>、<code>elab</code>、<code>notation</code> 或混合定界记法命令时，会像 <code>deprecated_syntax</code> 一样弃用所声明的语法。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15942">#15942</a>
+加快查询已导入声明的属性和环境扩展数据，例如可约性状态、标签属性、参数化属性和 <code>MapDeclarationExtension.find?</code>。详译期间这类查询非常频繁，结果保持不变。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15921">#15921</a>
+加快 <code>Expr.consumeTypeAnnotations</code>，详译器会针对每个应用实参的预期类型调用它。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15920">#15920</a>
+加快 <code>Expr.cleanupAnnotations</code>，<code>match_expr</code> 和 <code>let_expr</code> 会在判别式及其逐层剥离的每个实参上调用它。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15897">#15897</a>
+对已弃用的宏，其宏规则本身不再接受弃用声明检查。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15806">#15806</a>
+使用 <code>deprecated_syntax</code> 命令时，可以指定生成替代表达式的语法变换，然后通过代码操作采用该建议。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15879">#15879</a>
+记法、宏及其他经过检查的引用（<code>``(…)</code>）现在会在定义处及每个使用处报告已弃用的常量。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15858">#15858</a>
+统一用 <code>LocalInstance.erase</code> 和新增的 <code>LocalInstance.eraseAll</code> 从局部实例中删除自由变量，不再假定 <code>fvar</code> 一定是自由变量。非自由变量的局部实例可用于新的派生框架（#15320）等场景，但不应在可能撤回或清除自由变量的代码中使用。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15863">#15863</a>
+对含大量被推迟的类型类问题的项（如数值的长算术表达式），详译耗时由二次降为线性。例如 <code>def bla : Nat := 2 ^ 3 * 8 + 2 ^ 3 * 8 + ...</code> 有 80 个加数时，类型类推断由 2.95 秒降至 65 毫秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15824">#15824</a>
+修复 <code>dsimp</code> 和 <code>simp</code> 展开互结构递归函数时的错误：若调用同组另一函数的递归调用外层的 <code>match</code> 无法归约，原有证明会被详译器接受却被内核拒绝。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15737">#15737</a>
+修复 <code>fun_cases</code> 和 <code>fun_induction</code> 处理 <code>match</code> 时的问题，适用于目标中的另一个变量的类型依赖于判别式的情形。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15813">#15813</a>
+使“deprecated syntax”检查器报告此前遗漏的情况。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15371">#15371</a>
+扩大对递归子的主要参数作 η 展开的条件，包括 <code>And</code> 等次单元素结构体。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15103">#15103</a>
+在 <code>is_def_eq_core</code> 中先运行 <code>is_def_eq_proof_irrel</code>，再归约可能是证明的项。这已经是详译器采用的顺序，因此详译器无需修改。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15373">#15373</a>
+对未完全应用的构造子进行 η 展开。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15682">#15682</a>
+修复 <code>mkBindUnlessPure</code>，使延续只运行一次，避免使用 <code>pure ()</code> 时将后续内容详译两遍。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15740">#15740</a>
+名称解析会像对待所代表的全局声明一样处理辅助局部声明（对正在详译的定义的递归引用、<code>let rec</code> 和 <code>where</code>），语义更一致，查找也更快。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15738">#15738</a>
+修复结构递归定义中的 <code>(kernel) unknown constant</code> 错误：当递归调用用作 <code>match</code> 的判别式，且该 <code>match</code> 的某个分支再次递归时，现在能正确使用结构递归编译。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15318">#15318</a>
+为 <code>DiscrTree</code> 新增 <code>getEntriesWithKeys</code>，用于取得 <code>DiscrTree</code> 中具有指定键序列的全部条目。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15710">#15710</a>
+修复函数归纳和情形分析原理，适用于以命名模式匹配字面量或无实参构造子（如 <code>n@5</code> 或 <code>b@true</code>）的函数；此前内核会拒绝这些原理。</p></li></ul></section><section><h2 id="Manual-Releases-v4_37_0-Library">库<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-Library" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/16487">#16487</a>
+将单调性纳入 <code>Lean.Order.PredTrans</code> 的定义。<code>PredTrans.mk f h</code> 由函数 <code>f</code> 及 <code>f</code> 单调的证明 <code>h</code> 构造变换器；<code>PredTrans.apply</code> 应用它，<code>PredTrans.apply_mono</code> 给出其单调性。由于单调性已包含在变换器中，<code>WP</code> 类只需携带 <code>trans</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16497">#16497</a>
+修复 <code>Std.Http.Header.Name.ofString?</code> 和 <code>Header.Value.ofString?</code> 性能差的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16417">#16417</a>
+修复 HTTP/1.1 客户端、服务器或 URI 打印器不符合 RFC 9110、RFC 9112 或 RFC 3986 的十二处行为。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16418">#16418</a>
+重新实现 <code>IO.Process.spawn</code> 及 <code>IO.Process.Child</code> 的操作。这修复了各平台上的多个问题，显著加快高内存占用进程启动子进程的速度；当命令无法启动时，<code>spawn</code> 现在会抛出错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16441">#16441</a>
+凡是随后会有 <code>csimp</code> 引理的函数都标记为 <code>noncomputable</code>，确保不会运行较慢的版本。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16429">#16429</a>
+<code>Std.Http</code> 服务器仅根据请求头就拒绝请求时，会继续读取客户端上传的数据，再关闭连接。例如声明的请求体超过 <code>maxBodySize</code> 时返回 <code>413</code>，<code>Content-Length</code> 字段互相冲突时返回 <code>400</code>。此前客户端若仍在发送正文，可能在收到响应前遭遇连接重置。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16426">#16426</a>
+在 Windows 上关闭 TCP 套接字时，现在与其他平台一样，会取消所有尚未完成的写入，无论由哪个线程发起。以前对端不读取数据时，另一线程发起的写入可能一直阻止套接字关闭。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16400">#16400</a>
+修复 <code>Std.Http</code> 的以下问题：</p><ul><li><p>对 <code>CONNECT</code> 的 2xx 响应不含成帧字段或正文，并关闭连接。</p></li><li><p>对所有 HTTP 版本，<code>Connection</code> 中的 <code>close</code> 优先于 <code>keep-alive</code>，并允许空列表项。</p></li><li><p>HTTP/1.0 请求携带 <code>Content-Length</code>；含传输编码的 HTTP/1.0 响应被处理为 500。</p></li><li><p>请求目标长度上限由 <code>maxUriLength</code> 派生；过长的请求行返回 414；文件末尾的 CRLF 不会被当作第二个请求。</p></li><li><p>忽略带 obs-text 的分块扩展，避免整个请求失败；分块大小的前导零不计入长度上限。</p></li><li><p>提高 <code>URI.Config</code> 的默认限制，并支持解析带前导零的端口和末尾另带句点的 253 字符主机名。</p></li><li><p>用户名中的 <code>:</code> 会被编码；<code>RequestTarget</code> 会去除用户信息和片段。</p></li><li><p><code>Status.isServerError</code> 涵盖 600 至 999。</p></li><li><p><code>waitShutdown</code> 唤醒所有等待者；流式发送响应时，读取数据量受 <code>maximumRecvSize</code> 限制。</p></li><li><p>服务器提前响应后会短暂保持连接；<code>onFailure</code> 失败也会执行清理，并关闭迟到的响应体。</p></li><li><p><code>Body.Stream.close</code> 保留已接收的字节；取消的 <code>readAll</code> 会抛出异常。
+本项改动使用了 AI 辅助（Claude）。</p></li></ul></li><li><p><a href="https://github.com/leanprover/lean4/pull/16366">#16366</a>
+新增 <code>Std.Async.Watchdog</code>，以单个后台定时器为一系列等待操作执行截止时间检查。若一次等待超时，则以 <code>.deadline</code> 作为原因取消 <code>CancellationContext</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16380">#16380</a>
+HTTP/1.1 服务器会向处理器报告截断的请求体，并终止对端已停止读取的连接。新增 <code>Config.writeTimeout</code>（默认 30 秒），并为 TCP 套接字添加 <code>close</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16373">#16373</a>
+修复 HTTP/1.1 服务器在较慢的响应写入完成后立即关闭持久连接的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16372">#16372</a>
+修复 <code>Substring.Raw.splitOn</code> 未正确回溯的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16371">#16371</a>
+修正 <code>String</code> 函数文档字符串中的若干拼写及事实错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16362">#16362</a>
+对 HTTP/1.0 请求也发送 HTTP/1.1 状态行；205 响应不含正文；服务器自行生成的错误响应带有 <code>Date</code> 字段和简短的 <code>text/plain</code> 说明。无法识别的方法或 <code>chunked</code> 之外的传输编码会得到 501，此前可能返回 400，或让尚未解码的请求到达处理器。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16360">#16360</a>
+重新设计进程输入输出的处理，涉及 <code>Process.output</code> 和 <code>Process.run</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16328">#16328</a>
+修正 <code>Std.Http</code> 对 URI、请求目标和 <code>Host</code> 值的解析与打印，以及 <code>decideRedirect</code> 对重定向的解析和跟随。查询值可以包含 <code>=</code>；<code>Location: /</code> 重定向至根路径；打印的 URI 可以回读为同一 URI。<code>decideRedirect</code> 不再接受 <code>onlySafeRedirects</code> 和 <code>responseVersion</code> 参数。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16322">#16322</a>
+HTTP/1.1 服务器可在前一响应仍在写入时处理下一请求，无需等待每次套接字写入完成，流水线和持久连接请求因此约快 15% 至 30%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16358">#16358</a>
+<code>Process.Child.kill</code> 根据新参数 <code>force</code> 发送 <code>SIGTERM</code> 或 <code>SIGKILL</code>。默认值为 <code>true</code>，即发送 <code>SIGKILL</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15532">#15532</a>
+将 <code>Dyadic.toRat</code> 标记为强制转换，并为若干引理加上 <code>norm_cast</code> 属性。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16282">#16282</a>
+修正 HTTP/1.1 客户端和服务器的消息解析、成帧及连接处理，以及 <code>Std.Http</code> 的几处 API 问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16080">#16080</a>
+无论请求行如何分成多次读取，当请求目标超过 <code>maxUriLength</code> 时，<code>Std.Http</code> 的 HTTP/1.1 服务器都会返回 <code>414 URI Too Long</code>。此前在第 <code>maxStartLineLength</code> 字节之后、解析器执行 <code>maxUriLength</code> 检查之前结束一次读取，可能得到 <code>400 Bad Request</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15841">#15841</a>
+<code>Std.Http</code> 的 HTTP/1.1 解析器若在分块扩展或尾部字段内结束一次读取，会等待更多输入，避免错误地拒绝消息。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16258">#16258</a>
+修复 <code>Std.Time</code> 无法用同一格式解析自身输出的多种情况，包括 <code>aaaa</code>（#16247）和夜间的 <code>B</code>（#16248）。<code>PlainDate.format</code> 和 <code>PlainDateTime.format</code> 会使用传入的 <code>locale</code>，时区偏移保留非零的秒数，并修正 1970 年以前的 <code>Month.Ordinal.toDays</code> 和 <code>PlainDate.ofWallTime</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16266">#16266</a>
+以数组保存标头条目，查找时扫描该数组，使 <code>Std.Http.Headers</code> 的构造和编辑加快数倍。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16079">#16079</a>
+<code>Std.Http</code> 的 URI 与 Host 解析器可正确识别以 IPv4 地址开头的主机名（如 <code>1.2.3.4-x.example</code>），不再拒绝它们。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16265">#16265</a>
+将 HTTP 结构的编码改为原始字节数组。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15892">#15892</a>
+以 <code>String</code> 为键的 <code>URI.Query</code> 操作（<code>get</code>、<code>getD</code>、<code>find?</code>、<code>findAll</code>、<code>contains</code>、<code>erase</code>、<code>set</code>）按解码后的参数名查找，因而不同的合法百分号编码都能匹配。以前，表单字段 <code>a:b</code> 被浏览器编码为 <code>a%3Ab</code> 后，无法用 <code>"a:b"</code> 查询，<code>set</code> 也会添加重复参数而非替换原值。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15254">#15254</a>
+查询键和值中的字面 <code>+</code> 编码为 <code>%2B</code>，以区别于空格。例如收到 <code>a+b=1</code> 时，<code>get "a+b"</code> 现返回 <code>none</code>；可用 <code>get "a b"</code> 查询含空格的名称，或发送 <code>a%2Bb</code> 表示字面的加号。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15323">#15323</a>
+新增 <code>withIsExclusive a k h</code>。运行时它根据 <code>a</code> 是否独占调用 <code>k</code>，逻辑上等同于 <code>k false</code>，证明 <code>h : k true = k false</code> 保证两者一致。安全代码因而可以依据共享情况选择不同路径，例如仅在一个（拥有所有权的）位置引用某值时跳过缓存。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16225">#16225</a>
+<code>Core.transform</code> 保留未修改的应用节点之间的共享。此前其他表达式已可保留共享。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16217">#16217</a>
+为若干高阶 <code>Option</code> 函数添加 <code>wf_preprocess</code> 引理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15269">#15269</a>
+加快位向量前导零和尾随零的计数，包括内核归约，同时保留对 <code>bv_decide</code> 的支持。此前展开这些操作的证明应改用 <code>BitVec.clz_eq_clzAuxRec</code> 或 <code>BitVec.ctz_eq_reverse_clz</code>，以取得原有定义。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15265">#15265</a>
+新增 <code>Nat.trailingZeros</code>，并提高 <code>Nat</code> 和 <code>Int</code> 任意精度值尾随零计数的效率，加快二进有理数的规范化。两种操作对零都返回零，<code>Int.trailingZeros</code> 与对 <code>natAbs</code> 进行自然数计数一致。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16116">#16116</a>
+新增 <code>Vector.modify</code>，用函数更新向量元素；索引越界时返回原向量。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16119">#16119</a>
+修复 <code>GenericFormat.parse</code> 拒绝或误读 <code>GenericFormat.format</code> 以相同模式写出的文本的问题，并为 <code>Std.Time</code> 的单位偏移量和 <code>Duration</code> 增加以 <code>Nat</code> 或 <code>Int</code> 标量进行 <code>*</code> 和 <code>/</code> 的操作。<code>O</code> 和 <code>OOOO</code> 可接受单独的 <code>GMT</code>；<code>xxxxx</code> 可接受无秒数的偏移；<code>Z</code>、<code>ZZ</code> 和 <code>ZZZ</code> 可接受含秒数的偏移。<code>PlainTime.toTime12Hour</code> 不再将小时错写一位（例如将 15:00 写为 <code>04:00:00 PM</code>）。使用公元前年代时，<code>k</code>、<code>K</code> 和 <code>y</code> 现在会解析为正确的小时或年份。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15997">#15997</a>
+<code>JsonNumber.toString</code> 在尾数为零时始终输出 <code>0</code>，与指数无关。此前指数大于 10 时会生成不合法的 JSON <code>0.e-k</code>，致使 <code>Json.compress</code> 的输出不能由 <code>Json.parse</code> 读回。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15996">#15996</a>
+当数组或对象的嵌套深度超过 10,000 层时，<code>Json.parse</code> 会返回解析错误，避免栈溢出并中止进程。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16113">#16113</a>
+<code>String.toList</code> 对字符串字面量的内核归约时间降为与长度成正比。此前用 <code>decide +kernel</code> 处理 <code>s.toList.length = 400</code> 需要约 8 秒，几千个字符的字面量就会达到内核递归上限。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15160">#15160</a>
+新增 <code>Nat.extendedGcd</code>，同时返回最大公约数和有符号贝祖系数，并提供正确性及化简引理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15077">#15077</a>
+新增 <code>UInt64.mulMod</code>、<code>UInt64.powMod</code> 和 <code>UInt64.invMod?</code>，支持定宽模算术而不使中间乘积溢出。<code>powMod</code> 接受任意 <code>Nat</code> 指数；模数为零或输入不互质时，<code>invMod?</code> 返回 <code>none</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15885">#15885</a>
+新增 <code>IO.FS.renameIfNew</code>，执行原子重命名；若目标已经存在，则报告错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16099">#16099</a>
+移除实例 <code>instInhabitedForall</code> 和 <code>instInhabitedForallOfMonad</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16095">#16095</a>
+新增编译器内部使用的并查集 <code>Lean.UnionFind</code>。它按秩合并，使用路径分裂优化查找，并通过循环指针高效跟踪等价类成员。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16053">#16053</a>
+为 Std.HTTP 的多部分添加基准测试，涵盖编码、正文流、处理器、H1 状态机以及客户端和服务器通过 TCP 通信的行为。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16022">#16022</a>
+加快 <code>Json.compress</code>、<code>Json.pretty</code> 和 <code>Json.escape</code> 处理含非 ASCII 字符的字符串，输出保持一致。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15952">#15952</a>
+为 <code>Char</code> 补上缺少的序实例 <code>Min</code> 和 <code>Max</code>，以及相应的律。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15936">#15936</a>
+将 CXXFLAGS 传给 CaDiCaL 的 kitten 组件。这是升级至 CaDiCaL 3.0 后出现的需要，因为新版随附了以 C 编写的子求解器 kitten。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15653">#15653</a>
+修复多个使用 libuv 的系统及网络函数：</p><ul><li><p>若进程或组 ID 超出操作系统 ID 类型的范围，<code>osGetPriority</code>、<code>osSetPriority</code>、<code>osGetGroup</code> 和 <code>getGroup</code> 会抛出 <code>IO.Error.invalidArgument</code>，不再截断后作用于其他进程或组。<code>osGetGroup</code> 的参数从 <code>UInt64</code> 改为 <code>Nat</code>。</p></li><li><p>在 Windows 上，<code>osGetGroup</code> 对所有 ID 均抛出 <code>IO.Error.unsupportedOperation</code>。</p></li><li><p><code>osGetPasswd</code> 根据组 ID 本身判断组 ID 是否缺失，此前依据的是用户 ID。</p></li><li><p>在大端序主机上正确转换 IPv6 地址。</p></li><li><p><code>IPv6Addr.ofString</code> 会拒绝 <code>%</code> 区域后缀，不再静默丢弃。</p></li><li><p><code>getProcessTitle</code> 可以返回长度不小于 512 字节的标题。在尚未初始化进程实参时（如 <code>lean</code> 可执行文件），会以 <code>ENOBUFS</code> 报错，不再耗尽内存。</p></li><li><p>如果名称在首字符之后含有 <code>=</code>，<code>osGetenv</code> 会返回 <code>none</code>，不再返回该前缀所指变量的值。仍能找到 <code>=C:</code> 等 Windows 变量。</p></li><li><p><code>IO.Process.Child.pid</code> 不再泄漏 <code>Child</code> 对象。</p></li><li><p>libuv 运行时源码不再在头文件中使用 <code>using namespace std</code>；文件内的辅助函数改用内部链接，并在所有构建中声明定时器函数。</p></li></ul></li><li><p><a href="https://github.com/leanprover/lean4/pull/15294">#15294</a>
+新增关于并集、交集是否为空的分配律引理：</p><pre>-- isEmpty_union_inter / isEmpty_inter_union
+((m₁ ∪ m₂) ∩ m₃).isEmpty = ((m₁ ∩ m₃).isEmpty &amp;&amp; (m₂ ∩ m₃).isEmpty)
+(m₁ ∩ (m₂ ∪ m₃)).isEmpty = ((m₁ ∩ m₂).isEmpty &amp;&amp; (m₁ ∩ m₃).isEmpty)
+
+-- union_inter_equiv_empty_iff / inter_union_equiv_empty_iff
+((m₁ ∪ m₂) ∩ m₃) ~m ∅ ↔ (m₁ ∩ m₃) ~m ∅ ∧ (m₂ ∩ m₃) ~m ∅
+(m₁ ∩ (m₂ ∪ m₃)) ~m ∅ ↔ (m₁ ∩ m₂) ~m ∅ ∧ (m₁ ∩ m₃) ~m ∅
+
+-- union_inter_eq_empty_iff / inter_union_eq_empty_iff (extensional variants)
+(m₁ ∪ m₂) ∩ m₃ = ∅ ↔ m₁ ∩ m₃ = ∅ ∧ m₂ ∩ m₃ = ∅
+m₁ ∩ (m₂ ∪ m₃) = ∅ ↔ m₁ ∩ m₂ = ∅ ∧ m₁ ∩ m₃ = ∅
+</pre></li><li><p><a href="https://github.com/leanprover/lean4/pull/15562">#15562</a>
+为 <code>List.min_findIdx_findIdx</code> 显式指定 <code>grind_pattern</code>，仅对不同谓词和生成层数较低的项实例化。于是，当目标对两个相同的 <code>List.findIdx</code> 项取 <code>min</code> 时，<code>grind</code> 可以终止。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/14753">#14753</a>
+当循环度量取值于两个良基类型的积或嵌套积时，<code>vcgen … with finish</code> 现在可以证明度量递减。例如 <code>while</code> 循环将 <code>i</code> 递减并重置 <code>j</code>，使用 <code>.ofMeasure fun (i, j) =&gt; (i, j)</code> 和 <code>with finish</code> 即可关闭目标。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15317">#15317</a>
+新增 <code>Bool.and</code> 的依赖版本 <code>Bool.dand</code>、<code>Ordering.then</code> 的依赖版本 <code>Ordering.dthen</code>，以及依赖和非依赖版本的新引理。另增 <code>Decidable</code> 实例，便于在证明 <code>Ordering.dthen</code> 等函数的性质时进行情形分析。这些原语将用于 #14929 中新的 <code>BEq</code>、<code>Ord</code> 和 <code>DecidableEq</code> 派生处理器。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15603">#15603</a>
+新增 <code>owned_ref</code> 辅助类型，用来持有 Lean 对象，可省去 LibUV 代码中数百处 <code>lean_inc</code> 和 <code>lean_dec</code> 调用。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15711">#15711</a>
+为 <code>String.Slice</code> 添加序实例。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/14892">#14892</a>
+重新定义 <code>WellFounded.fix</code>、<code>WellFounded.fixF</code> 和 <code>WellFounded.recursion</code>，使其不再将可达性证明消去为数据；为需要自行进行这类消去的代码添加 <code>Acc.rec'</code>、<code>Acc.recOn'</code>、<code>Acc.ndrec'</code> 和 <code>Acc.ndrecOn'</code>。不动点方程与编译结果不变，<code>Acc.rec</code> 也保持原样。可以观察到的变化是良基定义现在依赖 <code>Classical.choice</code>，<code>#print axioms</code> 会列出该公理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15598">#15598</a>
+TCP 与 UDP 发送操作现在在栈上创建 <code>uv_buf_t</code> 数组；若缓冲区达到或超过 4 GiB，发送或接收会报告实参无效，不再将长度回绕至 32 位。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15680">#15680</a>
+将 <code>WPMonad.withFrameClosure</code> 泛化为宇宙多态。它现在接受任意宇宙中的单子 <code>m : Type v → Type w</code> 和资源 <code>R : Type t</code>，例如 <code>StateT (ULift.{1} Nat) Id</code>。</p></li></ul></section><section><h2 id="Manual-Releases-v4_37_0-Tactics">策略<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-Tactics" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/16532">#16532</a>
+加快 <code>simp</code> 处理长投影链，例如在大型嵌套归纳类型上以结构递归定义函数时，其展开定理（<code>f.eq_def</code>）的证明含有此类投影链。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16507">#16507</a>
+使 <code>vcgen [f]</code> 的耗时与 <code>f</code> 的汇合点数成正比。此前构造 <code>f</code> 展开方程的规约时，会对整个程序的右侧作 ζ 归约，将每个汇合点复制到所有跳转处。对于 16 个对可变变量重新赋值的连续 <code>if</code>，<code>vcgen +jp [chain]</code> 从 3.2 秒降至 28 毫秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16525">#16525</a>
+更改 <code>grind</code> 交换环求解器为化简单项式选取基方程的方式。在首项能整除该单项式的方程中，选择项数最少者，使部分问题的中间多项式更小。环测试及基准的输出不变，总指令数减少 0.5%，<code>grind_ring_5</code> 快了 9.3%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16504">#16504</a>
+修复 <code>simp</code>、<code>grind</code>、<code>cbv</code>、<code>bv_decide</code>、<code>bv_normalize</code> 因 <code>INTERNAL PANIC: Nat.pow exponent is too big</code> 而中止进程的问题，涉及位宽达到 <code>2^32</code> 的 <code>BitVec</code> 字面量（如 <code>example (x : BitVec 5000000000) : 1#5000000000 = x := by simp</code>），以及将 <code>exponentiation.threshold</code> 提高到 <code>2^32</code> 以上后指数达到 <code>2^32</code> 的幂。现在这些项保持未求值，#15786 的示例已通过。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16499">#16499</a>
+改进 <code>grind</code> 环求解器，使它能在没有 <code>NoNatZeroDivisors</code> 实例的交换环上推出此前无法得到的等式。例如：</p><pre>example [CommRing α] (x y : α) (h₁ : 2*x = y) (h₂ : 3*x = y + 1) : x = 1 := by
+  grobner
+</pre></li><li><p><a href="https://github.com/leanprover/lean4/pull/16468">#16468</a>
+新增 <code>epr</code> 策略，以位向量编码结合 <code>bv_decide</code> 解决 EPR 问题，尤其适用于 <a href="https://github.com/verse-lab/veil">Veil</a> 等协议验证器。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16456">#16456</a>
+为基于 MBQI 的模型检查实现 Z3 风格的实例化集合。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16455">#16455</a>
+为 <code>bv_decide</code> 的 EPR 支持加入 Paradox 风格的子类分析，使用并查集分两步进行：</p><ol start="1"><li><p>用普通并查集推断子类，同时依据语法上的正等式判据检测单调和非单调的类。</p></li><li><p>对每个具有多个语法子类的单调类，在 EPR 问题中将它实际拆分为这些子类。</p></li></ol></li><li><p><a href="https://github.com/leanprover/lean4/pull/16453">#16453</a>
+为 <code>bv_decide</code> 的 EPR 编码实现三种对称性破除模式：</p><ul><li><p><code>off</code> 不破除对称性，只提供最小的健全编码。每个类元素对应一个 <code>BitVec</code> 变量，除类的基数上限外没有其他约束。</p></li><li><p>默认的 <code>simple</code> 要求元素 <code>a_i</code> 的位向量编码满足 <code>&lt;= i</code>，类似于《New Techniques that Improve MACE-style Finite Model Finding》中介绍的 Paradox 对称性破除方法。</p></li><li><p><code>full</code> 在 <code>simple</code> 的基础上尽可能破除对称性。若 <code>a_i != i</code>，则所有满足 <code>j &gt; i</code> 的 <code>a_j</code> 也满足 <code>a_j != i</code>。</p></li></ul></li><li><p><a href="https://github.com/leanprover/lean4/pull/16452">#16452</a>
+为 <code>bv_decide</code> 加入基础 EPR 求解器：识别充当 EPR 类的类型参数，将其编码为位向量，再用简单的 MBQI 循环求解。后续将提供易用的顶层策略。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16484">#16484</a>
+若到达同一汇合点的所有跳转都为某参数传入同一个项，<code>vcgen +jp</code> 只在各跳转的析取外列出一次该参数的等式。例如许多跳转都以状态 <code>t</code> 到达时，汇合点假设变为 <code>s = t ∧ (d₁ ∨ … ∨ dₙ)</code>，各个析取项 <code>dᵢ</code> 因而都少一个等式。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16414">#16414</a>
+修复在 <code>sym =&gt;</code> 中，<code>apply</code> 将元变量与含有其自身的项合一时引发的栈溢出。例如对目标 <code>?n = ?n * ?n</code> 使用 <code>apply Eq.refl</code>，此前会赋值 <code>?n := ?n * ?n</code>，现在会报告规则不适用。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16346">#16346</a>
+为 <code>vcgen</code> 增加配置选项 <code>simpMaxSteps</code> 和 <code>simpMaxDischargeDepth</code>，分别设置化简步骤中每次 <code>Sym.simp</code> 运行的 <code>maxSteps</code> 和 <code>maxDischargeDepth</code>，与 <code>register_sym_simp</code> 变体中的同名字段作用相同。默认值来自 <code>Sym.Simp.Config</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16316">#16316</a>
+改进 <code>cbv</code> 处理匹配方程的方式。此前 <code>cbv</code> 遇到匹配表达式，先用 <code>Sym</code> 的定理重写机制尝试匹配器方程，不使用前提消解器，再回退到 <code>whnf</code>。现在会尝试对模式重叠假设的各实参应用 <code>cbv</code> 来消解前提。因 <code>Sym.simp</code> 尚无处理构造子单射性的化简过程，构造子模式内部的字面量仍回退到 <code>whnf</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16341">#16341</a>
+修复 <code>grind</code> 处理 <code>-1 : T</code> 等负数时报告“linarith term has not been internalized”的内部错误，适用于 <code>T</code> 展开为 <code>Int</code>、具有有序 <code>IntModule</code> 实例但无 <code>CommRing</code> 实例的情况。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16319">#16319</a>
+更改 <code>lia</code>、<code>grind</code> 和 <code>Nat</code> 偏移量化简过程生成的证明，使内核不必对其中的算术原子求值。此前，目标含 <code>(x + 4294967295) % 4294967296</code> 等项时，内核会执行一元表示的 <code>Nat</code> 算术，实际上无法完成证明检查。解决 #16311。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16310">#16310</a>
+<code>vcgen</code> 尽量共享目标中的项，并在 <code>vcgen</code> 和 <code>mvcgen</code> 测试中设置 <code>sym.debug</code>，以便测试发现违反 <code>SymM</code> 不变式的改动。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16291">#16291</a>
+新增属性 <code>@[vcgen_rintro]</code>，告诉 <code>vcgen</code> 在引入目标的绑定时如何分解绑定变量，类似于固定的 <code>rintro</code> 模式。例如，使用</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16303">#16303</a>
+恢复 #16292 之前的行为，使 <code>vcgen</code> 在程序中按原样保留 <code>let</code> 或 <code>have</code> 的值，让 <code>vcgen +jp</code> 恢复原来的速度。例如，在 <code>vcgen simp [Nat.zero_add]</code> 下，<code>have x := 0 + k; pure (x + x)</code> 仍会在验证条件中保留 <code>x : Nat := 0 + k</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16292">#16292</a>
+当蕴涵 <code>pre ⊑ rhs</code> 的右侧以 <code>let</code> 或 <code>have</code> 开头时，<code>vcgen</code> 会越过该绑定继续处理。例如，以下规约：</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16298">#16298</a>
+修复 <code>grind linarith</code> 对有序但无 <code>OrderedAdd</code> 实例的类型（如 <code>Fin n</code>、<code>BitVec w</code>）的 <code>≤</code> 和 <code>&lt;</code> 事实报告“structure is not a preorder”的内部错误。例如 <code>(x : Fin 3) (h : x &lt; x) : False</code> 现在可由 <code>grind_linarith</code> 证明，而可满足的 <code>(x y : Fin 3) (h₁ : x &lt; y) (h₂ : y + 1 &lt; x + 1) : False</code> 会以正常的 <code>grind</code> 失败消息结束。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16297">#16297</a>
+修复 <code>lia</code> 和 <code>grind</code> 为 <code>x % 3 ≤ 2 * x % 3 → 4 * x % 3 ≤ 2 * x % 3</code> 等目标生成的证明在 <code>eq_of_dvd_ediv</code> 处出现内核类型不匹配的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16294">#16294</a>
+修复 <code>contradiction</code> 对 <code>h : 0 + 0 = 1</code> 等假设报告 <code>mkNoConfusion: No manifest constructors</code> 的内部错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16261">#16261</a>
+当目标为 <code>Std.Do</code> 三元组或蕴涵，或未导入 <code>Std.WP</code> 时，<code>vcgen</code> 会报告错误并提示如何修复。<code>Std.Do</code> 错误提示用户用 <code>Std.WP</code> 的定义重述目标，并在缺少导入时添加 <code>import Std.WP</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16280">#16280</a>
+<code>vcgen</code> 可以在验证条件中重写判别式为字符串字面量的 <code>match</code>，例如将 <code>match "done" with | "start" =&gt; False | "done" =&gt; True | _ =&gt; False</code> 归约为 <code>True</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16264">#16264</a>
+修复基于 <code>Sym.simp</code> 的算术规范化器处理特征为 <code>1</code> 的类型（如 <code>Fin 1</code>）时的内核错误。现在会保留这些类型的原始表示。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16263">#16263</a>
+修复在 <code>Int8</code>、<code>Int16</code>、<code>Int32</code> 和 <code>Int64</code> 上对 <code>x = 1 → -x = -1</code> 等目标使用 <code>grind.debug</code> 时，<code>checkEqc</code> 中触发的 panic。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16226">#16226</a>
+<code>bv_normalize</code> 现在使用 <code>BitVec.cast_eq</code> 作等式重写，显式消去 <code>BitVec.cast</code>，不再用 <code>rfl</code>。Michael Tautschnig 指出，用 <code>rfl</code> 消去会迫使内核对被转换的项求值，成本可能很高。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16181">#16181</a>
+更改 <code>vcgen</code>：<code>reduceHead?</code> 会替换项首已赋值的元变量并作 β 归约，<code>instantiateGoal?</code> 用它归约蕴涵的首部。若目标右侧首部之下含有未赋值元变量，就不必每一步都实例化整个右侧。
+此外，将 <code>match</code> 后置条件应用于构造子时，每个合取项各产生一个验证条件，因此这类目标的 <code>case vcN</code> 标签会重新编号。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16241">#16241</a>
+修复 <code>sym =&gt;</code> 中若干策略在目标提及后来才赋值的元变量时失败或没有进展的问题。赋值可能来自 <code>apply</code> 或兄弟目标的求解。受影响的有 <code>intro</code>、<code>apply</code>、<code>simp</code>、<code>dsimp</code>、<code>let_to_have</code>、<code>lift_lets</code> 以及局部实例注册。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16222">#16222</a>
+增量求解时，CaDiCaL 通过 Lean 的 <code>BaseIO Bool</code> 回调决定是否终止，无需再启动额外线程以便在超时时杀死求解进程。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16069">#16069</a>
+为 bv_decide 引入通用增量位向量求解器。目前用于 CEGAR 循环的 BitVec 部分，之后还可用于其他场景。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16212">#16212</a>
+修复 <code>vcgen +jp</code> 处理嵌在另一汇合点分支中的汇合点时的问题。此前会报告“vcgen +jp: unexpected binder”或“vcgen +jp: missing witness”。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16221">#16221</a>
+在增量模式下禁用 CaDiCaL 的 lucky 阶段。它会在每次增量求解开始时遍历整个问题，尝试全真或全假的赋值；连续执行多次增量求解时，这会产生二次开销。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16102">#16102</a>
+将 <code>simp</code> 和 <code>grind norm</code> 使用的格化简加入 <code>@[vcgen_simp]</code> 集合，使 <code>vcgen</code> 在载体 <code>Prop</code> 上使用 <code>∧</code>、<code>∨</code>、<code>∃</code>、<code>∀</code>、<code>→</code> 来表述验证条件，分别替代 <code>⊓</code>、<code>⊔</code>、<code>⨆</code>、<code>⨅</code>、<code>⊑</code>。若等式已唯一确定上确界的索引，化简集也会消去它。例如前置条件为 <code>fun s =&gt; s = 3</code> 时，后置条件 <code>fun _ s =&gt; ⨆ n : Nat, ⌜s = n⌝ ⊓ ⌜n &lt; 5⌝</code> 不留下验证条件，而 <code>fun _ _ =&gt; ⨆ n : Nat, ⌜n &lt; 5⌝</code> 留下 <code>∃ n, n &lt; 5</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16216">#16216</a>
+缩小 <code>vcgen +jp</code> 的汇合点假设。对于修改状态的两个连续 <code>if</code>，第二个汇合点假设现为 <code>b 0 = true ∧ s = s₀ + 1 ∨ ¬b 0 = true ∧ s = s₀ + 2</code>，此前它还包含第一个 <code>if</code> 结果的等式 <code>x = (PUnit.unit, s₀ + 1).fst</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16192">#16192</a>
+<code>vcgen</code> 在将假设引入局部上下文前，先实例化假设类型中已赋值的元变量，从而增加 Sym 项的共享，使 <code>vcgen</code> 的行为更可靠。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16207">#16207</a>
+修复使用新规范化器（<code>backward.grind.normalizer false</code>）的 <code>grind</code> 在局部上下文包含 <code>let</code> 变量时出现的 panic 和内核错误，例如在 <code>(h : a * b = c) : let x := a * b; x = c</code> 上执行 <code>intro x</code> 后。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16204">#16204</a>
+修复 <code>grind</code> 无法证明同时含 <code>Nat</code> 与 <code>Int</code> 到同一环的强制转换的目标（如 <code>(m : Int) (k : Nat) (h : m = k) : (m : R) = (k : R)</code>）的问题。使用新规范化器（<code>backward.grind.normalizer false</code>）时同样影响写成 <code>(m : R) = ((k : Int) : R)</code> 的目标，因为规范化器会将 <code>((k : Int) : R)</code> 重写为 <code>(k : R)</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16203">#16203</a>
+<code>Sym</code> 现在能处理 <code>let</code> 与 <code>have</code> 声明。反向规则（<code>sym =&gt; apply</code>、<code>vcgen</code> 的规约与展开规则）在新目标中保留假设里的 <code>have</code>，避免在每个使用位置复制值。匹配与合一会展开目标中的 <code>let</code> 和 <code>have</code>，而不再失败或报告“unexpected let-declaration term”。因此 <code>vcgen +jp [f.eq_def]</code> 可以共享 <code>f</code> 的汇合点；有 <code>n</code> 个连续 <code>if</code> 时只产生 2 个目标，此前是 2ⁿ⁺¹ 个（#16122 的一部分）。程序中的 <code>have</code> 可能以 let 变量的形式出现在验证条件中。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16199">#16199</a>
+为 bv_decide 对布尔子结构的位展开增加缓存。此前虽已在位和 AIG 层面缓存结果，仍会反复遍历表达式。以往问题主要由 BitVec 表达式构成，这个开销尚不明显。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16193">#16193</a>
+修复 <code>grind</code> 处理带重叠模式的 <code>match</code> 表达式时的内核错误，发生在判别式中的字面量与模式变量相遇时。例如 <code>p (3, false)</code>，其中 <code>p</code> 由 <code>match s with | (_, true) =&gt; 0 | _ =&gt; 1</code> 定义。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16167">#16167</a>
+修复环 <code>R</code>（如 <code>ZMod n</code>）中已知事实蕴含 <code>m = k</code>、但 <code>lia</code> 未能推出它时，<code>grind</code> 无法证明 <code>(m : R) = (k : R)</code> 的问题。例如由 <code>m ≤ k</code>、<code>k ≤ m + 1</code> 和 <code>2 ∣ k - m</code> 可推出该等式。这修复了 #16161 引入的 Mathlib 回退。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16165">#16165</a>
+<code>Sym.Arith</code> 使从 <code>Nat</code> 和 <code>Int</code> 出发的转换穿过 <code>+</code>、<code>*</code> 和指数字面量的幂；对于 <code>Int</code>，还可穿过 <code>-</code>、取负及从 <code>Nat</code> 出发的转换。因此，启用 <code>arith</code> 的 <code>Sym.simp</code> 和 <code>grind</code> 的规范化器均可证明 <code>(m + n) • x = m • x + n • x</code>、<code>((m * n : Nat) : R) = ((n * m : Nat) : R)</code>。<code>Nat</code> 的截断减法、除法和取余仍作为原子处理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16164">#16164</a>
+修复 <code>sym =&gt; dsimp</code> 在 <code>sym =&gt; simp</code> 能迅速处理的大型深嵌套项上超时的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16163">#16163</a>
+<code>Sym.simp</code> 现在会归约判别式为值（如 <code>String</code>、<code>Nat</code> 或 <code>Char</code> 字面量）的 <code>match</code>，例如 <code>match "b" with | "a" =&gt; 1 | "b" =&gt; 2 | _ =&gt; 3</code>。这也影响 <code>sym =&gt; simp</code> 和基于 <code>Sym.simp</code> 的 <code>grind</code> 规范化器，此前它们会保留这些项。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16162">#16162</a>
+修复 <code>Sym</code> 对宇宙变量首次出现在 <code>max</code> 层级内的定理的模式匹配，影响 <code>sym</code> 模式中使用它的 <code>Sym.simp</code>、<code>Sym.dsimp</code> 和 <code>apply</code>。例如，<code>β : Type (max v w)</code> 时用 <code>id_prod {α : Type u} {β : Type v} (p : α × β) : @id (α × β) p = p</code> 重写 <code>@id (α × β) p</code>。此前匹配器逐个拆分 <code>max</code> 的实参猜测宇宙变量，后来遇到需要不同赋值的 <code>Prod.{u, v}</code> 等位置就会失败。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16161">#16161</a>
+修复 <code>grind</code> 的基于模型的理论组合对 <code>Nat</code> 项（如 <code>3 * x</code>、<code>x / 3</code> 和 <code>x % 3</code>）在 <code>x = y</code> 上进行无用拆分的问题。此前只识别 <code>Int</code> 数值，因而误将这些项视为非线性。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16159">#16159</a>
+基于 <code>Sym.simp</code> 的 <code>grind</code> 规范化器现在能处理域中字面整数指数的幂。例如 <code>2 ^ (-1 : Int)</code> 变为 <code>2⁻¹</code>，<code>a ^ (2 : Int)</code> 变为 <code>a ^ 2</code>，并参与多项式规范化。旧实现只会在 <code>⁻¹</code> 或 <code>/</code> 内对数值的幂求值。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16158">#16158</a>
+修复 <code>Sym</code> 的宇宙层级合一：此前可能将层级元变量赋值为包含自身的层级，导致栈溢出；也可能覆盖已有赋值，使证明残留宇宙元变量。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16157">#16157</a>
+修复 <code>grind</code> 使用 <code>Sym.simp</code> 规范化器处理非零特征的域中含 <code>/</code> 的目标的问题。例如在 <code>[Field α] [IsCharP α 7]</code> 上，<code>a / c = b → b = a * c⁻¹</code> 现在与旧实现一样可以关闭。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16156">#16156</a>
+<code>Sym.simp</code> 算术规范化器供 <code>sym =&gt; simp</code> 和基于 <code>Sym.simp</code> 的 <code>grind</code> 规范化器使用。对于 <code>2 ^ 64</code> 或 <code>a + (2 + 3)</code> 中的 <code>2 + 3</code> 等闭 <code>Nat</code>、<code>Int</code>、<code>Rat</code> 子项，现在用 <code>rfl</code> 证明其值，省去环反射证书，缩短内核检查时间。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16152">#16152</a>
+将每次 <code>grind</code> 和 <code>lia</code> 调用的固定开销减少约 25 微秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16147">#16147</a>
+将 <code>grind</code> 的 <code>splits</code> 选项替换为 <code>branches</code>，限制整个证明搜索所能产生的分支数（默认 1024）。此前 <code>grind</code>、<code>lia</code> 等策略在一条路径上最多拆分 9 次，即使证明很小，也会因一串廉价拆分而失败。例如 <code>x ≤ 0 ∨ 100 ≤ x ∨ x = 2 ∨ x = 4 ∨ … ∨ x = 36</code> 的各个析取项虽能立即驳倒，仍需连续拆分 17 次。现在默认配置即可证明这类目标，同时拆分总量仍有上限。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16143">#16143</a>
+<code>lia</code> 和 <code>grind</code> 现在直接断言析取中每一项都满足的线性界限，省去情形拆分。例如 <code>(b = true ∧ y = x + 1) ∨ (b = false ∧ y = x + 2)</code> 蕴含 <code>x + 1 ≤ y</code> 和 <code>y ≤ x + 2</code>。<code>vcgen +jp</code>（#16122）产生的目标对每个汇合点带有一个此类析取。此前 <code>lia</code> 遍历全部 2ⁿ 种情况，到 <code>n ≥ 10</code> 时触及 <code>splits</code> 上限；现在耗时与 <code>n</code> 成正比。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16141">#16141</a>
+修复 <code>grind</code> 处理类型仅在等价图意义下相等的项时的指数级退化。例如 <code>Fin (a.set! i v).size</code> 与 <code>Fin a.size</code>，或数组访问的边界证明 <code>j &lt; (a.set! i v).size</code> 与 <code>j &lt; a.size</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16131">#16131</a>
+加快 <code>rw</code> 及其他基于 <code>kabstract</code> 的策略处理带共享子项的目标。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16130">#16130</a>
+<code>rw</code> 只对动机中依赖被重写位置的部分进行类型检查，从而更快处理大型目标。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16129">#16129</a>
+加快 <code>grind</code> 在含有许多嵌套情形拆分的目标上的运行。构造一次拆分的证明时，不再遍历下层拆分的证明。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16124">#16124</a>
+修复 <code>sym =&gt;</code> 中两个 <code>have</code> 或 <code>let</code> 表达式只有类型不同时产生的内核错误“loose bound variables”。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16118">#16118</a>
+bv_decide 现在支持命题变量，即使没有将其包装为 <code>decide p = true</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16106">#16106</a>
+<code>vcgen</code> 现在会消解化简集中条件定理的前提。化简集（<code>@[vcgen_simp]</code> 和 <code>vcgen simp [...]</code>）用 <code>Sym.Simp.dischargeSimpSelf</code> 作为重写的前提消解器。
+例如 <code>Mem.loadInt_storeInt (hw : n ≤ 2 ^ w) : (m.storeInt a n v).loadInt a n = some (Int.ofBytes (Int.toBytes n v))</code>。在调用处，若 <code>n</code> 和 <code>w</code> 均为字面量，闭项求值即可证明 <code>8 ≤ 2 ^ 64</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16114">#16114</a>
+修复 <code>grind</code> 交互模式下 <code>lia</code> 关闭 <code>cases_next</code> 的子目标时报告 <code>unknown free variable</code> 的问题，例如 <code>grind =&gt; cases_next; all_goals finish</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16112">#16112</a>
+修复结构体 η 等价导致 <code>grind</code> 报告“term has not been internalized”的内部错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16094">#16094</a>
+<code>vcgen</code> 用 <code>t</code> 代入 <code>x</code> 后，如果其他假设都不提及 <code>x</code>，就省去提升的等式 <code>x = t</code>。该等式已不提供额外信息，因此不再出现在验证条件中。例如，对于抛出 <code>"x"</code>、以 <code>fun e =&gt; e = "x" ∨ e = "y"</code> 为后置条件的程序，以前的验证条件是</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16093">#16093</a>
+允许 <code>@[frameproc]</code> 指定一个定理 <code>framesThm?</code>，证明对任意程序 <code>x</code>、框架 <code>F</code> 和守卫 <code>P</code> 都有 <code>WP.Frames op x F P</code>。<code>vcgen</code> 用该定理消解各个带框架调用的框架条件，使其不再成为验证条件。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16092">#16092</a>
+<code>try?</code> 现在会将达到最大递归深度的候选策略视为失败，与达到心跳上限时相同，不再中止整个尝试。例如对量化 <code>UInt64</code> 的目标运行 <code>impossible by decide</code> 会达到递归上限，此前这会令整个 <code>try?</code> 调用失败。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16085">#16085</a>
+减少许多项由固定偏移关联时 <code>grind</code> 在序求解器中花费的时间，例如有序环中的数值。添加 <code>n</code> 个数值的耗时从关于 <code>n</code> 的三次降为二次。例如在 <code>Int</code> 上含 300 个 <code>yₖ = k</code> 假设的目标从 1.86 秒降至 0.44 秒。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16075">#16075</a>
+<code>grind</code> 在未启用 <code>+verbose</code> 时也会列出达到的阈值，并以用户可以调高的配置项显示。例如 <code>lia</code> 会报告 <code>`lia` has failed after reaching the threshold `(splits := 9)`, use `+verbose` to obtain diagnostic information</code>。适用于 <code>instances</code>、<code>ematch</code>、<code>splits</code>、<code>gen</code>、<code>ringSteps</code>、<code>liaSteps</code> 和所有基于 <code>grind</code> 的策略，包括 <code>lia</code>、<code>grind_order</code>、<code>grind_linarith</code>、<code>grobner</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16073">#16073</a>
+缩短未使用 <code>+verbose</code> 时 <code>grind</code> 的错误消息。不再打印失败目标，而是显示 <code>`&lt;tactic&gt;` has failed, use `+verbose` to obtain diagnostic information</code>；<code>&lt;tactic&gt;</code> 是实际调用的策略（如 <code>lia</code>、<code>grind_order</code>、<code>grind_linarith</code>、<code>grobner</code> 或 <code>sym</code>），不再一律显示 <code>grind</code>。使用 <code>+verbose</code> 时仍会报告目标与诊断信息，标题同样显示实际调用的策略。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16072">#16072</a>
+修复同时使用 <code>Function.Injective</code> 假设和情形拆分时，<code>grind</code> 在 <code>mkCongrDefaultProof</code> 中触发的 panic（#16059）。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16056">#16056</a>
+修复 <code>grind?</code> 和 <code>finish?</code> 从生成的脚本中删除拆分步骤的问题：证明本身可能没有使用该拆分，但脚本后续步骤依赖它，例如 E 匹配用到拆分引入的项。此前脚本无法重放，<code>grind?</code> 也会从 <code>grind only</code> 建议中漏掉定理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16050">#16050</a>
+修复 <code>grind?</code> 为某个拆分分支生成 <code>· done</code> 步骤的问题。若 <code>grind</code> 在引入假设时已关闭该分支，这一步就无法重放，并导致 <code>grind?</code> 从 <code>grind only</code> 建议中漏掉定理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16057">#16057</a>
+<code>grind?</code> 现在先验证每条策略建议。以前只检查生成的 <code>grind =&gt;</code> 脚本，即使检查失败仍会建议。不能关闭目标的候选现在列入警告；若都不能成功，<code>grind?</code> 建议使用原配置和参数的 <code>grind</code>。<code>try?</code> 展示的 <code>grind only</code> 建议也经过同样检查。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16054">#16054</a>
+修复 <code>grind?</code> 建议的 <code>grind only [...]</code> 超出 <code>ematch</code> 轮数限制而失败的问题。拆分情形会重置轮数计数器，所以原搜索可能执行更多轮，再从脚本中删去证明未用到的拆分。现在若生成的脚本在两次拆分间所需轮数超限，建议会设置 <code>ematch</code> 上限，例如 <code>grind (ematch := 6) only [...]</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16052">#16052</a>
+修复 <code>thm</code> 已注册为 <code>grind</code> 定理时，<code>instantiate only [!thm]</code> 忽略 <code>!</code> 修饰符，错误使用已注册模式而非最小可索引模式的问题。此前含 <code>!thm</code> 的脚本无法重放，<code>grind?</code> 的 <code>grind only</code> 建议也会漏掉 <code>thm</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16051">#16051</a>
+修复 <code>grind?</code> 和 <code>finish?</code> 漏掉 <code>ring</code>、<code>lia</code> 等求解步骤的问题。这些步骤虽未关闭目标或传播事实，但后续步骤可能依赖其进展，导致脚本无法重放，也使 <code>grind?</code> 在 <code>grind only</code> 建议中漏掉定理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16048">#16048</a>
+修复局部变量被遮蔽时 <code>grind?</code> 生成的脚本选错拆分的问题，此前也会使 <code>grind only</code> 建议漏掉定理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16042">#16042</a>
+修复 <code>grind?</code> 在 <code>grind only</code> 建议中漏掉 <code>[grind inj]</code> 定理、导致粘贴后执行失败的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16041">#16041</a>
+修复作用域内有 <code>#</code> 前缀记法时，<code>grind only [...]</code> 中 <code>#c0c6</code> 等锚点被解析为项、使 <code>grind?</code> 的建议失败的问题。要将 <code>#</code> 记法应用于十六进制标识符，可以加括号，例如 <code>grind only [(#ab)]</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16040">#16040</a>
+修复 <code>instantiate only [...]</code> 从不触发用 <code>grind_pattern ... where guard ...</code> 注册的定理实例的问题，此前会使 <code>grind?</code> 的建议漏掉此类定理。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15961">#15961</a>
+<code>vcgen</code> 会化简产生的验证条件，以及途中的假设和程序状态。默认使用标有 <code>@[vcgen_simp]</code> 的定理，并对 <code>41 + 1</code> 等闭项求值，因此 <code>(a, b).snd = 7</code> 变为 <code>b = 7</code>，条件求值为 <code>False</code> 的分支立即关闭。<code>vcgen simp [thm, h, *]</code> 可为一次调用添加定理，取代 <code>simplifying_assumptions [...]</code>；用 <code>vcgen -simp</code> 关闭化简。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15999">#15999</a>
+当变量较少时，显著降低内核检查 <code>Sym.simp</code> 算术规范化及 <code>grind</code> 环求解器证明的开销。多项式恒等式改为在一点求出两侧的值进行检查，无需内核将两侧规范化。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15995">#15995</a>
+以自然数打包多项式中的单项式（新文件 <code>Init/Grind/Ring/Packed.lean</code> 中的 <code>Grind.CommRing.PPoly</code>），降低内核检查 <code>Sym.simp</code> 的算术正规形、恒等式和 <code>grind</code> 的 Gröbner 链的开销。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15990">#15990</a>
+大幅降低内核检查 <code>Sym.simp</code> 对大型乘积（如 <code>(a + b + c + d + e) ^ 7 = (a + b + c + d + e) ^ 3 * (a + b + c + d + e) ^ 4</code>）的算术规范化的开销。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15988">#15988</a>
+降低内核检查 <code>Sym.simp</code> 算术关系和恒等式的开销。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15986">#15986</a>
+大幅降低内核检查 <code>Sym.simp</code> 对长和式及大型多项式的算术规范化的开销。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15984">#15984</a>
+加快内核检查 <code>Sym.simp</code> 的 <code>arith</code> 化简过程生成的证书，并为该过程添加基准测试。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15983">#15983</a>
+降低内核检查 <code>cutsat</code> 证明以及 <code>grind</code> 用于规范化假设的 <code>simp +arith</code> 步骤的开销。在 <code>lia</code> 基准测试中，内核检查开销降低 38% 至 46%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15981">#15981</a>
+降低内核检查 <code>grind</code> 的半环、域和 <code>linarith</code> 证明的开销。将原先通过 <code>brecOn</code>、结构递归或派生的 <code>BEq</code> 实例执行归约的定义替换为基于递归子的定义。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15967">#15967</a>
+<code>lia</code>、<code>grind</code> 和 <code>Sym.simp</code> 的 <code>arith</code> 化简过程在 <code>Sym.Arith</code> 分类时从表中查询 <code>Int</code> 和 <code>Nat</code> 的代数结构，省去类型类解析。此前每个 <code>grind</code> 目标都重新对这些类型分类，产生约 20 次无法跨目标复用实例缓存的查询。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15970">#15970</a>
+大幅降低内核检查 <code>grind ring</code> 证明的开销，尤其是较长的 Gröbner 基推导。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15969">#15969</a>
+<code>grind</code> 对每个不同单项式和系数的表达式只构造一次，从而缩小环证明。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15944">#15944</a>
+加快内核检查 <code>grind</code> 与 <code>Sym.simp</code> 产生的环及域证书。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15943">#15943</a>
+内核检查 <code>grind</code> 环求解器及 <code>Sym.simp</code> 算术规范化器证书的速度约提高一倍；另在 <code>tests/ring_perf</code> 下添加相应的基准测试。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15934">#15934</a>
+优化字面量识别，并改进 <code>grind</code> 对有理数字面量和有符号定宽整数字面量的支持。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15926">#15926</a>
+让 <code>grind</code> 及 <code>lia</code> 等变体只调用配置启用的求解器。各求解器扩展声明启用条件，<code>grind</code> 每次运行只计算一次启用列表，不必调用全部求解器再分别检查标志。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15924">#15924</a>
+加快 <code>lia</code> 处理含有 <code>a / k</code> 或 <code>a % k</code> 且 <code>k</code> 为数值的目标。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15922">#15922</a>
+<code>grind</code> 和 <code>lia</code> 在规范化项时，直接使用 <code>OfNat Int n</code>、<code>OfNat Nat n</code> 以及 <code>Int</code>、<code>Nat</code> 上 <code>≤</code>、<code>&lt;</code>、<code>=</code> 的 <code>Decidable</code> 核心实例，无需运行类型类解析。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15917">#15917</a>
+加快内核检查其余 <code>lia</code> 证书，包括整除性约束、Cooper 消解与常量折叠。此前通过 <code>match</code>、<code>decide</code> 或步数预算展开的运算，现在使用基于递归子的实现。接收用户假设的定理以 <code>Expr.denote_k</code> 陈述假设，使匹配假设时无需展开 <code>Expr.denote</code>。<code>Init.Data.Int.Kernel</code> 增添了 <code>-</code>、<code>/</code>、<code>%</code>、<code>^</code>、<code>natAbs</code>、<code>toNat</code>、<code>gcd</code>、<code>lcm</code> 和 <code>bmod</code> 的相应实现。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15914">#15914</a>
+<code>lia</code> 不再将为 <code>a / k</code>、<code>a % k</code> 推出的线性事实送入基于 <code>simp</code> 的预处理器。这些事实是线性组合，<code>lia</code> 自身就会规范化它们。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15912">#15912</a>
+<code>grind</code> 的 <code>markNestedSubsingletons</code> 预处理步骤复用核心的已实例化常量类型缓存，不再对每个应用的头部重新实例化其类型。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15913">#15913</a>
+修复 <code>grind</code> 忽略 <code>∀ n, v = f n → False</code> 等假设的问题，其中 <code>f n</code> 不是模式。此前等价写法 <code>∀ n, ¬ v = f n</code> 可以工作。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15911">#15911</a>
+加快内核检查 <code>lia</code> 证书。证书现在对用递归子编写的多项式规范化及 <code>Int</code> 算术版本求值，无需内核展开 <code>match</code> 和结构递归。可复用的 <code>Int</code> 实现位于新模块 <code>Init.Data.Int.Kernel</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15910">#15910</a>
+<code>simp_arith</code>、<code>grind</code> 和 <code>lia</code> 使用的 <code>Nat</code> 和 <code>Int</code> 线性约束解析器会先确认比较在 <code>Nat</code> 或 <code>Int</code> 上，再检查其实例。此前 <code>Simp.Arith.Nat.ToLinear.toLinearCnstr?</code> 匹配 <code>LE.le _ i a b</code> 并对所有比较调用 <code>DefEq.isInstLENat i</code>，导致每次 <code>Int</code> 比较都对 <code>instLENat</code> 执行一次失败的 <code>isDefEqI</code>。<code>Simp.Arith.Int.ToLinear.leCnstr?</code> 和 <code>dvdCnstr?</code> 对 <code>Nat</code> 比较亦有同一问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15909">#15909</a>
+修复外层合并完成后才收到内层子项构造子时，<code>grind</code> 漏掉 <code>match</code> 表达式条件的问题。例如给定 <code>h : ∀ n, v = .lit (.nat n) → False</code>，以前 <code>grind</code> 只能在依次得到 <code>l = .nat m</code> 和 <code>v = .lit l</code> 时关闭目标。同一问题也会阻止 <code>match</code> 方程的条件成立，例如若 <code>f</code> 的分支为 <code>.lit (.nat _) =&gt; 1 | _ =&gt; 2</code>，情形拆分给出 <code>v = .lit l</code> 和 <code>l = .str s</code>，本应有 <code>f v = 2</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15906">#15906</a>
+将 <code>grind</code> 的 <code>verbose</code> 默认值改为 <code>false</code>，也适用于 <code>lia</code>、<code>cutsat</code>、<code>grind_linarith</code>、<code>grind_order</code> 和 <code>grobner</code>。失败时仅显示剩余目标和提示 <code>use </code>+verbose<code> to obtain diagnostic information</code>。此前收集和打印诊断信息约占简单但失败的 <code>lia</code> 目标耗时的 38%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15905">#15905</a>
+<code>lia</code>（cutsat）现在只在保存约束的目标中证明一次该约束，不再在每个后续分支重复证明。对包含大量 <code>grind</code> 情形拆分的目标，<code>lia</code> 的详译速度最高提升至 2.8 倍，内核检查最高提升至 200 倍。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15891">#15891</a>
+修复 <code>vcgen</code> 在 <code>set_option sym.debug true</code> 下的 panic，发生在 <code>vcgen</code> 代入形如 <code>x = t</code> 的前置条件时。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15884">#15884</a>
+基于 <code>Sym.simp</code> 的 <code>grind</code> 规范化器（<code>backward.grind.normalizer := false</code>）像旧实现使用 <code>Nat.reduceSubDiff</code> 那样，消去 <code>Nat</code> 减法两侧的公共部分：<code>n + 1 - 1</code> 变为 <code>n</code>，<code>n + 2 - 1</code> 变为 <code>n + 1</code>，<code>3 - (n + 1)</code> 变为 <code>2 - n</code>。公共单项式也被消去，因此 <code>n + k - k</code> 变为 <code>n</code>，<code>x * y + 3 - (x * y + z + 1)</code> 变为 <code>2 - z</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15874">#15874</a>
+修复 <code>(p &amp;&amp; p &amp;&amp; q) = (p &amp;&amp; q)</code> 等目标在 <code>checkEqc</code> 中触发的 <code>grind.debug</code> 不变式错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15873">#15873</a>
+修复闭 <code>Rat</code> 算术（如 <code>(3 : Rat) * 2 = 6</code>）导致的 <code>grind.debug</code> 内部错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15872">#15872</a>
+修复同一字面量出现在定义相等但语法不同的类型上时，<code>grind</code> 生成内核拒绝的证明（<code>decide (1 = 1) = false</code>）的问题。例如 <code>@[implicit_reducible] def w : Nat := 32</code> 下的 <code>(1 : BitVec w)</code> 和 <code>(1 : BitVec 32)</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15862">#15862</a>
+修复 <code>HEq</code> 事实两侧为 <code>BitVec</code>、<code>UInt8</code> 或 <code>Fin</code> 等式的证明时，<code>grind</code> 报告“term has not been internalized”的内部错误，例如 <code>p : a = 1</code> 时的 <code>p ≍ True.intro</code>。<code>grind</code> 对证明作为判别式的 <code>match</code> 进行拆分时也会生成此类事实。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15860">#15860</a>
+修复 <code>BitVec</code> 位宽或 <code>Fin</code> 界限为定义时 <code>grind</code> 中的内核错误，例如 <code>def W : Nat := 4</code> 时的 <code>x : BitVec W</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15854">#15854</a>
+修复 <code>grind?</code> 建议的 <code>grind only [...]</code> 丢弃证明用到的前提，且生成的策略脚本不能关闭目标的问题。当多个拆分候选只在隐藏变量上有别时就可能发生，例如函数外延性引入的 <code>w✝</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15852">#15852</a>
+修复 <code>grind</code> 为含异构算术应用的目标生成证明时的内核类型错误，例如 <code>c : Nat</code>、<code>xs : Vector Nat n</code> 时的 <code>c * xs</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15851">#15851</a>
+修复 <code>grind</code> 在 <code>match</code> 表达式的条件引用循环等价类中的项（如 <code>as = a :: as</code>）时的栈溢出。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15850">#15850</a>
+修复目标涉及特征为 <code>1</code> 的环（如 <code>Fin 1</code>）时，内核拒绝 <code>grind</code> 生成的证明的问题。在这种环中，不等关系现在会直接关闭目标。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15847">#15847</a>
+修复 <code>((n - m : Nat) : Int)</code> 等转换在 <code>grind.debug</code> 中触发“<code>internalize</code> reached an application whose arguments are still being internalized”的内部错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/7942">#7942</a>
+升级至 CaDiCaL 3.0.1。仓库中的基准测试有快有慢，SMT-LIB 上的测量总体有所改善：</p><pre> config                 status  total  solved    sat  unsat   best  timeout  memout  error  uniq  dis   time_cpu      memory
+ no_kernel_new_cadical  ee      46191   45195  17882  27313  17892      595     395      6     0    0  1077161.8  17933756.1
+ kernel_new_cadical     ee      46191   45159  17890  27269   5220      642     380     10     7    0  1245494.4  27242333.1
+ no_kernel_old_cadical  ee      46191   45141  17827  27314  18892      664     381      5    11    0  1187605.0  18032921.3
+ kernel_old_cadical     ee      46191   45097  17833  27264   3950      715     367     12     3    0  1366219.3  27300968.9
+
+</pre></li><li><p><a href="https://github.com/leanprover/lean4/pull/15838">#15838</a>
+当等式的系数均非单位时，<code>lia</code> 采用 Omega 测试的方式消去等式，取代按最小系数缩放的已解形式。这样，<code>/</code> 和 <code>%</code> 定义产生的等式链不再导致系数高达数千的界限以及同样多分支的 Cooper 拆分。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15837">#15837</a>
+修复 <code>lia</code> 搜索模型时的 panic：若界限提及首次拆分后才创建的变量，收紧界限时不应以该变量索引第 0 层快照的整除性约束。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15836">#15836</a>
+修复 <code>grind</code> 的内部错误（用不同类型的项调用 <code>mkEqProof</code>），以及通过 <code>HEq</code> 合并的等价类中漏掉求解器等式的问题，例如通过 <code>cast</code> 关联的 <code>Fin n</code> 与 <code>Fin m</code> 项。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15835">#15835</a>
+<code>lia</code> 会重新排列变量，避免枚举分支极多的 Cooper 拆分，解决了三段式计数器递增等此前需要 <code>2^32</code> 路拆分的目标。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15833">#15833</a>
+修复 #15827 引入的回退：未经收紧的界限已能一次驳倒所有情况时，<code>lia</code> 仍会枚举 Cooper 拆分的全部分支。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15832">#15832</a>
+<code>liaSteps</code> 也限制 <code>lia</code> 中 Cooper 拆分及不等式拆分所枚举的情形数，过长的枚举会在阈值处停止，不再生成内核拒绝的证明。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15831">#15831</a>
+修复 <code>grind</code> 的 <code>lia</code> 模型搜索中的 panic 和无限循环。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15830">#15830</a>
+修复 <code>lia</code> 在整数项或不等式出现在依赖位置、<code>grind</code> 预处理器无法规范化它们时的内核错误及证明遗漏。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15829">#15829</a>
+修复 <code>grind</code> 证明含绑定变量的项之间的等式时发生的内核和内部错误，例如用 <code>grind [f]</code> 展开的函数的前置条件。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15827">#15827</a>
+<code>lia</code> 可证明含大模数整除约束的目标（如 <code>65536 ∣ 10 * x ⊢ 32768 ∣ x</code>），无需对每个剩余类作一次 Cooper 拆分。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15826">#15826</a>
+修复 <code>lia</code> 的有理数模型搜索在整除约束上循环并耗尽 <code>liaSteps</code> 的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15825">#15825</a>
+修复数值写作 <code>OfNat.ofNat 4</code> 时，<code>grind</code> 产生内核拒绝的证明（<code>decide (4 = 4) = false</code>）的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15823">#15823</a>
+修复同一 <code>Float</code> 或 <code>Float32</code> 值有多种写法（如 <code>2</code> 和 <code>2.0</code>）时，<code>grind</code> 产生内核拒绝的证明的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/14398">#14398</a>
+实现 <code>vcgen +jp</code>，使 <code>if</code> 或 <code>match</code> 后的代码只验证一次。不带 <code>+jp</code> 时，<code>vcgen</code> 将该代码复制到各分支，连续 <code>k</code> 次拆分会得到 <code>2ᵏ</code> 份代码和验证条件。使用 <code>+jp</code> 后，验证条件生成量随 <code>k</code> 线性增长。共享代码的验证条件会得到一个假设，描述各分支结束时已知的事实，例如 <code>(n &gt; 0 ∧ x = 1) ∨ (¬n &gt; 0 ∧ x = 2)</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15819">#15819</a>
+修复 <code>grind</code> 合并常函数之间的等式、且某个等价类含有多个 lambda 时的内核错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15812">#15812</a>
+修复 <code>lia</code> 处理对同一 2 的幂混合使用 <code>/</code> 和 <code>%</code> 的目标时的失败。例如 <code>t % 64 ≤ (64 * t + y) % 4096 / 64</code>，此前 <code>omega</code> 能证明它，但 <code>lia</code> 会耗尽 <code>liaSteps</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15804">#15804</a>
+新增 <code>grind</code> 选项 <code>maxChar</code>（默认 <code>0</code>）。基于 <code>Sym.simp</code> 的规范化器现在只对特征未知或不大于 <code>maxChar</code> 的类型规范化算术项。因此 <code>BitVec</code>、<code>Fin n</code>、<code>UIntN</code>、<code>IntN</code> 上的项默认保持原样，与旧规范化器一致。此前 <code>BitVec 64</code> 上的 <code>x - y</code> 会变为 <code>x + 18446744073709551615 * y</code>，使以 <code>x - y</code> 为键的 <code>[grind =]</code> 规则以及将 <code>BitVec</code>、<code>UIntN</code> 项变为 <code>Nat</code> 的转换无法识别减法。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15803">#15803</a>
+修复 <code>grind</code> 的一处不完备性：若一个 lambda 用作两个不同函数的实参，以前不会对第二个函数进行函数外延性拆分。例如给定 <code>a = b</code>，即便 <code>fun x =&gt; k x a</code> 还出现在假设 <code>g (fun x =&gt; k x a)</code> 中，现在也能关闭 <code>f (fun x =&gt; k x a) = f (fun x =&gt; k x b)</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15802">#15802</a>
+<code>grind</code> 现在从项 <code>⟨v, h⟩ : {x // p x}</code> 推出 <code>p v</code>，所以即使其中存储的证明 <code>h</code> 的类型仅与 <code>p v</code> 定义相等，也能使用子类型的事实。例如 <code>Subtype.forall</code> 将 <code>∀ x : {b // R a b}, q x</code> 规范化为 <code>∀ b (h : R a b), q ⟨b, h⟩</code> 后，<code>⟨b, hab⟩</code> 在 <code>hab : diag R a b</code> 下的实例现在可以消解。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15796">#15796</a>
+<code>vcgen</code> 将局部变量 <code>x</code> 的纯前置条件 <code>x = t</code> 代入目标其余部分，并在局部上下文中保留 <code>x = t</code>。例如调用 <code>let r ← g</code> 的后置条件为 <code>r = 41</code> 时，<code>f 41</code> 的规约可用于下一次调用 <code>f r</code>。验证条件现在在原先显示 <code>x</code> 的地方显示 <code>t</code>；这是支持 Iris 的 HeapLang 示例所需的功能。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15773">#15773</a>
+修复 <code>grind</code> 使用 <code>Sym.simp</code> 规范化器处理 <code>decide (rc ≤ Int32.minValue + c) = false</code> 等假设时达到 <code>maxRecDepth</code> 的问题，并使规范化器在 <code>decide</code> 下重写后生成标准实例。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15772">#15772</a>
+使用 <code>Sym.simp</code> 规范化器的 <code>grind</code> 现在对满足 <code>n &lt; 2^32</code> 的数值计算 <code>USize.toNat n</code>，因而能与旧规范化器一样关闭 <code>0 &lt; (0x10000 : USize).toNat</code> 等目标。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15770">#15770</a>
+修复 <code>grind</code> 使用 <code>Sym.simp</code> 规范化器处理 <code>(let j := k; fun s =&gt; s.2 = j) (a, b)</code> 等假设时失败的问题。<code>mvcgen</code> 的框架会产生这种形式。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15767">#15767</a>
+修复 <code>grind</code> 使用 <code>Sym.simp</code> 规范化器处理 <code>i : BitVec (id 32)</code> 上 <code>i ≠ 0</code> 等目标时的内核错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15766">#15766</a>
+修复 <code>grind</code> 使用 <code>Sym.simp</code> 规范化器处理特征为零的域上 <code>a ≠ 1/2</code> 等假设时的内核错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15765">#15765</a>
+修复 <code>grind</code> 使用 <code>Sym.simp</code> 规范化器处理域上 <code>z / (-0) = 0</code> 等目标时的内核错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15764">#15764</a>
+当 <code>Int</code> 项已经是正规形时，<code>simp +arith</code> 会报告没有变化。两个 <code>grind</code> 规范化器都会保留数值与原子之间等式的原始方向，包括数值一侧写成 <code>2 * 3 - 7</code> 或 <code>(3 : Fin 5) + 4</code> 等表达式时。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15763">#15763</a>
+<code>simp +arith</code> 和两个 <code>grind</code> 规范化器现在分别将 <code>x + -1 * y = 0</code> 与 <code>x + k = 0</code> 写作 <code>x = y</code> 与 <code>x = -k</code>。这是文档规定的正规形；此前原本形如 <code>p = 0</code> 的输入不会改变，所以 <code>x + 5 = 0</code> 和 <code>x + -1 * y = 0</code> 保持原状，而 <code>2 * x = 2 * y</code> 却会变成 <code>x = y</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15760">#15760</a>
+修复 <code>simp</code> 在依赖量化 <code>∀ (h : p), q h</code>（<code>p : Prop</code>）上循环的问题，发生于化简 <code>p</code> 返回证明但不改变项时。例如对已经规范化的 <code>Int</code> 算术，<code>simp +arith</code> 处理含该算术的 <code>p</code> 时可能如此。此前 <code>Subtype.forall</code> 成为 <code>grind</code> 规范化规则后，<code>grind</code> 和 <code>lia</code> 会在 <code>∀ (k : ℕ) (x : X k), …</code> 等假设上达到 <code>maxRecDepth</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15753">#15753</a>
+基于 <code>Sym.simp</code> 的 <code>grind</code> 规范化器（<code>backward.grind.normalizer := false</code>）会先对应用的 lambda 实参作 η 归约，再化简函数体，从而可关闭 <code>id (fun x =&gt; Nat.succ x) = id Nat.succ</code>。lambda 变为 <code>Nat.succ</code>，而不是无法与未应用的 <code>Nat.succ</code> 联系的 <code>fun x =&gt; x + 1</code>。旧规范化器通过按定义相等使用 <code>eq_self</code> 关闭这类目标；<code>Sym.simp</code> 不使用该机制。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15725">#15725</a>
+<code>grind</code> 每次规范化模式时不再重新构建 <code>Sym.simp</code> 规范化定理集合。使用 <code>backward.grind.normalizer := false</code> 时，以前每次应用 <code>[grind]</code> 属性以及 <code>instantiate</code> 或 <code>finish</code> 引用的每个定理都要完整转换 <code>[grind norm]</code> 集合，导致 <code>grind_ite_trace</code> 超时。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15748">#15748</a>
+将 <code>Subtype.forall</code> 和 <code>Subtype.exists</code> 加入 <code>grind</code> 的规范化规则，使假设 <code>∀ α : {a // p a}, q α</code> 变成 <code>∀ a, p a → q ⟨a, _⟩</code>。由于 <code>grind</code> 会立即拆分子类型绑定，目标中不会包含 <code>Subtype.val</code> 项，因此以前无法实例化原来的 E 匹配模式 <code>Subtype.val ?α</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15745">#15745</a>
+修复目标类型包裹于 <code>Expr.mdata</code> 时 <code>grind</code> 不引入蕴涵或全称量词假设的问题，例如使用 <code>have</code>（<code>noImplicitLambda</code>）后。此前目标会被整体取反，导致规范化器和求解器收到 <code>¬(p → q)</code> 形式的假设。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15703">#15703</a>
+修复 <code>grind</code> 使用 <code>Sym.simp</code> 规范化器（<code>backward.grind.normalizer false</code>）时处理 <code>grind_9216</code> 等目标的失败。形如 <code>¬∃ a, (p a ∨ q a) ∧ ∃ b, r a b</code> 的存在量词否定需要为每个析取项生成一个全称事实，以便各自获得 E 匹配模式。此前 <code>Sym.simp</code> 将其保留为体内带析取的单个 <code>∀ a b, …</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15701">#15701</a>
+修复在某些半环上使用 <code>Sym.simp</code> 规范化器（<code>backward.grind.normalizer false</code>）使 <code>grind</code> 报告“error while initializing arithmetic operators”的问题。若合成的 <code>NatCast</code> 实例与 <code>Grind.Semiring</code> 实例的 <code>natCast</code> 字段在可约透明度下并非定义相等，即使目标不含转换，以前也可能失败。</p></li></ul></section><section><h2 id="Manual-Releases-v4_37_0-Compiler">编译器<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-Compiler" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/16520">#16520</a>
+修复多处文件描述符泄漏，并使 <code>io.cpp</code> 能更可靠地处理 <code>close</code> 改写 <code>errno</code> 的情况。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/14954">#14954</a>
+<code>Nat.shiftLeft</code> 对较小的值直接按机器字运算，避免每次移位都调用 GMP，省去三次堆分配，使 <code>7 &lt;&lt;&lt; 4</code> 的开销与其他原生 <code>Nat</code> 操作相当。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16515">#16515</a>
+修复在 <code>main</code> 中抛出 <code>IO.Error.unexpectedEof</code> 时的段错误。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16510">#16510</a>
+编译器增加对 2^32 至 2^64 之间 Nat 字面量的专门支持，此前已支持到 2^32。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16357">#16357</a>
+所有平台的 libuv 均升级为 1.53.0。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16376">#16376</a>
+使 <code>LEAN_STACK_SIZE_KB</code> 也适用于 libuv 事件循环线程。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16363">#16363</a>
+将各平台的 OpenSSL 更新至最新可用版本。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15586">#15586</a>
+新增 <code>Runtime.deepCopy</code> 操作，遍历对象图并复制沿途遇到的所有对象。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16276">#16276</a>
+修复编译代码的内存泄漏：将未提取为闭项的字符串或大型 <code>Nat</code> 字面量传给只读该参数的汇合点时会发生，例如使用 <code>set_option compiler.extract_closed false</code> 时。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15779">#15779</a>
+使 <code>IO.appPath</code> 可用于与父命名空间共享 <code>/proc</code> 挂载的 PID 命名空间，例如沙箱和无根容器。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16251">#16251</a>
+违反线性标记时，可以选择打印回溯。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16213">#16213</a>
+检查 olean 压缩器内部的分配失败，缓冲区也改用 Lean 的分配器，不再固定使用 <code>malloc</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16195">#16195</a>
+所有 32 位目标的默认线程栈均改为 8 MB，而不限于 Emscripten，修复 #12971 引入的回退。32 位进程没有足够地址空间为每个线程分配 1 GB，创建任务可能以 <code>failed to create thread: Resource temporarily unavailable</code> 中止。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16211">#16211</a>
+修复对 USize 作模式匹配的编译。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16137">#16137</a>
+修复 <code>lean</code> 在 WebAssembly（wasm32）及 i386 等 32 位目标上的退出码。此前给出 <code>--version</code>、<code>--help</code>、<code>--deps</code> 等选项、未知选项、无效实参、未指定文件或使用 <code>--run</code> 时，<code>lean</code> 的退出码取自堆地址，而非 0、1 或程序 <code>main</code> 的退出码。不带 <code>--run</code> 处理文件的运行以 <code>IO.Process.exit</code> 结束，因而不受影响。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16090">#16090</a>
+修正八个 FFI 函数的定义，其形参数量与生成的 C 代码传入的数量相差一个。在 WebAssembly 上，若 Lean 的 C++ 与生成的 C 未同时以 LTO 编译，wasm-ld 会为每个函数报告 <code>function signature mismatch</code>，调用时会触发陷阱。所有 Lean 程序都会通过 <code>IO.FS.createTempFile</code> 和 <code>IO.FS.createTempDir</code> 调用其中的 <code>lean_io_create_tempfile</code>、<code>lean_io_create_tempdir</code>；另六个由 <code>Lean</code> 库调用。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16153">#16153</a>
+IR 解释器现在就地执行 <code>USize</code>、<code>UInt64</code> 和 <code>Array.uget</code>/<code>uset</code> 原语，不再调用装箱的原生包装器。完整构建 Mathlib 的指令数减少 3.7%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16148">#16148</a>
+加快 IR 解释器查找被调用函数。Mathlib 总指令数减少 1.8%，单个文件最高减少 8.5%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16049">#16049</a>
+修复大型列表字面量编译耗时呈二次增长的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16023">#16023</a>
+允许安全地以标量调用 <code>isExclusiveUnsafe</code>，并将 <code>isExclusiveUnsafe</code> 和 <code>ptrAddrUnsafe</code> 标记为 <code>never_extract</code>。标量按定义不能共享，因此被视为独占。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15950">#15950</a>
+修复未使用 GMP 的 mpz 实现中的若干问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15816">#15816</a>
+根据指针大小而非 <code>LEAN_EMSCRIPTEN</code> 选择 <code>LEAN_SCALAR_PTR_LITERAL</code> 的形式，修复 wasm32-wasip1、i686 等 32 位目标上静态对象的标量字段，例如名称字面量的哈希。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15890">#15890</a>
+对跨线程共享或从导入环境可达的惰性计算求值时，不再计入强制求值线程的心跳。首先执行求值的线程受调度影响，以前的计数会导致心跳数及 <code>maxHeartbeats</code> 错误不确定。线程局部的惰性计算仍按原方式计数。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15774">#15774</a>
+将 LLVM 从 23.1.1 升级到 23.1.3。这也是首次使用基于 RHEL 的新 LLVM 构建，因而兼容更早的 glibc 版本。</p></li></ul></section><section><h2 id="Manual-Releases-v4_37_0-FFI">FFI<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-FFI" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/15957">#15957</a>
+删除未使用且不安全的 <code>lean_utf8_strlen</code> 函数，修复其处理截断的 UTF-8 输入时可能越过 NUL 结尾缓冲区读取的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15980">#15980</a>
+从 <code>src</code> 头文件移除过时的 <code>lean_string_data</code> 声明及其 C++ 包装器。此前只删除了函数实现，仍保留了声明。</p></li></ul></section><section><h2 id="Manual-Releases-v4_37_0-Server">服务器<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-Server" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/16314">#16314</a>
+对文档字符串中出现的所有标记记号统一使用 <code>documentation</code> 修饰符，取代此前对 Verso 文档字符串内外文本记号的区别处理，方便编辑器兼容更多主题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15550">#15550</a>
+新增 <code>#html</code> 命令，通过部件消息在信息视图中显示 HTML 值。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/13674">#13674</a>
+为 Markdown 和 Verso 增加与编辑器 Markdown 主题对应的语义记号。编辑器稍作更新即可让文档字符串获得一致的格式，无需在客户端重新实现这两个复杂解析器。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15846">#15846</a>
+支持折叠作为声明定义体的证明。</p></li></ul></section><section><h2 id="Manual-Releases-v4_37_0-Lake">Lake<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-Lake" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/13519">#13519</a>
+将 <code>Lake.BuildTrace.inputs</code> 重构为逆序的 <code>List</code>。性能剖析显示，即使构建无需执行任何动作，跨线程使用也会使复制 <code>inputs</code> 数组耗费大量时间；<code>List</code> 避免了这一开销。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16518">#16518</a>
+修复使用 Lake 工件缓存时打开文件导致语言服务器报告“missing data file for module”的错误。这发生在某个依赖私有导入了另一模块，且构建目录中没有适用的 olean 文件（例如之前未经缓存的构建产物）时。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16514">#16514</a>
+将 <code>LEAN_NUM_THREADS</code> 传递给 comparator 启动的相关 Lean 子进程。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16351">#16351</a>
+新增包配置选项 <code>downloadCacheService</code>。Lake 将该服务作为对该包执行 <code>lake cache get</code> 的默认来源。启用工件缓存时，即便没有执行 <code>lake cache get</code>，Lake 也会在包构建期间按需下载输出和工件。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16475">#16475</a>
+在运行 <code>leantar</code> 前确保移除目标 <code>ltar</code> 文件。从缓存恢复的 <code>ltar</code> 可能是只读的，会导致 Windows 上的 <code>leantar</code> 无法覆盖它。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16471">#16471</a>
+防止并发获取操作覆盖构建存储中的作业，并保证各次获取总是得到同一个作业。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16470">#16470</a>
+修复构建写出新工件后失败、再撤销源文件改动时，新构建输出可能与过期跟踪记录关联的问题。Lake 现在在运行构建动作前先删除跟踪记录。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16472">#16472</a>
+修复若干未将错误正确归入相应构面的作业的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16461">#16461</a>
+自动将下载的工件写入缓存。按需下载现在也像 <code>lake cache get</code> 一样先写入临时文件，再以最终名称存储。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16457">#16457</a>
+若模块源文件在构建期间（从计算导入到详译结束）发生变化，就使该模块构建失败，以减少并发编辑导致无效构建的可能性。例如，过去在构建期间编辑源文件，可能会让跟踪记录把编辑前的文件映射到编辑后的构建结果，导致构建存储中的记录出错。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16439">#16439</a>
+修复 Lake 解包 <code>.ltar</code> 归档时可能保留过期 <code>.hash</code> 文件的问题。过去解包前只删除工件，没有清除其哈希。现在 <code>clearOutputArtifacts</code> 和 <code>clearIROutputArtifacts</code> 会一并删除工件及其哈希。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16086">#16086</a>
+Lake 的构建存储改用 <code>Std.Mutex</code> 管理修改，而不再使用 <code>IO.Ref</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16302">#16302</a>
+可以通过新的 <code>cache_service</code> TOML 表或 Lean DSL 声明在包中指定缓存服务，并用 <code>lake cache get --service</code> 选用。上传（<code>put</code> 或 <code>put-unstaged</code>）不支持包中指定的服务。每个名称至多对应一个服务；包自身的服务优先于依赖，系统配置中的服务又优先于所有包中的服务。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15861">#15861</a>
+以原子方式写入缓存文件，防止并发读取者观察到只写了一部分的工件。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16121">#16121</a>
+修复 <code>CacheMap.writeFile</code> 在锁定文件之前就将其截断的问题。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/14725">#14725</a>
+<code>lake cache get</code> 和 <code>lake cache put</code> 会重试暂时失败的传输，例如连接中断或下载内容损坏。此前一次失败就会使命令失败；现在每次传输最多尝试三次。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15805">#15805</a>
+Lake 优先从构建存储的一份快照计算传递导入闭包，遇到缺失工件时才访问真实构建存储，从而减少对主存储的争用，后者的读取必须是原子的。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16096">#16096</a>
+更明确地说明 comparator 的使用前提和保证。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16083">#16083</a>
+新增 Lake 基准测试，衡量计算模块设置的性能。该计算遍历传递导入图，耗时随导入闭包规模增长。实验表明，在包含数千个模块的项目中，这是重要的可扩展性瓶颈。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15894">#15894</a>
+修复 <code>lake update --keep-toolchain</code>，使根包自身 <code>require</code> 中锁定的修订优先于其他依赖清单中锁定的修订，与不带该标志时一致。此前根包的条目可能被替换成依赖使用的较旧修订，并标记为继承。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16019">#16019</a>
+<code>lake comparator</code> 和 <code>lake check</code> 支持 <code>--json</code> 标志。指定后，在标准输出上打印一份最终 JSON 报告，取代连续的进度输出。JSON 格式有版本号，便于机器读取；具体格式由 <code>LakeComparatorReport</code> 和 <code>LakeCheckReport</code> 的 <code>ToJson</code>、<code>FromJson</code> 实例规定。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15775">#15775</a>
+comparator 要求待填写的定义只写 <code>sorry</code>，或写为体部为 <code>sorry</code> 的 lambda。这样挑战更规范，也无法事先依赖待填写定义具有某个特定值。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15762">#15762</a>
+<code>lake check</code> 现在像 <code>lake comparator</code> 一样，先检查项目公理再运行各内核。此前若使用 <code>--paranoid</code>，采用了非标准公理（例如经 <code>native_decide</code> 引入）的项目只能由外部检查器拒绝，有时得到 <code>nanoda</code> panic 等不直观的失败信息，也看不到指出未获准公理的报告。</p></li></ul></section><section><h2 id="Manual-Releases-v4_37_0-Other">其他<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=Manual-Releases-v4_37_0-Other" title="永久链接">🔗</a></span></h2><ul><li><p><a href="https://github.com/leanprover/lean4/pull/16915">#16915</a>
+更新随附的 Lean Beam，改进诊断处理、推测性命令检查和工具链设置。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16473">#16473</a>
+更新随附的 <code>lean-beam</code>，支持推测性性能剖析，并改进 Lean 语言服务器兼容性、取消机制和错误报告。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16349">#16349</a>
+改进 Lean 无法加载 .olean 时的错误消息，例如在 Linux 上达到内存映射上限时。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/16107">#16107</a>
+修复内核检查含同一应用的长链的项时出现的二次性能退化，例如 <code>"ff…f" = String.ofList (List.replicate n 'f')</code>。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/14362">#14362</a>
+使用每模块的前缀树取代导入常量哈希映射。前缀树写入 olean，在首次访问时延迟合并，避免每次导入均从头构建映射。Mathlib 的总构建实际耗时减少 3.0%；导入整个 Mathlib 的 CPU 时间减少 3.4%，内存减少 128 MB；构建期间用于导入的时间减少 36%，代价是 olean 文件增大 1.1%。</p></li><li><p><a href="https://github.com/leanprover/lean4/pull/15853">#15853</a>
+<code>Kernel.Environment.replay</code> 会在添加其他常量前，先添加 <code>String.ofList</code> 和 <code>Char.ofNat</code>（若存在）。内核将字符串字面量展开为 <code>String.ofList [Char.ofNat n, …]</code>，但这两个常量不是归约字符串字面量的声明的语法依赖。如果重放仅按语法依赖排列声明，就可能先检查这类声明而错误地拒绝它，例如：</p><pre>theorem t1 : "abc" ++ "def" = "abcdef" := by decide
+</pre></li></ul></section></section><nav class="prev-next-buttons"><a class="local-button active" href="releases/#release-notes" rel="prev" title="发行说明"><span class="arrow">←</span><span class="where">发行说明</span></a><a class="local-button active" href="releases/v4.36.0/#release-v4___36___0" rel="next" title="Lean 4.36.0 (2026-11-16)"><span class="where">Lean 4.36.0 (2026-11-16)</span><span class="arrow">→</span></a></nav></div></main></div></body></html>
