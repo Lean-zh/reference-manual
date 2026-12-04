@@ -4,12 +4,13 @@ on:
     push:
         branches: [maintenance/check-pages-origin]
 
-permissions: {}
+permissions:
+    contents: read
 
 jobs:
     compare:
         runs-on: ubuntu-latest
-        timeout-minutes: 3
+        timeout-minutes: 5
         steps:
             - name: Read the same URLs from public DNS and the GitHub Pages origin
               shell: bash
@@ -36,3 +37,49 @@ jobs:
                           rm "$body"
                       done
                   done
+            - uses: actions/checkout@v4
+            - name: Verify the proposed Nginx route on loopback
+              shell: bash
+              run: |
+                  if ! command -v nginx >/dev/null; then
+                      sudo apt-get -qq update
+                      sudo apt-get -y -qq install nginx
+                  fi
+                  dir=$(mktemp -d)
+                  cat > "$dir/nginx.conf" <<EOF
+                  pid $dir/nginx.pid;
+                  error_log $dir/error.log;
+                  events {}
+                  http {
+                      access_log off;
+                      proxy_temp_path $dir/proxy_tmp;
+                      client_body_temp_path $dir/body_tmp;
+                      fastcgi_temp_path $dir/fastcgi_tmp;
+                      uwsgi_temp_path $dir/uwsgi_tmp;
+                      scgi_temp_path $dir/scgi_tmp;
+                      server {
+                          listen 127.0.0.1:18882;
+                          server_name www.leanprover.cn;
+                          include $GITHUB_WORKSPACE/deploy/nginx-reference-manual.conf;
+                          location / { return 404; }
+                      }
+                  }
+                  EOF
+                  nginx -p "$dir" -c "$dir/nginx.conf" -t
+                  nginx -p "$dir" -c "$dir/nginx.conf"
+                  trap 'nginx -p "$dir" -c "$dir/nginx.conf" -s quit' EXIT
+                  base=http://127.0.0.1:18882/reference-manual
+                  redirect=$(curl --silent --show-error --max-time 5 --output /dev/null \
+                      --write-out '%{http_code} %{redirect_url}' "$base?q=lean")
+                  test "$redirect" = "301 $base/?q=lean"
+                  while read -r path digest; do
+                      curl --fail --silent --show-error --max-time 20 "$base$path" -o "$dir/result"
+                      echo "$digest  $dir/result" | sha256sum --check --status
+                      echo "Nginx served the published file at /reference-manual$path"
+                  done <<'FILES'
+                  / 1a7c818039af39499524efb9ecec51a7d729fb22df36d494fc214d560cbbf3cb
+                  /latest/ 7cafad13016fbc1bb230baa6b77c004d57b82163f2201ef3741e2407e47c06b6
+                  /4.36.0-rc2/index.html dabb1bf69f3760973a5bd19edf118ea6dcda68c6e87e2c99de5a2fbe1cbd423a
+                  /4.36.0-rc2/Basic-Types/Arrays/ 3a3c0047e5af9c0c291c0c346513e1944950332d2ed1d993993ea27a3ca24135
+                  /4.36.0-rc2/-verso-search/search-box.css f7c742f4b6439d1f4b027a4da1f22994939d7b34f5af6e2a260fc03497003a5e
+                  FILES
