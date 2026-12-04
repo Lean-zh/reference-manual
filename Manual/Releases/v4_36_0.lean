@@ -7,31 +7,302 @@ Author: Joscha Mennicken
 import VersoManual
 import Manual.Meta
 import Manual.Meta.Markdown
+import Std.WP
+import Std.Tactic.BVDecide
 
 open Manual
 open Verso.Genre
 open Verso.Genre.Manual
 open Verso.Genre.Manual.InlineLean
 
-#doc (Manual) "Lean 4.36.0-rc2 (2026-10-27)" =>
+open Std.WP Lean.Order
+
+set_option experimental.intrinsic true
+set_option experimental.vcgen true
+
+#doc (Manual) "Lean 4.36.0 (2026-11-16)" =>
 %%%
 tag := "release-v4.36.0"
 file := "v4.36.0"
 %%%
 
-:::warn
-这些发布说明描述的是_候选版本_，而非最终版本。
-内容可能不完整，并且可能变化。
-:::
-
-此版本合入了 219 项更改。
-除下面列出的 65 项新增功能
-和 83 项修复外，
+此版本合入了 222 项更改。
+除下文列出的 66 项新增功能
+和 84 项修复外，
 还有 11 项重构，
 1 项文档改进，
 30 项性能改进，
 3 项测试套件改进，
-以及 26 项其他更改。
+以及 27 项其他更改。
+
+# 版本亮点
+%%%
+file := "Highlights"
+tag := "Manual-Releases-v4_36_0-Highlights"
+%%%
+
+Lean 4.36.0 是一个以巩固现有功能为主的版本。
+函数契约现在能描述抛出异常时的行为。{tactic}`bv_decide` 可以对未解释函数进行推理，{tactic}`grind` 也能证明更多关于位向量、字符和 `Fin` 的目标。
+库中新增了 HTML 类型及其专用语法。`String` 的 `<` 现按 UTF-8 字节定义，`Float` 的 `min` 和 `max` 则遵循 IEEE 754。
+其余许多工作集中在性能上：类型类缓存在命令间保留，若干开销随文件大小呈二次增长的问题也已消除。Mathlib 的构建现比以往快约 12%。
+
+_本节亮点由 Juanjo Madrigal 撰写。_
+
+## 实验性功能：契约中的异常
+%%%
+file := "Experimental-Exceptions-in-Contracts"
+tag := "Manual-Releases-v4_36_0-Experimental-Exceptions-in-Contracts"
+%%%
+
+此前，`def` 契约中的 `ensures` 子句只能描述函数正常返回时的情况。
+[#15091](https://github.com/leanprover/lean4/pull/15091) 新增了 `throws` 子句，用来指定抛出异常时应成立的条件。
+它位于 `ensures` 之后，绑定异常的方式与 `ensures` 绑定结果相同：
+
+```lean (name := safeDivSpec)
+def safeDiv (a b : Nat) : Except String Nat
+    ensures r => r = a / b
+    throws e => e = "division by zero" ∧ b = 0
+  := do
+  if b = 0 then throw "division by zero"
+  return a / b
+
+#check safeDiv.spec
+```
+```leanOutput safeDivSpec
+safeDiv.spec (a b : Nat) : ⦃ ⊤ ⦄ safeDiv a b ⦃ fun r => r = a / b; fun e => e = "division by zero" ∧ b = 0 ⦄
+```
+
+在状态单子中，该子句还绑定抛出异常时的状态。
+因此可以规定，操作失败时状态保持不变：
+
+```lean
+def push (x : Nat) : ExceptT String (StateM (List Nat)) Unit
+    given (xs : List Nat)
+    requires s => s = xs
+    ensures _ s => s = x :: xs
+    throws e s => e = "full" ∧ s = xs
+  := do
+  let s ← get
+  if s.length ≥ 3 then throw "full"
+  set (x :: s)
+```
+
+若单子有多层异常（如 `ExceptT String (Except Nat)`），可用类型标注 `throws (e : Nat) => ...` 选择子句针对的层。
+未指定 `throws` 子句的层使用后置条件 `⊥`，即函数不会在该层抛出异常。
+换言之，省略 `throws` 就承诺没有异常，而 {tactic}`vcgen` 会验证这一承诺：
+
+```
+def leaky (n : Nat) : Except String Nat
+    ensures r => r = n
+  := do
+  if n > 100 then throw "too big"
+  return n
+```
+```
+unproved verification conditions for the contract of `leaky`; discharge them in a `where finally | spec => ...` section of the definition
+case vc1
+n : Nat
+h✝ : 100 < n
+⊢ ⊥ "too big"
+```
+
+剩余目标要求证明：当 `100 < n` 时抛出的异常 `"too big"` 满足 `⊥`。
+这是无法证明的，因此契约需要为该情况给出 `throws` 子句。
+
+契约和 {tactic}`vcgen` 仍为实验性功能，每次使用都会产生警告。
+可以用 `set_option experimental.intrinsic true` 和 `set_option experimental.vcgen true` 关闭这些警告。
+
+另外几项较小的改动使 {tactic}`vcgen` 更易使用。
+现在单独 `import Std.WP` 即可使用 {tactic}`vcgen`（[#15290](https://github.com/leanprover/lean4/pull/15290)），验证条件也不再显示 `do` 块的汇合点（[#15322](https://github.com/leanprover/lean4/pull/15322)）。
+更多异常后置条件会产生形如 `∀ e, e = "x" → ...` 的逐点验证条件（[#14827](https://github.com/leanprover/lean4/pull/14827)）。
+{tactic}`vcgen` 还能直接处理更多前置条件形式，例如合取和 `∃ h : i < xs.size, ...`（[#15487](https://github.com/leanprover/lean4/pull/15487)、[#15491](https://github.com/leanprover/lean4/pull/15491)、[#15515](https://github.com/leanprover/lean4/pull/15515)）。
+
+## `bv_decide` 中的未解释函数
+%%%
+file := "Uninterpreted-Functions-in-bv-decide"
+tag := "Manual-Releases-v4_36_0-Uninterpreted-Functions-in-bv-decide"
+%%%
+
+{tactic}`bv_decide` 将位向量上的各项运算转换成电路，但函数变量 `f : BitVec 8 → BitVec 8` 没有对应的电路。
+因此每个应用 `f x` 都被替换为互不相关的新变量。默认情况下，{tactic}`bv_decide` 甚至无法从 `x = y` 推出 `f x = f y`。
+[#15398](https://github.com/leanprover/lean4/pull/15398) 新增了 `+uf` 选项。启用后，{tactic}`bv_decide` 会按需加入这类事实，再增量求解：
+
+```lean
+example (f : BitVec 8 → BitVec 8) (x y : BitVec 8)
+    (h₁ : x &&& y = x) (h₂ : y &&& x = y) : f x = f y := by
+  bv_decide +uf
+```
+
+目前仅支持返回 `Bool` 或 `BitVec` 的函数，且只处理其中非依赖的 `Bool` 和 `BitVec` 类型的实参。
+
+## `grind` 可解决更多目标
+%%%
+file := "More-Goals-for-grind"
+tag := "Manual-Releases-v4_36_0-More-Goals-for-grind"
+%%%
+
+{tactic}`grind` 通过{ref "grind-hom"}[同态]将位向量和定宽整数运算转换成 {name}`Nat` 和 {name}`Int` 上的算术。现在它还支持掩码、拼接、循环移位、有符号比较和移位、乘方等操作。
+{tactic}`grind` 也能识别字符字面量对应的数值。
+此外，它现在会使用下文 `score_a` 这样的定理，即使其模式含有包含字符字面量、负整数或 `fun` 的闭实参。
+以前只有显式传入这些定理时才会使用：
+
+```lean
+example (x : BitVec 8) :
+    (x &&& 0xe0).toNat = x.toNat / 32 % 8 * 32 := by grind
+example (x y : BitVec 8) :
+    (x ++ y).toNat = x.toNat * 2 ^ 8 + y.toNat := by grind
+example (x y z : BitVec 16) : x.slt y → y.sle z → x.slt z := by grind
+example (y : Char) : y = 'a' → y.toNat = 97 := by grind
+
+def score : Char → Nat := fun _ => 1
+@[grind =] theorem score_a : score 'a' = 1 := rfl
+example : score 'a' = 1 := by grind
+```
+
+相关 PR：[#15345](https://github.com/leanprover/lean4/pull/15345), [#15348](https://github.com/leanprover/lean4/pull/15348), [#15350](https://github.com/leanprover/lean4/pull/15350), [#15364](https://github.com/leanprover/lean4/pull/15364), [#15365](https://github.com/leanprover/lean4/pull/15365), [#15367](https://github.com/leanprover/lean4/pull/15367), [#15369](https://github.com/leanprover/lean4/pull/15369), [#15370](https://github.com/leanprover/lean4/pull/15370), [#15259](https://github.com/leanprover/lean4/pull/15259), [#15262](https://github.com/leanprover/lean4/pull/15262), [#15445](https://github.com/leanprover/lean4/pull/15445), [#15411](https://github.com/leanprover/lean4/pull/15411), [#15448](https://github.com/leanprover/lean4/pull/15448), [#15311](https://github.com/leanprover/lean4/pull/15311).
+
+此版本中 {tactic}`grind` 的其余改动大多是在为新的规范化器做准备。新实现基于 `Sym.simp`，即 `sym =>` 模式使用的化简器。
+它尚未默认启用，可通过 `set_option backward.grind.normalizer false` 试用（[#15464](https://github.com/leanprover/lean4/pull/15464)）。
+
+## 加快详译并减少重新构建
+%%%
+file := "Faster-Elaboration-and-Fewer-Rebuilds"
+tag := "Manual-Releases-v4_36_0-Faster-Elaboration-and-Fewer-Rebuilds"
+%%%
+
+[#14316](https://github.com/leanprover/lean4/pull/14316) 在命令间保留类型类解析结果。如果查询不涉及元变量、局部变量或局部实例，且曾在之前的命令中出现，就可以从缓存中取得答案。
+只有当搜索依赖的实例、合一提示、可约性设置和选项保持不变时才会复用缓存条目（[#15325](https://github.com/leanprover/lean4/pull/15325)、[#15354](https://github.com/leanprover/lean4/pull/15354)、[#15355](https://github.com/leanprover/lean4/pull/15355)、[#15399](https://github.com/leanprover/lean4/pull/15399)）。
+因此，构建标准库时类型类解析耗时减少了约 14%。
+
+之前有几项开销会随文件大小增长，使长文件的详译耗时呈二次增长；这些开销现已消除（[#15223](https://github.com/leanprover/lean4/pull/15223)、[#15228](https://github.com/leanprover/lean4/pull/15228)、[#15232](https://github.com/leanprover/lean4/pull/15232)）。
+例如，某文件含有 4,000 对递归定义及用 `simp only` 展开该定义的定理，详译时间从 99 秒降至 32 秒。
+在语言服务器以外，导入使用模块系统的模块更快，所需内存也更少，导入 Mathlib 的耗时因而减少约 6%（[#15512](https://github.com/leanprover/lean4/pull/15512)）。
+`module` 也不再导出仅在证明内部使用的方程引理或私有声明的扩展数据，因而更改这些内容不会触发下游重新构建（[#15558](https://github.com/leanprover/lean4/pull/15558)、[#15559](https://github.com/leanprover/lean4/pull/15559)）。
+
+## 其他语言改进
+%%%
+file := "Other-Language-Improvements"
+tag := "Manual-Releases-v4_36_0-Other-Language-Improvements"
+%%%
+
+[#11386](https://github.com/leanprover/lean4/pull/11386) 允许嵌套归纳类型上的函数像通过 {name}`List.map` 一样，通过 {name}`List.any` 和 {name}`List.all` 递归，无需手工证明终止性：
+
+```lean
+inductive RoseTree where
+  | node : Nat → List RoseTree → RoseTree
+
+def RoseTree.contains (t : RoseTree) (k : Nat) : Bool :=
+  match t with
+  | .node v cs => v == k || cs.any (fun c => c.contains k)
+```
+
+[#15516](https://github.com/leanprover/lean4/pull/15516) 取消了每个构造子最多包含 255 个非标量字段的限制，因此结构体也不再受此限制。
+`@[deprecated]` 缺少 `since` 的警告现在附带插入当前日期的代码操作（[#15572](https://github.com/leanprover/lean4/pull/15572)）。
+
+## Lake 与工具链
+%%%
+file := "Lake-and-Toolchain"
+tag := "Manual-Releases-v4_36_0-Lake-and-Toolchain"
+%%%
+
+[#12545](https://github.com/leanprover/lean4/pull/12545) 新增 `lake samply`，用 [samply](https://github.com/mstange/samply) 记录 Lean 可执行文件的 CPU 性能剖析数据，并以可读的 Lean 名称代替编码后的名称，将数据提供给 [Firefox Profiler](https://profiler.firefox.com)。
+samply 本身需要单独安装：
+
+```
+lake samply mergeSort -- -- 10   # arguments after the second `--` go to the executable
+```
+
+[#15630](https://github.com/leanprover/lean4/pull/15630) 为 `lake shake` 添加 `--add-downstream <MODULE>` 和 `--add-public-downstream <MODULE>`。
+这些选项确保项目中的每个模块都直接或间接导入指定模块（例如用来注册项目检查器的模块），并补上缺少的导入。
+若添加导入会产生循环，则跳过该模块。
+
+Linux 和 macOS 工具链现在随附 [Lean Beam](https://github.com/leanprover/lean-beam)（[#15665](https://github.com/leanprover/lean4/pull/15665)）。它既是命令行工具，也是 MCP 服务器，允许 AI 智能体及其他工具通过语言服务器操作 Lean 项目。
+
+## 库的亮点
+%%%
+file := "Library-Highlights"
+tag := "Manual-Releases-v4_36_0-Library-Highlights"
+%%%
+
+[#14935](https://github.com/leanprover/lean4/pull/14935) 新增了编写 HTML 的类型 `Lean.Html`，[#15002](https://github.com/leanprover/lean4/pull/15002) 添加了相应语法。
+在 `html%{...}` 内可用花括号切换回 Lean，渲染时会对文本进行转义：
+
+```lean (name := htmlCard)
+open Lean in
+def card (title : String) (tags : List String) : Html :=
+  html%{
+    <div class="card">
+      <h2>{title}</h2>
+      <ul>{... tags.map fun (t : String) => html%{<li>{t}</li>}}</ul>
+    </div>}
+
+#eval (card "Lean & friends" ["fp", "<proofs>"]).render
+```
+```leanOutput htmlCard
+"<div class=\"card\"><h2>Lean &amp; friends</h2><ul><li>fp</li><li>&lt;proofs&gt;</li></ul></div>"
+```
+
+起止标签不匹配等 HTML 格式错误会被报告。
+
+[#15257](https://github.com/leanprover/lean4/pull/15257) 新增 IEEE 754 2019 年修订版的最小值运算 {name}`Float.minimum`、{name}`Float.minimumNumber`，以及对应的最大值运算 {name}`Float.maximum`、{name}`Float.maximumNumber`。
+{name}`Float` 上的 `min` 和 `max` 现在分别采用 {name}`Float.minimum` 和 {name}`Float.maximum`。
+此前两者均通过 `≤` 定义，因而有一个参数为 NaN 时，结果取决于参数顺序：
+
+```lean (name := floatMin)
+def notANumber : Float := 0.0 / 0.0
+
+#eval (min notANumber 1.0, min 1.0 notANumber,
+  Float.minimumNumber notANumber 1.0)
+```
+```leanOutput floatMin
+(NaN, NaN, 1.000000)
+```
+
+[#15581](https://github.com/leanprover/lean4/pull/15581) 将 {name}`String` 的 `<` 定义为 UTF-8 字节的字典序，与运行时的实际计算一致。
+该顺序与逐字符比较的结果一致，因此顺序本身没有改变。
+[#15651](https://github.com/leanprover/lean4/pull/15651) 新增 {name}`String.fromUTF8Lossy`，它与 {name}`String.fromUTF8?` 不同，始终成功，并以 `�` 替换每一段非法字节序列：
+
+```lean (name := lossy)
+#eval String.fromUTF8Lossy ⟨#[104, 105, 0xFF, 33]⟩
+```
+```leanOutput lossy
+"hi�!"
+```
+
+其他改动为 `List`、`Array`、`Vector`、`BitVec` 和 `ByteArray` 补齐序实例（[#15304](https://github.com/leanprover/lean4/pull/15304)、[#15274](https://github.com/leanprover/lean4/pull/15274)、[#15329](https://github.com/leanprover/lean4/pull/15329)），并修复异步 I/O 库中定时器、信号、套接字、取消机制以及 HTTP 服务器的问题（[#15523](https://github.com/leanprover/lean4/pull/15523)、[#15192](https://github.com/leanprover/lean4/pull/15192)、[#15174](https://github.com/leanprover/lean4/pull/15174)、[#14795](https://github.com/leanprover/lean4/pull/14795)、[#15469](https://github.com/leanprover/lean4/pull/15469)、[#15443](https://github.com/leanprover/lean4/pull/15443)）。
+
+## 不兼容的变更
+%%%
+file := "Breaking-Changes"
+tag := "Manual-Releases-v4_36_0-Breaking-Changes"
+%%%
+
+- [#15257](https://github.com/leanprover/lean4/pull/15257) 更改了 {name}`Float` 上的 `min` 和 `max`，详见上文。
+  如果代码依赖 `min` 或 `max` 在一个参数为 NaN 时返回另一参数的行为，应改用 {name}`Float.minimumNumber` 或 {name}`Float.maximumNumber`。
+  新运算还将 `-0.0` 视为小于 `0.0`。
+
+- [#15581](https://github.com/leanprover/lean4/pull/15581) 更改了 {name}`String` 上 `<` 的定义。
+  此前将其展开为字符列表顺序的证明可以改用 `String.toList_lt_toList_iff`。
+
+- [#15628](https://github.com/leanprover/lean4/pull/15628) 使 `Lean.Json.parse` 拒绝包含重复键的对象。此前会保留最后一个值。
+
+- [#15064](https://github.com/leanprover/lean4/pull/15064) 替换了 Verso 文档字符串的解析器。
+  新解析器产生的语法对象完全不同，因此文档字符串扩展需要适配。
+建议通过新提供的视图检查这些对象；视图以归纳类型表示 Verso 语法。
+  Verso 文档字符串的缩进不再允许使用制表符。链接和脚注的引用名也不能包含 `[`、`^` 或制表符。
+
+- [#15290](https://github.com/leanprover/lean4/pull/15290) 弃用 `Std.Do` 证明模式的策略（如 `mintro` 和 `mspec`），改用 {tactic}`vcgen`。
+  每次调用会报告一条弃用警告（[#15286](https://github.com/leanprover/lean4/pull/15286)）。
+  [#15171](https://github.com/leanprover/lean4/pull/15171) 重命名了数个 `Std.WP` 声明，例如将 `WP.wpTrans` 改为 `WP.trans`。旧名称作为弃用别名保留。
+  [#15217](https://github.com/leanprover/lean4/pull/15217) 将参数 `EPred` 更名为 `EPosts`。按名称传入旧参数的代码仍可工作，但会收到弃用警告。
+
+- [#15252](https://github.com/leanprover/lean4/pull/15252) 和 [#16253](https://github.com/leanprover/lean4/pull/16253) 修复了 `withPtrEq`。若其类型的值包含会在运行时被擦除的类型或类型构造函数，此前可能发生错误编译。
+  现在，除非编译器能确认不会出现上述情况，否则会拒绝编译对 `withPtrEq` 的调用。
+  *迁移方式：* 在 `unsafe` 代码中可改用 `withPtrEqUnsafe`。
+
+- [#15204](https://github.com/leanprover/lean4/pull/15204) 规定，当 `p` 是化简过程或 simp 扩展时，`simp [← p]` 会报告错误。此前会忽略箭头。
+
+- [#14906](https://github.com/leanprover/lean4/pull/14906) 弃用 Lake 构面 `leanArts`，改用 `elabArts` 和 `irArts`；`leanArts` 现在表示 `irArts`。
 
 # 语言
 %%%
@@ -186,8 +457,14 @@ tag := "Manual-Releases-v4_36_0-Library"
 - [#15517](https://github.com/leanprover/lean4/pull/15517)
   将 `Lean.Order.iSup`、`Lean.Order.iInf` 的索引改为 `{ι : Sort v}`，使对命题 `P` 的 `⨆ h : P, f h` 可详译。`le_iSup`、`iSup_le`、`iInf_le`、`le_iInf`、`iSup_apply`、`iInf_apply` 使用相同的 `Sort` 索引。
 
+- [#15002](https://github.com/leanprover/lean4/pull/15002)
+  向 `Lean.Data.Html.Syntax` 添加类 HTML 语法，并提供将其详译为 `Lean.Data.Html` 的详译器。
+
 - [#15175](https://github.com/leanprover/lean4/pull/15175)
   修复 `Loop.configure` 泄漏，并在分配巨大数组前拒绝超过 2^31-1 的 `System.random` 值。
+
+- [#14935](https://github.com/leanprover/lean4/pull/14935)
+  添加 HTML 森林类型 `Lean.Data.Html`，主要用于编写 HTML 内容（而非用作 Web 服务器等场合的内部表示），并提供输出 `String` 的渲染器。
 
 - [#15329](https://github.com/leanprover/lean4/pull/15329)
   为 `ByteArray` 添加高效 `LE` 与 `Ord` 实例，并由此推导全部其他序实例。
@@ -550,6 +827,12 @@ tag := "Manual-Releases-v4_36_0-Compiler"
 
 ```markdown
 
+- [#16210](https://github.com/leanprover/lean4/pull/16210)
+  取消了归纳命题的构造子数量上限。
+
+- [#16253](https://github.com/leanprover/lean4/pull/16253)
+  新增 `withPtrEq` 的安全版本，编译器通过保守检查验证调用的安全性。
+
 - [#15516](https://github.com/leanprover/lean4/pull/15516)
   移除每个构造器（因此也包括每个结构体）最多 255 个对象字段的限制。
 
@@ -612,6 +895,10 @@ tag := "Manual-Releases-v4_36_0-Server"
 ```
 
 # Lake
+%%%
+file := "Lake"
+tag := "Manual-Releases-v4_36_0-Lake"
+%%%
 
 ```markdown
 
@@ -643,6 +930,9 @@ tag := "Manual-Releases-v4_36_0-Other"
 
 ```markdown
 
+- [#16478](https://github.com/leanprover/lean4/pull/16478)
+  更新 Lean 4.36 随附的 `lean-beam`，支持推测性性能剖析，并改进 Lean 语言服务器兼容性、取消操作和错误报告。
+
 - [#15665](https://github.com/leanprover/lean4/pull/15665)
   将 Lean Beam 的 CLI、MCP 服务器、守护进程及 LSP 插件加入 Linux、macOS 发行工具链。
 
@@ -660,21 +950,5 @@ tag := "Manual-Releases-v4_36_0-Other"
 
 - [#15150](https://github.com/leanprover/lean4/pull/15150)
   确保发行版本的 `Lean.toolchain` 含 `v`，如 `"leanprover/lean4:v4.34.0-rc2"`，以符合 `lean-toolchain` 文件标准格式，也使 `ToolchainVer.ofString` 可成功解析 `Lean.toolchain`。
-
-```
-
-# 未分类
-%%%
-file := "Uncategorised"
-tag := "Lean-__________________--____________--Lean-4___36___0-rc2-_LPAR_2026-10-27_RPAR_--Uncategorised"
-%%%
-
-```markdown
-
-- [#15002](https://github.com/leanprover/lean4/pull/15002)
-  为 `Lean.Data.Html.Syntax` 添加类似 HTML 的语法及将其详译到 `Lean.Data.Html` 的详译器。
-
-- [#14935](https://github.com/leanprover/lean4/pull/14935)
-  新增表示 HTML 森林的 `Lean.Data.Html` 类型，主要面向 HTML 编写（而非网络服务器内部表示等），并提供产生 `String` 的渲染器。
 
 ```

@@ -2,8 +2,8 @@
 
 本仓库是
 [Lean 语言参考手册](https://github.com/leanprover/reference-manual)
-的中文版本，当前迁移基线为 Lean
-4.36.0-rc2，并随上游源码持续同步。手册面向需要精确查阅语言行为的读者；中文站点发布于
+的中文版本，已同步至 Lean
+4.37.0-rc2。手册面向需要精确查阅语言行为的读者；中文站点发布于
 <https://www.leanprover.cn/reference-manual/latest/>。
 
 ## 翻译贡献
@@ -58,11 +58,27 @@ Lean 源码中的 `{docstring ...}`
 - `main` 跟踪最新 Lean 正式版或候选版。
 - 跟踪上游 nightly 兼容性 CI；上游已移除旧 Lean PR 测试工作流。
 - `v*` 标签触发 `.github/workflows/release-tag.yml`，构建后更新
-  `Lean-zh/reference-manual` 的 `deploy` 分支。
+  `Lean-zh/reference-manual` 的 `deploy` 分支并请求 GitHub
+  Pages 构建。也可以在 Actions 手动发布。
+- Pages 只提供最新已译版。`/latest/`
+  的页面链接跳转到当前版本的对应页面，旧译本保存在 `deploy`
+  分支的 Git 历史中。
 
 禁止在普通翻译 PR 中手工改写或删除上游 CI。发布工作流使用当前
 `deploy/prep.sh`、`deploy/build.sh`、`deploy/generate.sh` 与
 `deploy/release.py` 接口。
+
+## 跟踪上游更新
+
+[`config/upstream-baseline`](config/upstream-baseline)
+记录已经同步并核对中文译文的上游提交。当前基线为上游
+[`a8515500`](https://github.com/leanprover/reference-manual/commit/a8515500f3091146f57e2d04926b8398c82f9837)，对应 Lean
+4.37.0-rc2。
+
+[上游更新检查](https://github.com/Lean-zh/reference-manual/actions/workflows/check-upstream.yml)
+每周一北京时间 08:27 运行，也可在 Actions 手动运行。检查结果列出上游的 Lean 版本、待同步提交和改动文件。本地可以运行
+`bash scripts/check-upstream.sh`
+查看同样的报告。同步时按报告核对译文和可执行示例，完成后将基线更新为已核对的上游提交。
 
 ## 上游文档
 

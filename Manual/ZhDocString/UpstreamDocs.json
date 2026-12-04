@@ -111,13 +111,13 @@
     },
     {
         "name": "Lean.Order.PredTrans",
-        "source": "A predicate transformer from postconditions to preconditions.\n\nGiven a return type `α`, a lattice `Pred` for assertions, and an exception assertion type `EPosts`,\n`PredTrans Pred EPosts α` wraps a function `(α → Pred) → EPosts → Pred`.",
-        "translation": "从后置条件到前置条件的谓词变换器。\n\n给定返回类型 `α`、断言的格 `Pred` 和异常断言类型 `EPosts`，`PredTrans Pred EPosts α` 包装一个函数 `(α → Pred) → EPosts → Pred`。"
+        "source": "`PredTrans Pred EPosts α` is the type of monotone predicate transformers with result type `α`,\nover an ordered type `Pred` of assertions and an ordered type `EPosts` of exception\npostconditions. `PredTrans.apply : PredTrans Pred EPosts α → (α → Pred) → EPosts → Pred` runs the\npredicate transformer, and `PredTrans.apply_mono` proves that it is monotone in both ordered\narguments. `PredTrans.mk` constructs predicate transformers. The definition of `PredTrans.apply`\nis opaque, for the efficiency of kernel reduction.",
+        "translation": "`PredTrans Pred EPosts α` 是结果类型为 `α` 的单调谓词变换器类型。断言类型 `Pred` 与异常后置条件类型 `EPosts` 均有序。`PredTrans.apply : PredTrans Pred EPosts α → (α → Pred) → EPosts → Pred` 运行变换器；`PredTrans.apply_mono` 证明它对两个有序实参均单调。用 `PredTrans.mk` 构造变换器。为提高内核归约效率，`PredTrans.apply` 的定义是不透明的。"
     },
     {
         "name": "Lean.Order.PredTrans.Monotone",
-        "source": "Monotonicity property for a predicate transformer: if both `post` and `eposts` grow,\nthen the resulting precondition grows.",
-        "translation": "谓词变换器的单调性：如果 `post` 和 `eposts` 都增大，则得到的前置条件也增大。"
+        "source": "Monotonicity of `pt` as a proposition. Every predicate transformer satisfies it by\n`apply_mono`.",
+        "translation": "以命题表示 `pt` 的单调性。由 `apply_mono`，每个谓词变换器都满足它。"
     },
     {
         "name": "Lean.Order.PredTrans.pure",
@@ -246,13 +246,13 @@
     },
     {
         "name": "Std.WP.WP.wp_trans_monotone",
-        "source": "Deprecated alias for `trans_monotone`; provide either field when defining an instance.",
-        "translation": "`trans_monotone` 的弃用别名；定义实例时提供任一字段即可。"
+        "source": "Deprecated alias for `trans_monotone`.",
+        "translation": "`trans_monotone` 的弃用别名。"
     },
     {
         "name": "Std.WP.WP.trans_monotone",
-        "source": "Monotonicity: weaker postconditions yield weaker preconditions.",
-        "translation": "单调性：较弱的后置条件产生较弱的前置条件。"
+        "source": "Deprecated: every transformer is monotone by `PredTrans.apply_mono`.",
+        "translation": "已弃用。由 `PredTrans.apply_mono`，每个变换器都单调。"
     },
     {
         "name": "Std.WP.WPConjunctive.wp_meet_wp_le",
@@ -721,13 +721,13 @@
     },
     {
         "name": "Std.Async.TCP.Socket.Client.recvSelector",
-        "source": "Creates a `Selector` that resolves once `s` has data available, up to at most `size` bytes,\nand provides that data. Calling this function does not starts the data wait, so it must not be called\nin parallel with `recv?`.",
-        "translation": "创建一个在 `s` 有可用数据时就绪并提供该数据的 `Selector`，数据最多为 `size` 字节。\n调用此函数不会开始等待数据，且不得与 `recv?` 并行调用。"
+        "source": "Creates a `Selector` that resolves once `s` has data available, up to at most `size` bytes,\nand provides that data. Calling this function does not starts the data wait, so it must not be called\nin parallel with `recv?`. Fails with an `IO.Error.invalidArgument` if `size` is 0 or at least 4 GiB,\nlike `recv?`.",
+        "translation": "创建一个 `Selector`；当 `s` 有可用数据时就绪，提供最多 `size` 字节。调用本函数本身并不开始等待数据。不得与 `recv?` 并行调用。与 `recv?` 相同，若 `size` 为零或至少为 4 GiB，则以 `IO.Error.invalidArgument` 失败。"
     },
     {
         "name": "Std.Async.UDP.Socket.recvSelector",
-        "source": "Creates a `Selector` that resolves once `s` has data available, up to at most `size` bytes,\nand provides that data. If the socket has not been previously bound with `bind`, it is\nautomatically bound to `0.0.0.0` (all interfaces) with a random port.\nCalling this function does starts the data wait, only when it's used with `Selectable.one` or `combine`.\nIt must not be called in parallel with `recv`.\n\nFails with an `IO.Error.resourceExhausted` if the datagram is larger than `size`, like `recv`.",
-        "translation": "创建一个在 `s` 有可用数据时就绪并提供该数据的 `Selector`，数据最多为 `size` 字节。\n如果此前未使用 `bind` 绑定套接字，则自动将其绑定到 `0.0.0.0`（所有接口）及随机端口。\n只有在 `Selectable.one` 或 `combine` 中使用时，此函数才会开始等待数据。\n不得与 `recv` 并行调用。\n\n与 `recv` 一样，若数据报大于 `size`，则以 `IO.Error.resourceExhausted` 失败。"
+        "source": "Creates a `Selector` that resolves once `s` has data available, up to at most `size` bytes,\nand provides that data. If the socket has not been previously bound with `bind`, it is\nautomatically bound to `0.0.0.0` (all interfaces) with a random port.\nCalling this function does starts the data wait, only when it's used with `Selectable.one` or `combine`.\nIt must not be called in parallel with `recv`.\n\nFails with an `IO.Error.resourceExhausted` if the datagram is larger than `size`, and with an\n`IO.Error.invalidArgument` if `size` is 0 or at least 4 GiB, like `recv`.",
+        "translation": "创建一个 `Selector`；当 `s` 有数据时就绪，提供最多 `size` 字节。如果套接字尚未经 `bind` 绑定，会自动绑定到 `0.0.0.0`（所有接口）上的随机端口。只有配合 `Selectable.one` 或 `combine` 使用才开始等待数据。不得与 `recv` 并行调用。\n\n与 `recv` 相同，数据报大于 `size` 时以 `IO.Error.resourceExhausted` 失败；`size` 为零或至少为 4 GiB 时以 `IO.Error.invalidArgument` 失败。"
     },
     {
         "name": "Std.Async.Signal.Waiter.selector",
@@ -881,18 +881,18 @@
     },
     {
         "name": "Std.Async.TCP.Socket.Client.send",
-        "source": "Sends data through the client socket.",
-        "translation": "通过客户端套接字发送数据。"
+        "source": "Sends data through the client socket. Throws an `IO.Error.invalidArgument` if `data` is 4 GiB or\nlarger.",
+        "translation": "通过客户端套接字发送数据。若 `data` 达到或超过 4 GiB，则抛出 `IO.Error.invalidArgument`。"
     },
     {
         "name": "Std.Async.TCP.Socket.Client.sendAll",
-        "source": "Sends multiple data buffers through the client socket.",
-        "translation": "通过客户端套接字发送多个数据缓冲区。"
+        "source": "Sends multiple data buffers through the client socket. Throws an `IO.Error.invalidArgument` if a\nbuffer is 4 GiB or larger.",
+        "translation": "通过客户端套接字发送多个缓冲区的数据。若有缓冲区达到或超过 4 GiB，则抛出 `IO.Error.invalidArgument`。"
     },
     {
         "name": "Std.Async.TCP.Socket.Client.recv?",
-        "source": "Receives data from the client socket. If data is received, it’s wrapped in .some. If EOF is reached,\nthe result is .none, indicating no more data is available. Receiving data in parallel on the same\nsocket is not supported. Instead, we recommend binding multiple sockets to the same address.\nFurthermore calling this function in parallel with `recvSelector` is not supported.",
-        "translation": "从客户端套接字接收数据。\n若收到数据，则将其包装在 `.some` 中。\n若到达 EOF，则结果为 `.none`，表示没有更多可用数据。\n不支持在同一套接字上并行接收数据；建议将多个套接字绑定到同一地址。\n此外，不支持与 `recvSelector` 并行调用此函数。"
+        "source": "Receives data from the client socket. If data is received, it’s wrapped in .some. If EOF is reached,\nthe result is .none, indicating no more data is available. Receiving data in parallel on the same\nsocket is not supported. Instead, we recommend binding multiple sockets to the same address.\nFurthermore calling this function in parallel with `recvSelector` is not supported.\n\nThrows an `IO.Error.invalidArgument` if `size` is 0 or at least 4 GiB.",
+        "translation": "从客户端套接字接收数据。若收到数据，就将它包装在 `.some` 中；若到达 EOF，则返回 `.none`，表示没有更多数据。不支持在同一套接字上并行接收。需要并行接收时，建议将多个套接字绑定到同一地址。也不能与 `recvSelector` 并行调用。\n\n若 `size` 为零或至少为 4 GiB，则抛出 `IO.Error.invalidArgument`。"
     },
     {
         "name": "Std.Async.TCP.Socket.Client.shutdown",
@@ -936,18 +936,18 @@
     },
     {
         "name": "Std.Async.UDP.Socket.send",
-        "source": "Sends data through an UDP socket. The `addr` parameter specifies the destination address. If `addr`\nis `none`, the data is sent to the default peer address set by `connect`.",
-        "translation": "通过 UDP 套接字发送数据。\n`addr` 参数指定目的地址。\n若 `addr` 为 `none`，则将数据发送到通过 `connect` 设置的默认对端地址。"
+        "source": "Sends data through an UDP socket. The `addr` parameter specifies the destination address. If `addr`\nis `none`, the data is sent to the default peer address set by `connect`. Throws an\n`IO.Error.invalidArgument` if `data` is 4 GiB or larger.",
+        "translation": "通过 UDP 套接字发送数据。`addr` 指定目的地址；若为 `none`，则发送到 `connect` 设置的默认对端地址。若 `data` 达到或超过 4 GiB，则抛出 `IO.Error.invalidArgument`。"
     },
     {
         "name": "Std.Async.UDP.Socket.sendAll",
-        "source": "Sends multiple data buffers through an UDP socket. The `addr` parameter specifies the destination\naddress. If `addr` is `none`, the data is sent to the default peer address set by `connect`.",
-        "translation": "通过 UDP 套接字发送多个数据缓冲区。\n`addr` 参数指定目的地址。\n若 `addr` 为 `none`，则将数据发送到通过 `connect` 设置的默认对端地址。"
+        "source": "Sends multiple data buffers through an UDP socket. The `addr` parameter specifies the destination\naddress. If `addr` is `none`, the data is sent to the default peer address set by `connect`.\nThrows an `IO.Error.invalidArgument` if a buffer is 4 GiB or larger.",
+        "translation": "通过 UDP 套接字发送多个缓冲区的数据。`addr` 指定目的地址；若为 `none`，则发送到 `connect` 设置的默认对端地址。若有缓冲区达到或超过 4 GiB，则抛出 `IO.Error.invalidArgument`。"
     },
     {
         "name": "Std.Async.UDP.Socket.recv",
-        "source": "Receives data from an UDP socket. `size` is for the maximum bytes to receive.\nThe promise resolves when some data is available or an error occurs. If the socket\nhas not been previously bound with `bind`, it is automatically bound to `0.0.0.0`\n(all interfaces) with a random port.\nFurthermore calling this function in parallel with `recvSelector` is not supported.\n\nA datagram larger than `size` is discarded in its entirety, and this throws an\n`IO.Error.resourceExhausted` instead of returning a truncated prefix. The socket stays usable, so a\nreceive loop should catch the error per datagram.",
-        "translation": "从 UDP 套接字接收数据。\n`size` 是要接收的最大字节数。\n当有数据可用或发生错误时，承诺就绪。\n如果此前未使用 `bind` 绑定套接字，则自动将其绑定到 `0.0.0.0`（所有接口）及随机端口。\n此外，不支持与 `recvSelector` 并行调用此函数。\n\n大于 `size` 的数据报会被整体丢弃，并抛出 `IO.Error.resourceExhausted`，而不是返回被截断的前缀。\n套接字仍可使用，因此接收循环应对每个数据报分别捕获该错误。"
+        "source": "Receives data from an UDP socket. `size` is for the maximum bytes to receive.\nThe promise resolves when some data is available or an error occurs. If the socket\nhas not been previously bound with `bind`, it is automatically bound to `0.0.0.0`\n(all interfaces) with a random port.\nFurthermore calling this function in parallel with `recvSelector` is not supported.\n\nA datagram larger than `size` is discarded in its entirety, and this throws an\n`IO.Error.resourceExhausted` instead of returning a truncated prefix. The socket stays usable, so a\nreceive loop should catch the error per datagram.\n\nThrows an `IO.Error.invalidArgument` if `size` is 0 or at least 4 GiB.",
+        "translation": "从 UDP 套接字接收数据，`size` 指定最多接收的字节数。有数据到达或发生错误时，承诺兑现。如果套接字尚未经 `bind` 绑定，会自动绑定到 `0.0.0.0`（所有接口）上的随机端口。不支持与 `recvSelector` 并行调用。\n\n大于 `size` 的数据报会被整份丢弃，并抛出 `IO.Error.resourceExhausted`，不会返回截断后的前缀。套接字仍可继续使用，接收循环应针对每个数据报单独捕获该错误。\n\n若 `size` 为零或至少为 4 GiB，则抛出 `IO.Error.invalidArgument`。"
     },
     {
         "name": "Std.Async.UDP.Socket.getSockName",
@@ -1668,5 +1668,120 @@
         "name": "Lean.Parser.Tactic.Grind.bvCheck",
         "source": "This tactic works just like `bv_decide` but skips calling a SAT solver by using a proof that is\nalready stored on disk. It is called with the name of an LRAT file in the same directory as the\ncurrent Lean file:\n```\nbv_check \"proof.lrat\"\n```",
         "translation": "此策略与 `bv_decide` 类似，但通过使用已存储在磁盘上的证明，跳过 SAT 求解器调用。\n调用时传入与当前 Lean 文件位于同一目录的 LRAT 文件名：\n```\nbv_check \"proof.lrat\"\n```"
+    },
+    {
+        "name": "Lean.Order.PredTrans.apply_mono",
+        "source": "Stronger postconditions give a stronger precondition.",
+        "translation": "更强的后置条件给出更强的前置条件。"
+    },
+    {
+        "name": "Lean.Order.PredTrans.mk",
+        "source": "The predicate transformer with the monotone function `apply`.",
+        "translation": "由单调函数 `apply` 构造的谓词变换器。"
+    },
+    {
+        "name": "Lean.Html",
+        "source": "HTML content, which may be either a single node or a sequence of sibling nodes.\n\nThis type is optimized for convenient authoring of HTML documents.\nIt is not formally related to\nthe [HTML DOM representation](https://html.spec.whatwg.org/dev/dom.html).\nIt is analogous to React's [Fragment](https://react.dev/reference/react/Fragment).\n",
+        "translation": "HTML 内容，既可以是单个节点，也可以是一系列兄弟节点。\n\n此类型便于编写 HTML 文档，与 [HTML DOM 表示](https://html.spec.whatwg.org/dev/dom.html)没有形式化的联系。它类似于 React 的 [Fragment](https://react.dev/reference/react/Fragment)。"
+    },
+    {
+        "name": "Lean.Html.text",
+        "source": "Textual content.\n\nThe characters `&`, `<`, and `>` are always escaped to HTML entities during rendering.\nUse `raw`\nin [raw text elements](https://html.spec.whatwg.org/dev/syntax.html#raw-text-elements)\n\\(`script` and `style`\\) instead.\n",
+        "translation": "文本内容。渲染时，字符 `&`、`<` 和 `>` 总是转义成 HTML 实体。在[原始文本元素](https://html.spec.whatwg.org/dev/syntax.html#raw-text-elements)（`script` 和 `style`）中请使用 `raw`。"
+    },
+    {
+        "name": "Lean.Html.seq",
+        "source": "A sequence of HTML values. ",
+        "translation": "一系列 HTML 值。"
+    },
+    {
+        "name": "Lean.Html.element",
+        "source": "An element with the given tag name, attributes, and children. ",
+        "translation": "具有给定标签名、属性和子节点的元素。"
+    },
+    {
+        "name": "Lean.Html.raw",
+        "source": "Characters to be copied verbatim \\(and not escaped\\) during rendering. ",
+        "translation": "渲染时原样复制、不会转义的字符。"
+    },
+    {
+        "name": "Lean.Html.isEmpty",
+        "source": "Whether this HTML is rendered as the empty string. ",
+        "translation": "此 HTML 是否会渲染为空字符串。"
+    },
+    {
+        "name": "Lean.Html.append",
+        "source": "Appends two HTML forests. ",
+        "translation": "连接两片 HTML 森林。"
+    },
+    {
+        "name": "Lean.Html.ofCollection",
+        "source": "Merges a collection of HTML values by appending them.\n\nLike `seq (ForIn.toArray hs)`, but may produce a more compact representation. ",
+        "translation": "依次连接集合中的 HTML 值。类似于 `seq (ForIn.toArray hs)`，但生成的表示可能更紧凑。"
+    },
+    {
+        "name": "Lean.Html.ofList",
+        "source": "Merges a list of HTML values by appending them.\n\nLike `seq hs.toArray`, but may produce a more compact representation. ",
+        "translation": "依次连接列表中的 HTML 值。类似于 `seq hs.toArray`，但生成的表示可能更紧凑。"
+    },
+    {
+        "name": "Lean.Html.ofArray",
+        "source": "Merges an array of HTML values by appending them.\n\nLike `seq`, but may produce a more compact representation. ",
+        "translation": "依次连接数组中的 HTML 值。类似于 `seq`，但生成的表示可能更紧凑。"
+    },
+    {
+        "name": "Lean.Html.render",
+        "source": "Renders into a string to be consumed by browsers.\nThe input's structure is respected as much as possible:\n\n* No whitespace is added or removed.\n\n* Tag names are not escaped.\n\nThe output uses [HTML5 syntax](https://html.spec.whatwg.org/dev/syntax.html).\nIt is not compatible with [XML syntax for HTML](https://html.spec.whatwg.org/dev/xhtml.html).\n\n# Details of the output syntax\n\nWe make the following XML-compatible choices:\n\n* Void elements with `isEmpty` children are rendered as self-closing tags.\n\n  * Void elements with non-`isEmpty` children are rendered like normal elements.\n    Such elements are forbidden by the HTML spec.\n\n* Attribute values are always double-quoted.\n\nAnd the following incompatible choices:\n\n* Attributes with empty values are [minimized](https://www.w3.org/TR/xhtml1/#h-4.5). ",
+        "translation": "渲染为浏览器可以读取的字符串。尽量保留输入结构：\n\n* 不增删空白字符。\n* 不对标签名进行转义。\n\n输出采用 [HTML5 语法](https://html.spec.whatwg.org/dev/syntax.html)，不兼容 [HTML 的 XML 语法](https://html.spec.whatwg.org/dev/xhtml.html)。\n\n# 输出语法细节\n\n以下选择与 XML 兼容：\n\n* 若空元素的子节点满足 `isEmpty`，则渲染为自闭合标签。\n  * 若空元素的子节点不满足 `isEmpty`，则按普通元素渲染。HTML 规范不允许这样的元素。\n* 属性值总是使用双引号。\n\n以下选择与 XML 不兼容：\n\n* 值为空字符串的属性采用[最简形式](https://www.w3.org/TR/xhtml1/#h-4.5)。"
+    },
+    {
+        "name": "Lean.Html.Syntax.Content.view",
+        "source": "Returns the sequence of items in an HTML `content` node.\n\nRuns of text interspersed with comments are merged into a single item.\nThis is because their text must be processed together into a single output\n\\(see `TextCommentsView.getText`\\). ",
+        "translation": "返回 HTML `content` 节点中的内容项序列。穿插注释的连续文本会合为一个内容项，因为这些文本需要一起处理以产生同一份输出（见 `TextCommentsView.getText`）。"
+    },
+    {
+        "name": "Lean.Json",
+        "source": "A [JSON](https://www.json.org/json-en.html) value.",
+        "translation": "一个 [JSON](https://www.json.org/json-en.html) 值。"
+    },
+    {
+        "name": "Lean.JsonNumber",
+        "source": "A decimal number represented as `mantissa * 10^-exponent`.",
+        "translation": "表示为 `mantissa * 10^-exponent` 的十进制数。"
+    },
+    {
+        "name": "Lean.Json.parse",
+        "source": "Parses a JSON value, surrounded by optional whitespace. Objects with duplicate keys are rejected.",
+        "translation": "解析一个 JSON 值，允许其前后出现空白。若对象包含重复的键，则拒绝该对象。"
+    },
+    {
+        "name": "Lean.FromJson",
+        "source": "Types that can be decoded from JSON.\n\nUse `deriving FromJson`\nto [automatically generate](https://lean-lang.org/doc/reference/4.37.0-rc2/find/?domain=Verso.Genre.Manual.section&name=deriving-instances) an instance.\nSee `ToJson`\nfor details of auto-generated instances.\n",
+        "translation": "可以从 JSON 解码的类型。可用 `deriving FromJson` [自动生成实例](https://www.leanprover.cn/reference-manual/4.37.0-rc2/find/?domain=Verso.Genre.Manual.section&name=deriving-instances)。自动派生实例的规则见 `ToJson`。"
+    },
+    {
+        "name": "Lean.ToJson",
+        "source": "Types that can be encoded as JSON.\n\nUse `deriving ToJson`\nto [automatically generate](https://lean-lang.org/doc/reference/4.37.0-rc2/find/?domain=Verso.Genre.Manual.section&name=deriving-instances) an instance.\nThe following encoding strategy is employed by auto-generated instances:\n\n* Basic types corresponding to JSON values are encoded as these values.\n\n  * `Bool` is encoded as `true`/`false`.\n\n  * `String`s are encoded as JSON strings.\n\n  * Numeric types are encoded as JSON numbers, with the exception of:\n\n    * `UInt64` and `USize`\n      which are encoded as JSON strings.\n      This is because, although JSON numbers proper have unbounded range,\n      in JavaScript they are parsed as [Number](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number)s\n      and these can only represent integers up to $2^{53} - 1$ safely;\n      so a roundtrip through JavaScript would result in truncation on these types.\n      \\(We use these types in the JavaScript-based Lean infoview.\\)\n\n    * Special `Float`s which are encoded as JSON strings:\n      `\"NaN\"`/`\"Infinity\"`/`\"-Infinity\"`.\n\n* `Unit` is encoded as `{}` \\(empty JSON object\\).\n\n* `Array`s and `List`s are encoded as JSON arrays.\n\n* `Option.none` is encoded as `null`,\n  whereas  `some a` has the same encoding as `a`.\n  Note that this implies `Option (Option α)` does not roundtrip,\n  since `none` and `some none` both become `null`.\n\n* General `structure`s are encoded as JSON objects in the obvious way.\n\n  * `Option` fields whose names end with `?` have special support:\n    the question mark is omitted from the JSON field name,\n    and such a field is omitted from the JSON object when its value is `none`\n    \\(as opposed to being encoded as `{ \"someField\": null }`\\).\n\n* General `inductive` types are encoded on a per-constructor basis.\n\n  * An argument-free constructor is encoded as its name \\(a JSON string\\).\n\n  * A constructor with named arguments only is encoded as the JSON object\n    `{ \"ctorName\": { \"arg1\": argVal1, ..., \"argN\": argValN } }`.\n\n  * A constructor with one unnamed argument is encoded as the JSON object\n    `{ \"ctorName\": argVal }`.\n\n  * A constructor with more than one unnamed argument is encoded as the JSON object\n    `{ \"ctorName\": [argVal1, ..., argValN] }`.\n\n* Certain other types have special handling: see the instances below. ",
+        "translation": "可以编码为 JSON 的类型。可用 `deriving ToJson` [自动生成实例](https://www.leanprover.cn/reference-manual/4.37.0-rc2/find/?domain=Verso.Genre.Manual.section&name=deriving-instances)。自动派生的实例采用以下编码：\n\n* 与 JSON 值直接对应的基本类型直接编码为相应的值。\n  * `Bool` 编码为 `true` 或 `false`。\n  * `String` 编码为 JSON 字符串。\n  * 数值类型通常编码为 JSON 数值，有以下例外：\n    * `UInt64` 和 `USize` 编码为 JSON 字符串。JSON 数值本身没有范围限制，但 JavaScript 将它们解析为 [Number](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number)，只能安全表示不超过 $2^{53}-1$ 的整数。经 JavaScript 往返转换可能截断这些类型的值。基于 JavaScript 的 Lean 信息视图会使用这两种类型。\n    * 特殊 `Float` 值编码为 JSON 字符串 `\"NaN\"`、`\"Infinity\"` 或 `\"-Infinity\"`。\n* `Unit` 编码为空 JSON 对象 `{}`。\n* `Array` 和 `List` 编码为 JSON 数组。\n* `Option.none` 编码为 `null`，`some a` 使用 `a` 的编码。因此 `Option (Option α)` 无法无损地往返转换：`none` 和 `some none` 都会变成 `null`。\n* 一般的 `structure` 按字段编码为 JSON 对象。\n  * 名称以 `?` 结尾的 `Option` 字段有特殊处理：JSON 键中省去问号；若值为 `none`，则整个字段都省略，而不是编码为 `{ \"someField\": null }`。\n* 一般的 `inductive` 类型按构造子编码。\n  * 无实参的构造子编码为其名称（JSON 字符串）。\n  * 只有具名实参时，编码为对象 `{ \"ctorName\": { \"arg1\": argVal1, ..., \"argN\": argValN } }`。\n  * 只有一个无名实参时，编码为对象 `{ \"ctorName\": argVal }`。\n  * 有多个无名实参时，编码为对象 `{ \"ctorName\": [argVal1, ..., argValN] }`。\n* 其他某些类型另有特定处理，见下方实例。"
+    },
+    {
+        "name": "Lake.CacheService.downloadService",
+        "source": "Constructs a `CacheService` to download artifacts and/or outputs from an S3 endpoint.",
+        "translation": "构造从 S3 端点下载工件、输出或两者的 `CacheService`。"
+    },
+    {
+        "name": "Lake.CacheService.downloadArtsService",
+        "source": "Constructs a `CacheService` to download just artifacts from an S3 endpoint.",
+        "translation": "构造只从 S3 端点下载工件的 `CacheService`。"
+    },
+    {
+        "name": "Lake.CacheService.reservoirService",
+        "source": "Constructs a `CacheService` for a Reservoir endpoint.",
+        "translation": "为 Reservoir 端点构造 `CacheService`。"
+    },
+    {
+        "name": "Lake.DSL.cacheServiceCommand",
+        "source": "Define a cache service for the package.\n\n```lean\ncache_service «service-name» :=\n  /- term of type `CacheService` -/\n```",
+        "translation": "为包定义缓存服务。\n\n```lean\ncache_service «service-name» :=\n  /- 类型为 `CacheService` 的项 -/\n```"
     }
 ]

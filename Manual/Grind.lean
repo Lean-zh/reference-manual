@@ -159,10 +159,91 @@ file := "Error-Messages"
 tag := "grind-errors"
 %%%
 
-{tactic}`grind` 失败时，会先打印剩余子目标，再打印其各子系统返回的全部信息，也就是“共享白板”上的内容。
+{tactic}`grind` 失败时，错误消息会列出搜索过程中达到的阈值。
+仅凭这些信息通常难以判断 {tactic}`grind` 失败的原因。
+打开 {name Lean.Grind.Config.verbose}`verbose` 标志后，错误消息还会显示未能关闭的子目标，以及 {tactic}`grind` 各子系统返回的全部信息，也就是“共享白板”上的内容。
 具体而言，它会展示由已判定相等的项构成的等价类。
 最大的两个类显示为 `True propositions` 和 `False propositions`，分别列出当前已知可证明或可证伪的每个文字。
 检查这些列表，可以找出缺失的事实或相互矛盾的假设。
+
+:::example "详细错误消息"
+在这个例子中，{tactic}`grind` 没有足够的信息证明定理。
+```lean +error (name := quietFail)
+example (f : Nat → Nat) (h : f 0 = 1) : f 1 = 1 := by
+  grind
+```
+默认的错误消息几乎没有提供诊断信息：
+```leanOutput quietFail
+`grind` has failed, use `+verbose` to obtain diagnostic information
+```
+打开 {name Lean.Grind.Config.verbose}`verbose` 标志后，错误消息会提供更多细节：
+```lean +error (name := verboseFail)
+example (f : Nat → Nat) (h : f 0 = 1) : f 1 = 1 := by
+  grind +verbose
+```
+```leanOutput verboseFail (expandTrace := grind) (expandTrace := eqc) (expandTrace := cutsat)
+`grind` failed
+case grind
+f : Nat → Nat
+h : f 0 = 1
+h_1 : ¬f 1 = 1
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+  [eqc] False propositions
+    [prop] f 1 = 1
+  [eqc] Equivalence classes
+    [eqc] {f 0, 1}
+  [cutsat] Assignment satisfying linear constraints
+    [assign] f 0 := 1
+    [assign] f 1 := 2
+```
+:::
+
+:::example "阈值提示"
+这个证明尝试会反复实例化同一假设，形成无穷链：
+```lean +error (name := ematchLimit)
+example (f : Nat → Nat) (h : ∀ n, f n = f (n + 1)) : f 0 = 1 := by
+  grind
+```
+{ref "e-matching"}[E 匹配]达到上限后，{tactic}`grind` 失败：
+```leanOutput ematchLimit
+`grind` has failed after reaching the threshold `(ematch := 5)`, use `+verbose` to obtain diagnostic information
+```
+要查看是哪个假设达到了上限，请启用 {name Lean.Grind.Config.verbose}`verbose` 标志：
+
+```lean +error (name := ematchLimit2)
+example (f : Nat → Nat) (h : ∀ n, f n = f (n + 1)) : f 0 = 1 := by
+  grind +verbose
+```
+消息显示，`h` 被实例化了五次：
+```leanOutput ematchLimit2 (expandTrace := grind) (expandTrace := limits) (expandTrace := ematch) (expandTrace := thm)
+`grind` failed
+case grind
+f : Nat → Nat
+h : ∀ (n : Nat), f n = f (n + 1)
+h_1 : ¬f 0 = 1
+⊢ False
+[grind] Goal diagnostics
+  [facts] Asserted facts
+  [eqc] True propositions
+  [eqc] False propositions
+  [eqc] Equivalence classes
+  [ematch] E-matching patterns
+    [thm] h: [f #0]
+    [thm] h: [f (@HAdd.hAdd `[Nat] `[Nat] `[Nat] `[instHAdd] #0 `[1])]
+  [cutsat] Assignment satisfying linear constraints
+  [limits] Thresholds reached
+    [limit] maximum number of E-matching rounds has been reached, threshold: `(ematch := 5)`
+
+[grind] Diagnostics
+  [ematch] E-matching Diagnostics
+    [thm] Theorem Instance Count
+      [thm] h ↦ 5
+```
+
+
+:::
 
 # 最小化 `grind` 调用
 %%%
@@ -193,7 +274,7 @@ tag := "Lean-__________________--grind--______--Local-Definitions"
   如果禁用此标志，则不对该项进行归约。
   ```lean -show
   example : (let x := 5; x + x) = 10 := by grind
-  /-- `grind` failed -/
+  /-- `grind` has failed -/
   #guard_msgs (substring := true) in
   example : (let x := 5; x + x) = 10 := by grind -zeta
   ```
@@ -218,7 +299,7 @@ tag := "Lean-__________________--grind--______--Local-Definitions"
   :::
   ```lean -show
   example : let x := 5; (x + x = 10) := by intro x; grind
-  /-- `grind` failed -/
+  /-- `grind` has failed -/
   #guard_msgs (substring := true) in
   example : let x := 5; (x + x = 10) := by intro x; grind -zetaDelta
   ```
@@ -259,7 +340,7 @@ def one := 1
 ```
 这意味着 {tactic}`grind` 不会展开它：
 ```lean +error (name := noUnfold)
-example : one = 1 := by grind
+example : one = 1 := by grind +verbose
 ```
 ```leanOutput noUnfold
 `grind` failed

@@ -69,6 +69,16 @@ git diff --check
 git status --short
 ```
 
+其他代码检查与上游一致。安装 JavaScript 依赖（`npm ci`）后，可运行
+`npx --no-install prettier --check .`、`npm run lint` 和
+`npx --no-install tsc --noEmit -p jsconfig.json`。Python 使用
+`uvx ruff@0.17.6 format --check .`，Shell 脚本使用
+`shellcheck`。工作流使用支持并行步骤的
+[kjanat/actionlint](https://github.com/kjanat/actionlint)。更新工作流的 Action 依赖后，使用
+[gh-actions-lock](https://github.com/github/gh-actions-lock) 的
+`gh actions-lock` 更新锁文件，再运行
+`gh actions-lock --verify`。
+
 CI 的 `Build` 步骤必须保留。不要以只生成 HTML 代替 `lake build`。
 
 ## AI 辅助翻译

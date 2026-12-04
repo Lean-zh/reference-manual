@@ -496,7 +496,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___26___0-_LPAR_2025-1
   ```
 
 * [#11049](https://github.com/leanprover/lean4/pull/11049) 在 `grind order` 中为 `Nat` 实现了相等传播。`grind order` 为环支持偏移相等式，但它为 `Nat` 提供了一个适配器。示例：
-  ```lean
+  ```
   example (a b : Nat) (f : Nat → Int) : a ≤ b + 1 → b + 1 ≤ a → f (1 + a) = f (1 + b + 1) := by
     grind -offset -mbtc -lia -linarith (splits := 0)
   ```

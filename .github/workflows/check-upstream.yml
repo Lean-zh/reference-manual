@@ -1,0 +1,27 @@
+name: Check upstream manual updates
+
+on:
+    schedule:
+        - cron: "27 0 * * 1"
+    workflow_dispatch:
+    pull_request:
+        paths:
+            - .github/workflows/check-upstream.yml
+            - config/upstream-baseline
+            - scripts/check-upstream.sh
+
+permissions:
+    contents: read
+
+jobs:
+    report:
+        if: github.repository == 'Lean-zh/reference-manual'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Compare translation baseline with upstream
+              run: bash scripts/check-upstream.sh | tee -a "$GITHUB_STEP_SUMMARY"
+              shell: bash

@@ -26,7 +26,7 @@ tag := "grind-split"
 
 除同余闭包和约束传播外，{tactic}`grind` 还会进行情形分析。
 进行情形分析时，{tactic}`grind` 会考虑一个项所有可能的构造方式，或某个特定项的每个可能取值，其方式类似于 {tactic}`cases` 和 {tactic}`split` 策略。
-这种情形分析并非穷举式的：{tactic}`grind` 只会在配置的深度上限内递归拆分情形，并由配置选项和标注控制哪些项可作为拆分候选。
+情形分析并非穷举：{tactic}`grind` 只在配置的分支数上限内拆分情形，哪些项可以拆分则由配置选项和标注控制。
 
 
 # 选择启发式方法
@@ -60,8 +60,9 @@ tag := "grind-selection-heuristics"
 
 : 全局限制
 
-  {tactic}`grind` 的 `splits := n` 选项限制搜索树的深度。
-  一旦某个分支进行了 `n` 次拆分，{tactic}`grind` 就不再继续拆分该分支；如果无法关闭该分支，它会报告已达到拆分阈值。
+  {tactic}`grind` 的选项 `branches := n` 限制搜索分支的总数。
+  一次拆分产生 `k` 种情形时，会消耗总预算中的 `k - 1` 个分支（若拆分递归类型，则消耗 `k` 个）。
+  用完全部 `n` 个分支后，{tactic}`grind` 停止拆分；若目标仍未关闭，就报告已达到分支数上限。
 
 : 手动标注
 
@@ -98,7 +99,7 @@ example (c : Bool) (x y : Nat)
 example (c : Bool) (x y : Nat)
     (h : (if c then x else y) = 0) :
     x = 0 ∨ y = 0 := by
-  grind -splitIte
+  grind +verbose -splitIte
 ```
 具体而言，在发现条件表达式等于 {lean}`0` 后，它无法继续推进：
 ```leanOutput noSplitIte (expandTrace := eqc)
@@ -126,7 +127,7 @@ right : ¬y = 0
 example (c : Bool) (x y : Nat)
     (h : (if c then x else y) = 0) :
     x = 0 ∨ y = 0 := by
-  grind (splits := 0)
+  grind +verbose (branches := 0)
 ```
 ```leanOutput noSplitsAtAll (expandTrace := eqc)
 `grind` failed
@@ -154,7 +155,7 @@ right : ¬y = 0
 example (c : Bool) (x y : Nat)
     (h : (if c then x else y) = 0) :
     x = 0 ∨ y = 0 := by
-  grind (splits := 1)
+  grind (branches := 1)
 ```
 :::
 
@@ -163,7 +164,7 @@ example (c : Bool) (x y : Nat)
 ```lean +error (name := noSplitMatch)
 example (h : y = match x with | 0 => 1 | _ => 2) :
     y > 0 := by
-  grind -splitMatch
+  grind +verbose -splitMatch
 ```
 ```leanOutput noSplitMatch (expandTrace := eqc)
 `grind` failed
@@ -212,7 +213,7 @@ inductive Not30 : Nat → Prop where
 
 默认情况下，{tactic}`grind` 无法证明 {lean}`Not30` 确实蕴含该数不等于 {lean}`30`：
 ```lean +error (name := not30fail)
-example : Not30 n → n ≠ 30 := by grind
+example : Not30 n → n ≠ 30 := by grind +verbose
 ```
 这是因为 {tactic}`grind` 没有考虑 {lean}`Not30` 的两种情形：
 ```leanOutput not30fail (expandTrace := eqc)
@@ -262,12 +263,12 @@ example (h : Even (n + 2)) : Even n := by
 tag := "grind-performance"
 %%%
 
-情形分析功能强大，但计算代价高昂：每增加一层情形拆分，搜索空间都会成倍增长。
+情形分析的计算成本很高，因为每个新分支都会产生一个需要 {tactic}`grind` 证明的新目标。
 因此务必谨慎，避免不必要的拆分。
 具体而言：
-* *仅当*目标确实需要更深的分支时才增大 `splits`；每多一层都会成倍扩大搜索空间。
+* *仅当*目标确实需要更多分支时才增大 {name Lean.Grind.Config.branches}`branches`；每多一个分支，就多一个待证目标。
 * 当大型模式匹配定义使搜索树急剧膨胀时，禁用 `splitMatch`；可设置 {option}`trace.grind.split` 来观察这种情况。
-* 标志可以组合使用，例如 `by grind -splitMatch (splits := 10) +splitImp`。
+* 标志可以组合使用，例如 `by grind -splitMatch (branches := 10) +splitImp`。
 * {attr}`grind cases` 属性是{ref "scoped-attributes"}_有作用域的_。
   修饰符 {keywordOf Lean.Parser.Term.attrKind}`local` 和 {keywordOf Lean.Parser.Term.attrKind}`scoped` 可将额外拆分限制在某个节或命名空间内。
 

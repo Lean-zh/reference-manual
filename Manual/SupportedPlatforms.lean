@@ -48,5 +48,4 @@ tag := "Lean-__________________--Supported-Platforms--Tier-2"
 :::paragraph
 第二层级平台包括：
 * `x86-64` macOS 14+
-* Emscripten WebAssembly
 :::

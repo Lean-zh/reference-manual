@@ -40,8 +40,10 @@ htmlSplit := .never
 这包括未经审查的 AI 生成证明和程序。
 
 此外，区分“定理是否有有效证明”和“定理陈述是什么意思”这两个问题也很重要。
+Lean 可以确认一个陈述已有证明；陈述本身是否符合原意，则需另行确认。
 
 下面给出一系列逐步加强的检查，并说明如何执行、检查的含义，以及它们防范的错误或攻击。
+如果提交证明的一方可能具有{tech (key := "malicious")}[恶意]，建议始终使用 {ref "validating-comparator"}[`comparator`] 检查该证明。
 
 # 蓝色双勾
 %%%
@@ -221,24 +223,42 @@ tag := "validating-comparator"
 %%%
 tag := "Lean-__________________--Validating-a-Lean-Proof--Gold-Standard___--comparator--and-external-checkers--Instructions"
 %%%
-在受信任环境中写下定理*陈述*（即“挑战”），再使用 {ref "lake-comparator"}[`lake comparator`] 并启用外部检查器，根据该陈述评判拟议证明。
-该命令是 [`comparator`](https://github.com/leanprover/comparator) 工具的前端。
+使用 `comparator` 的第一步是指定任务，作为评判证明的依据。
+这项任务称为{tech (key := "challenge")}_挑战_，应当在受信任环境中编写。
+挑战是一个 Lean 文件，其中列出待检查证明的定理陈述。
+挑战文件中不提供证明，而是用 {lean}`sorry` 占据每个待检证明的位置。
+对于题目要求解答者给出的定义，也应将定义体写为 {lean}`sorry`。
+必须信任该文件及它直接和间接导入的全部内容，或人工确认这些内容与预期含义一致。
+
+另一方随后可以提交{tech (key := "solution")}_解答_文件，给出相同定理及其证明。提交方可能具有{tech (key := "malicious")}[恶意]。
+这些证明可以依赖其他导入的结果。
+可以用 {lake}`comparator` 对照挑战评判解答。
+当解答可能带有{tech (key := "malicious")}[恶意]时，务必指定 `--paranoid` 标志，使多个独立实现的内核共同检查结果，而不只依赖 Lean 的内置内核。
 
 ## 含义
 
 %%%
 tag := "Lean-__________________--Validating-a-Lean-Proof--Gold-Standard___--comparator--and-external-checkers--Significance"
 %%%
-Comparator 会在沙箱环境中构建证明，以防范构建步骤中的{tech (key := "malicious")}[恶意]代码。
-证明项会导出为序列化格式。
-在沙箱外、远离可能的恶意代码时，它验证导出格式，使用 Lean 内核和/或外部检查器重放证明，并确保已证明的定理陈述与受信任挑战文件中的陈述一致。
+如果调用时满足使用 {lake}`comparator` 的{ref "lake-comparator-requirements"}[条件]，那么 `comparator` 判定通过意味着：
+
+1. 挑战和解答中的定理陈述完全一致，包括它们直接和间接使用的所有定义。
+   因此可以发现通过改变记法来篡改解答含义的行为。
+2. 配置的所有内核均接受解答中的证明。
+   因此可以发现绕过内核检查直接注入定理等行为。
+3. 解答中的证明只使用了允许的公理。
+
+`comparator` 在{ref "lake-comparator-sandbox"}[沙箱环境]中构建证明，以防范构建步骤中可能出现的{tech (key := "malicious")}[恶意]代码。
+随后将证明项导出为序列化格式，在沙箱外进行验证，因而可能带有{tech (key := "malicious")}[恶意]的代码无法干扰该步骤。
+这种设计可以防止通过执行恶意元程序来作弊。
 
 ## 信任
 
 %%%
 tag := "Lean-__________________--Validating-a-Lean-Proof--Gold-Standard___--comparator--and-external-checkers--Trust"
 %%%
-如果受信任挑战文件中的定理陈述正确，且用于构建可能{tech (key := "malicious")}[恶意]代码的沙箱安全，则此检查有意义。
+如果调用 {ref "lake-comparator"}[`lake comparator`] 时满足其{ref "lake-comparator-requirements"}[使用条件]，这项检查才具有上述意义。
+尤其是，挑战文件的定理陈述和它们直接及间接导入的全部内容必须正确且可信；用来构建可能带有{tech (key := "malicious")}[恶意]的代码的沙箱也必须安全。
 
 ## 防护
 
@@ -249,7 +269,7 @@ tag := "Lean-__________________--Validating-a-Lean-Proof--Gold-Standard___--comp
 （除上述列表外）
 
 * 主动实施{tech (key := "malicious")}[恶意]行为的证明
-* 某些所用检查器中存在、但并非同时存在于所有检查器中的实现缺陷。
+* 仅出现在部分检查器中、没有同时影响所有检查器的实现错误。
 :::
 
 ## 备注
@@ -257,20 +277,30 @@ tag := "Lean-__________________--Validating-a-Lean-Proof--Gold-Standard___--comp
 %%%
 tag := "Lean-__________________--Validating-a-Lean-Proof--Gold-Standard___--comparator--and-external-checkers--Comments"
 %%%
-在本文撰写时，`comparator` 支持使用官方 Lean 内核和独立开发、以 Rust 实现的外部检查器 [`nanoda`](https://github.com/ammkrn/nanoda_lib)。[Lean Kernel Arena](https://arena.lean-lang.org/) 提供更多外部检查器，可手动使用以获得更高信心。
+:::paragraph
+Lean 工具链随附以下内核：
+
+* Lean 官方内核。
+* 经过验证的内核 [`con-leche`](https://github.com/leanprover/con-leche) 和 [`con-ron`](https://github.com/leanprover/con-ron)，分别由 Lean 和 Rust 实现。
+* 独立开发、使用 Lean 实现且经过部分验证的外部检查器 [`lean4lean`](https://github.com/digama0/lean4lean)。
+* 独立开发、使用 Rust 实现的外部检查器 [`nanoda`](https://github.com/ammkrn/nanoda_lib)。
+
+[Lean Kernel Arena](https://arena.lean-lang.org/) 还列出了其他外部检查器，可以手动运行它们以进一步增强信心。
+:::
 
 # 遗留问题
 
 %%%
 tag := "Lean-__________________--Validating-a-Lean-Proof--Remaining-Issues"
 %%%
-即使遵循使用 comparator 检查证明的黄金标准，仍有一些假设：
+即便遵循使用 `comparator` 检查证明的黄金标准，仍有以下假设：
 
 * Lean 逻辑是可靠的。
 * `comparator` 工具提供的连接机制正确。
 * `comparator` 使用的沙箱安全。
 * 不存在同时影响所有所用检查器的实现缺陷。
 * 受信任挑战文件中的定理陈述不存在人为错误或误导性呈现。
+* 已经满足使用 `comparator` 的所有{ref "lake-comparator-requirements"}[条件]。
 
   如果怀疑定理的含义并非表面所示，就必须仔细调查其陈述和所有引用的定义，尤其要注意自定义记法和类型类。
   一些外部检查器提供原始美化打印能力，不受源文件中解析器或记法变化的影响。

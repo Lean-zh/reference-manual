@@ -971,17 +971,17 @@ open Lean Lean.Meta.Sym.Simp
 展开可归约定义，并对两边应用 {tech (key := "β")}[β]、{tech (key := "η-equivalence")}[η] 和 {tech (key := "ζ")}[ζ] 归约之后，模式会与子表达式进行结构匹配。
 匹配以 α 等价为模（忽略绑定变量名），模式中的证明实参和实例实参被视为通配符。
 可选的阶段说明符控制该过程在规范化期间何时触发。
-未指定阶段时，默认为 `↑`（后置）。
+未指定阶段时，默认为 `↑`（后置，{name Lean.Meta.Tactic.Cbv.CbvSimprocPhase.post}`post`）。
 
-: `↓`（前置）
+: `↓`（前置，{name Lean.Meta.Tactic.Cbv.CbvSimprocPhase.pre}`pre`）
 
    在 {tactic}`cbv` 归约每个子表达式_之前_触发。此时实参仍未归约。使用此阶段可以覆盖 {tactic}`cbv` 默认的传值求值顺序。典型用途是惰性求值实参或使求值短路（如内置的 {name}`ite` 和 {name}`Or` 过程）。
 
-: `cbv_eval`（求值）
+: `cbv_eval`（求值，{name Lean.Meta.Tactic.Cbv.CbvSimprocPhase.eval}`eval`）
 
   在实参已归约为值_之后_、函数展开_之前_触发。使用此阶段可提供高效的闭项求值过程。
 
-: `↑`（后置，默认）
+: `↑`（后置，{name Lean.Meta.Tactic.Cbv.CbvSimprocPhase.post}`post`，默认）
 
   在 {tactic}`cbv` 尝试标准归约（等式引理、展开、内核匹配）_之后_触发。应优先尝试标准归约时使用此阶段。
 
@@ -1109,7 +1109,7 @@ of_eq_true
 :::paragraph
 Lean 为 {tactic}`cbv` 提供了许多内置化简过程。
 它们处理控制流（`ite`、`dite`、`cond`、`Decidable.decide`、`Decidable.rec`）、逻辑联结词（`Or`、`And`）以及数据结构操作（数组索引、字符串操作）。
-控制流过程使用 `↓`（前置）阶段实现短路求值，而数组和字符串过程使用 `cbv_eval` 阶段直接归约闭项应用。
+控制流过程使用 `↓`阶段，在实参归约前执行，实现短路求值，而数组和字符串过程使用 `cbv_eval` 阶段直接归约闭项应用。
 :::
 
 ## 选项

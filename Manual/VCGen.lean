@@ -55,7 +55,7 @@ tag := "vcgen-tactic"
 vcgen $cfg:optConfig $[[$x,*]]?
   $[until $_]?
   $[invariants $inv*]?
-  $[simplifying_assumptions $[$_]? $[[$_,*]]?]?
+  $[simp [$_,*]]?
   $[with $_]?
 ```
 
@@ -64,8 +64,31 @@ vcgen $cfg:optConfig $[[$x,*]]?
 {keywordOf Lean.Parser.Tactic.vcgen}`until` 子句在首个匹配给定模式的目标处停止生成验证条件。
 {keywordOf Lean.Parser.Tactic.vcgen}`invariants` 子句用于指定{tech (key := "loop invariants")}[循环不变式]。
 生成验证条件时会使用这些不变式，它们也可以指导简化和自动化过程。
-若存在 {keywordOf Lean.Parser.Tactic.vcgen}`simplifying_assumptions` 子句，则在生成验证条件时引入的假设会以与目标相同的方式简化。
+默认情况下，{tactic}`vcgen` 引入的全部假设、程序的中间状态以及最终生成的验证条件都会根据 {attr}`vcgen_simp` 集合化简。
+{keywordOf Lean.Parser.Tactic.vcgen}`simp` 子句可以加入其他定理。
+将 {name Lean.Elab.Tactic.Do.VCGen.Config.simp}`simp` 标志设为 {lean}`false` 可以关闭化简。
 由于 {tactic}`vcgen` 与 {tactic}`grind` 共享大量实现，{keywordOf Lean.Parser.Tactic.vcgen}`with` 子句允许对所有生成的验证条件应用{ref "grind-interactive"}[交互式 `grind` 策略]或普通策略。
+
+```lean -show
+-- Ground terms in verification conditions are evaluated by default
+-- and `-simp` switches the simplification off.
+def groundTest (s : String) : Id Nat :=
+  pure (if s = "x" then 1 else 0)
+
+theorem groundTest_spec :
+    ⦃True⦄ groundTest "y" ⦃fun r => r = 0⦄ := by
+  vcgen [groundTest]
+
+/--
+error: unsolved goals
+case vc1
+⊢ (if "y" = "x" then 1 else 0) = 0
+-/
+#guard_msgs in
+theorem groundTest_spec' :
+    ⦃True⦄ groundTest "y" ⦃fun r => r = 0⦄ := by
+  vcgen -simp [groundTest]
+```
 :::
 
 # 概览
@@ -307,9 +330,9 @@ variable {Pred : Type u} {EPred : Type v} {α : Type w} [Assertion Pred] [Assert
 variable {x y : PredTrans Pred EPred α} {post post' : α → Pred} {epost epost' : EPred}
 ```
 谓词变换器上的偏序逐点继承自断言格：若对所有 {lean}`post` 和 {lean}`epost` 都有 {lean}`x.apply post epost ⊑ y.apply post epost`，则 {lean}`x ⊑ y`。
-{name}`WP` 实例产生的每个谓词变换器都是{deftech (key := "monotone")}_单调的_：若 {lean}`post ⊑ post'` 且 {lean}`epost ⊑ epost'`，则 {lean}`x.apply post epost ⊑ x.apply post' epost'`。
+每个谓词变换器都是{deftech (key := "monotone")}_单调的_：若 {lean}`post ⊑ post'` 且 {lean}`epost ⊑ epost'`，则 {lean}`x.apply post epost ⊑ x.apply post' epost'`。
 
-{zhdocstringFrom Lean.Order.PredTrans.Monotone}
+{zhdocstringFrom Lean.Order.PredTrans.apply_mono}
 :::
 
 谓词变换器构成一个单子。
@@ -395,8 +418,9 @@ instance : Monad Identity where
   bind x f := f x.run
 
 instance : WP (Identity α) α Prop EStack⟨⟩ where
-  wpTrans x := ⟨fun post _ => post x.run⟩
-  wp_trans_monotone x := fun _ _ _ _ _ hpost => hpost x.run
+  trans x := PredTrans.mk
+    (apply := fun post _ => post x.run)
+    (apply_mono := fun hpost _ => hpost x.run)
 
 theorem Identity.of_run_eq_wp {x : α} {prog : Identity α}
     (h : Identity.run prog = x) (P : α → Prop)
@@ -431,16 +455,22 @@ theorem rev_correct {xs : List α} :
   vcgen [rev]
 ```
 ```leanOutput noInst
-No spec applicable to program (forIn xs [] fun x __s => pure (ForInStep.yield (x :: __s))) >>=
-  pure in monad Identity. Candidates were [SpecProof.global Std.WP.Spec.bind].
+No spec applicable to program do
+  let __s ←
+    forIn xs out fun x __s =>
+        have out := __s;
+        have out := x :: out;
+        pure (ForInStep.yield out)
+  have out : List α := __s
+  pure out in monad Identity. Candidates were [SpecProof.global Std.WP.Spec.bind].
 ```
 若没有规约适用于 {name}`bind`，问题通常在于缺少 {name}`WPMonad` 实例。
 添加合适的实例即可解决此问题：
 ```lean
 instance : WPMonad Identity Prop EStack⟨⟩ where
   toWP _ := inferInstance
-  pure_le_wp_pure _ _ _ := PartialOrder.rel_refl
-  bind_le_wp_bind _ _ _ _ := PartialOrder.rel_refl
+  pure_le_wp_pure _ _ _ := by simp [wp, WP.trans, pure]
+  bind_le_wp_bind _ _ _ _ := by simp [wp, WP.trans, bind]
 ```
 有了该实例和合适的不变式，{tactic}`vcgen` 及 {tactic}`grind` 模式的{ref "grind-interactive"}[策略] {grindTactic}`finish` 就能证明该定理。
 ```lean
@@ -669,7 +699,8 @@ variable {m : Type u → Type v} [Monad m] {Pred EPred : Type u} [Assertion Pred
 经过 {name Lean.Elab.Tactic.Do.VCGen.Config.stepLimit}`stepLimit` 个程序步骤后，验证条件生成会提前停止。
 {keywordOf Lean.Parser.Tactic.vcgen}`until` 子句在首个匹配给定模式的程序处停止生成验证条件。
 {keywordOf Lean.Parser.Tactic.vcgen}`with` 子句对每个剩余验证条件运行给定的 {tactic}`grind` 模式步骤。
-{keywordOf Lean.Parser.Tactic.vcgen}`simplifying_assumptions` `[h₁, h₂]` 子句将 `h₁`、`h₂` 用作额外重写规则，重写绑定与分支引入的假设及每个最弱前置条件的状态参数。
+生成验证条件时，系统会应用 {attr}`vcgen_simp` 化简集中的定理，对闭算术表达式求值，并检查可判定的相等关系。
+{keywordOf Lean.Parser.Tactic.vcgen}`simp` `[h₁, h₂]` 子句将 `h₁` 和 `h₂` 加入重写规则；将 {name Lean.Elab.Tactic.Do.VCGen.Config.simp}`simp` 设为 {lean}`false` 可以完全关闭重写。
 这将中间目标保持在用户选择的规范形式中：例如，状态更新序列可以折叠为一次构造器应用，使目标大小不随更新次数增长。
 简化后的假设也有助于 {tactic}`grind` 发现矛盾目标。
 :::
@@ -793,11 +824,9 @@ def LogM.run (x : LogM β α) : α × Array β := (x.value, x.log)
 这种追加体现在实例主体中：初始状态会与操作产生的日志相拼接：
 ```lean
 instance : WP (LogM β α) α (Array β → Prop) EStack⟨⟩ where
-  wpTrans
+  trans
     | { log, value } =>
       PredTrans.pushArg (fun s => pure (value, s ++ log))
-  wp_trans_monotone x := fun _ _ _ _ _ hpost s =>
-    hpost x.value (s ++ x.log)
 ```
 
 {name}`WPMonad` 实例同样受益于这一状态单子的概念模型，证明十分简短：

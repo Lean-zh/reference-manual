@@ -359,7 +359,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___17___0-_LPAR_2025-0
 * [#6724](https://github.com/leanprover/lean4/pull/6724) 为 `bv_decide` 增加了自动拆解包含受支持类型信息的非递归结构体的支持。可以通过 `bv_decide` 配置中的新字段 `structures` 进行控制。
 
 * [#6733](https://github.com/leanprover/lean4/pull/6733) 改进了 `grind` 对重叠 `match` 模式的支持。`grind` 现在可以解出如下示例：
-  ```lean
+  ```
   inductive S where
     | mk1 (n : Nat)
     | mk2 (n : Nat) (s : S)

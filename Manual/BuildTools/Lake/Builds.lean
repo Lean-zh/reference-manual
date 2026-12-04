@@ -161,8 +161,9 @@ from the covered targets. Other targets in the package will not be tracked.
 ```lean -show
 -- Always keep this in sync with the description below. It ensures that the list is complete.
 /--
-info: #[`package.barrel, `package.cache, `package.defaultModules, `package.deps, `package.extraDep, `package.optBarrel,
-  `package.optCache, `package.optRelease, `package.release, `package.transDeps]
+info: #[`package.artifactCache, `package.barrel, `package.cache, `package.defaultModules, `package.deps, `package.extraDep,
+  `package.optArtifactCache, `package.optBarrel, `package.optCache, `package.optRelease, `package.release,
+  `package.transDeps]
 -/
 #guard_msgs in
 #eval Lake.initPackageFacetConfigs.toList.map (·.1) |>.toArray |>.qsort (·.toString < ·.toString)
@@ -187,28 +188,44 @@ info: #[`package.barrel, `package.cache, `package.defaultModules, `package.deps,
 
 : `optCache`
 
-  包可选的缓存构建归档（例如，来自 Reservoir 或 GitHub）。
-  如果无法获取归档，*不会*导致整个构建失败。
+  包的可选构建缓存，可以是构建归档（例如来自 Reservoir 或 GitHub），也可以是来自包的 {tomlField Lake.PackageConfig}`downloadCacheService` 的工件缓存。
+  成功获取缓存时返回 {lean}`true`，否则返回 {lean}`false`。
+  即使获取失败，也不会导致构建失败。
 
 : `cache`
 
-  包的缓存构建归档（例如，来自 Reservoir 或 GitHub）。
-  如果无法获取归档，将导致整个构建失败。
+  包的构建缓存，可以是构建归档（例如来自 Reservoir 或 GitHub），也可以是来自包的 {tomlField Lake.PackageConfig}`downloadCacheService` 的工件缓存。
+  无法获取缓存时，整个构建都会失败。
+
+: `optArtifactCache`
+
+  来自包的 {tomlField Lake.PackageConfig}`downloadCacheService` 的可选工件缓存。
+  构建这个构面会从缓存服务下载该包的{tech (key := "mappings file")}[映射]，供 Lake 按需下载工件。
+  成功获取映射时返回 {lean}`true`，否则返回 {lean}`false`。
+  即使获取失败，也不会导致构建失败。
+
+: `artifactCache`
+
+  来自包的 {tomlField Lake.PackageConfig}`downloadCacheService` 的工件缓存。
+  构建这个构面会从缓存服务下载该包的{tech (key := "mappings file")}[映射]，供 Lake 按需下载工件。
+  无法获取缓存时，整个构建都会失败。
 
 : `optBarrel`
 
-  包可选的缓存构建归档（例如，来自 Reservoir 或 GitHub）。
-  如果无法获取归档，*不会*导致整个构建失败。
+  包在 Reservoir 上的可选构建缓存归档。
+  成功获取归档时返回 {lean}`true`，否则返回 {lean}`false`。
+  即使获取失败，也不会导致构建失败。
 
 : `barrel`
 
-  包的缓存构建归档（例如，来自 Reservoir 或 GitHub）。
+  包在 Reservoir 上的构建缓存归档。
   如果无法获取归档，将导致整个构建失败。
 
 : `optRelease`
 
   来自 GitHub 发布版本的包可选构建归档。
-  如果无法获取发布版本，*不会*导致整个构建失败。
+  成功获取归档时返回 {lean}`true`，否则返回 {lean}`false`。
+  即使获取失败，也不会导致构建失败。
 
 : `release`
 
