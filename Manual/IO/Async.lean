@@ -1612,13 +1612,11 @@ tag := "Lean-__________________--IO--Asynchronous-Programming--Cancellation--Can
 %%%
 
 {name}`ContextAsync` 是构建于 {name}`Async` 之上的{ref "reader-monad"}[读取器]，提供对取消上下文的访问。
-该上下文包含一个 ID、一个取消令牌，以及一份由互斥锁保护的可变状态；该状态编码一棵 ID 树，其中每个 ID 都有自己的取消令牌，同时保存唯一 ID 值的来源。
-创建子任务时，会为其分配新 ID，并将其与当前任务关联。
-取消任务时，会利用状态中的树来取消它的子任务。
+该上下文包含一个 ID 和一个取消令牌。
+创建子任务时，为它分配新的 ID，并将它登记为当前任务的子任务。
+取消任务时，利用这些状态信息取消其子任务。
 
 {zhdocstringFrom Std.CancellationContext +allowMissing}
-
-{zhdocstringFrom Std.CancellationContext.State +allowMissing}
 
 {zhdocstringFrom Std.CancellationContext.new}
 
@@ -1642,11 +1640,8 @@ file := "Cancellation-Tokens"
 tag := "Lean-__________________--IO--Asynchronous-Programming--Cancellation--Cancellation-Tokens"
 %%%
 
-取消令牌是一份由互斥锁保护的共享可变状态，跟踪令牌是否已被取消，并保存一组请求在取消发生时获得通知的使用方。
+取消令牌跟踪是否已请求取消。
+一旦收到请求，等待取消的使用方就会得到通知。
 在底层，{name}`ContextAsync.isCancelled` 会检查当前上下文的取消令牌，再检查取消原因为 {name}`some` 还是 {name}`none`。
 
 {zhdocstringFrom Std.CancellationToken +allowMissing}
-
-{zhdocstringFrom Std.CancellationToken.State}
-
-{zhdocstringFrom Std.CancellationToken.Consumer +allowMissing}

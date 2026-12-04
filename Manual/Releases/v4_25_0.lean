@@ -342,7 +342,7 @@ grind 现在可以求解预序与有序环问题
 （[#10562](https://github.com/leanprover/lean4/pull/10562)、[#10598](https://github.com/leanprover/lean4/pull/10598) 和 [#10600](https://github.com/leanprover/lean4/pull/10600)）。
 新的求解器 `grind order` 支持 `Nat`，并且能够处理正约束与负约束。
 
-```lean
+```
 open Lean Grind
 example [LE α] [LT α] [Std.LawfulOrderLT α] [Std.IsLinearPreorder α] [CommRing α] [OrderedRing α]
     (a b c d : α) : a - b ≤ 5 → ¬ (c ≤ b) → ¬ (d ≤ c + 2) → d ≤ a - 8 → False := by
@@ -1073,7 +1073,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___25___0-_LPAR_2025-1
 
 * [#10600](https://github.com/leanprover/lean4/pull/10600) 在 `grind order` 中实现了对负约束的支持。示例：
 
-  ```lean
+  ```
   open Lean Grind
   example [LE α] [LT α] [Std.LawfulOrderLT α] [Std.IsLinearPreorder α]
       (a b c d : α) : a ≤ b → ¬ (c ≤ b) → ¬ (d ≤ c) → d < a → False := by

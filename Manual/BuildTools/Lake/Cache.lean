@@ -18,6 +18,7 @@ open Manual
 open Verso.Genre
 open Verso.Genre.Manual
 open Verso.Genre.Manual.InlineLean
+open Verso.Code.External
 
 set_option guard_msgs.diff true
 
@@ -79,18 +80,83 @@ tag := "Lean-__________________--_____________________--Lake--____________--____
 追踪的构建产物包括已经是最新状态、因而没有重新生成的产物，但不包括此次构建未涉及的包目标。
 {lake}`cache put` 命令将映射文件中的构建产物从本地缓存上传到远程缓存。
 
-## 配置
+## 缓存服务
 %%%
-file := "Configuration"
-tag := "Manual-BuildTools-Lake-Cache-Configuration"
+tag := "lake-cache-services"
+file := "Cache-Services"
 %%%
 
+{deftech (key := "cache service")}_缓存服务_是具有名称的远程服务器，同时提供{tech (key := "artifact")}[构建工件]和{tech (key := "mappings file")}[映射]。
+名为 `"reservoir"` 的服务始终可用，提供来自 Reservoir 的缓存数据。
+可在 Lake 系统配置文件或{tech (key := "packages")}[包]中定义其他缓存服务。
+使用{ref "lake-cli-cache"}[Lake 缓存命令]时，通过 {lakeOpt}`--service` 选项按名称选择缓存服务。
+
+在包中定义缓存服务后，包作者便可向用户提供预构建的工件。
+系统配置文件定义的服务既支持用 {lake}`cache get` 读取，也支持用 {lake}`cache put` 写入；包中定义的服务是只读的。
+
 :::paragraph
-使用以下环境变量配置远程工件缓存：
- * {envVar}`LAKE_CACHE_KEY`
- * {envVar}`LAKE_CACHE_ARTIFACT_ENDPOINT`
- * {envVar}`LAKE_CACHE_REVISION_ENDPOINT`
+使用 {lake}`cache services` 查询可用的缓存服务。
+如果多个服务同名，传给 {lakeOpt}`--service` 的名称按以下优先级解析：
+0. 名称 `"reservoir"` 始终指向 Reservoir。
+1. {ref "lake-system-config"}[Lake 系统配置文件]。
+2. 根包的 Lake 配置文件。
+3. 直接依赖的配置，靠后的 {keywordOf Lake.DSL.requireDecl}`require` 声明优先。
+4. 传递依赖的配置，按深度从浅到深查找；同一深度靠后的依赖优先。
 :::
+
+:::paragraph
+运行 {lake}`cache get` 时指定 {lakeOpt}`--service`，Lake 会获取该服务提供的{tech (key := "mappings file")}[映射文件]和{tech (key := "artifact")}[构建工件]。
+使用 {lakeOpt}`--mappings-only` 标志只获取映射文件，并记录可以从该服务下载其中描述的工件。
+如果 {lake}`build` 发现所需工件不在本地但某个服务提供该工件，就会在用到时下载。
+要使用基于 S3 的服务替代 Reservoir，请为 {lake}`cache get` 指定以下选项：
+* 用 {lakeOpt}`--service` 指定服务名称。如果已经设置 {tomlField Lake.CacheConfig (show := "cache.defaultService")}`defaultService`，或用 {lakeOpt}`--package` 选中了配置有下载缓存服务的包，可以省略此选项。
+* 用 {lakeOpt}`--scope` 指定缓存的{tech (key := "cache scope")}[作用域]。使用作用域时，服务提供方应告知用户相应的值。
+* 可选的 {lakeOpt}`--mappings-only` 将工件下载推迟到构建需要它时。
+* 可用 {lakeOpt}`--package` 获取{tech (key := "root package")}[根包]之外的包的映射和工件。
+:::
+
+
+### 服务种类
+%%%
+tag := "lake-cache-service-kinds"
+file := "Service-Kinds"
+%%%
+
+远程缓存服务有两种：实现 S3 端点协议的服务，以及实现 Reservoir API 的服务。
+两者都保存以内容哈希索引的{tech (key := "artifact")}[构建工件]，也都保存{tech (key := "mappings file")}[映射]。
+{lake}`cache put` 命令只支持向 S3 型缓存服务上传。
+包或系统配置文件中的 {tomlField Lake.CacheServiceS3Config}`kind` 字段指定服务种类。
+
+S3 型缓存服务需要[兼容 S3](https://docs.aws.amazon.com/AmazonS3/latest/API/Welcome.html) 的存储桶，并带有两个端点。其中一个用于工件，另一个用于与各 Git 修订关联的{tech (key := "mappings file")}[映射]。
+两个端点可以指向同一个存储桶。
+Lake 按内容哈希从工件端点直接请求文件。
+映射则按 Git 修订从修订端点获取。
+使用 {lake}`cache put` 向 S3 型缓存服务上传时，Lake 使用 {envVar}`LAKE_CACHE_KEY` 的内容，按 [AWS 签名版本 4 协议](https://docs.aws.amazon.com/AmazonS3/latest/API/sig-v4-authenticating-requests.html)进行身份验证。
+
+S3 端点的目录布局取决于 {tomlField Lake.CacheServiceS3Config}`hasPackageScopes` 字段。
+若为默认值 {lean}`true`，则将配置的{tech (key := "cache scope")}[作用域]作为目录前缀。
+假设工件端点为 {lit}`ARTS`、作用域为 {lit}`SCOPE`，则哈希值为 {lit}`HASH` 的工件的请求地址是 {lit}`ARTS/SCOPE/HASH.art`。
+同样，若修订端点为 {lit}`REVS`，则 {lit}`COMMIT` 的映射的请求地址是 {lit}`REVS/SCOPE/COMMIT.jsonl`。
+若指定 {lakeOpt}`--repo` 而非 {lakeOpt}`--scope`，则映射存储目录还会编码平台和工具链。
+若 {tomlField Lake.CacheServiceS3Config}`hasPackageScopes` 为 {lean}`false`，则缓存服务只包含单个包的工件和映射，不接受作用域参数。
+工件从 {lit}`ARTS/HASH.art` 请求，映射保存在编码平台和工具链的目录中。
+这种单包服务可以用作包的下载缓存服务，通过 {tomlField Lake.PackageConfig}`downloadCacheService` 字段设置；多包 S3 服务不支持这一用法。
+
+Reservoir 本身就是一个 Reservoir 型缓存服务。
+需要仔细审查可用包或因政策原因无法连接 Reservoir 的组织可以自行实现此类服务。
+为此需要实现兼容的 HTTP API。
+
+### 下载缓存服务
+%%%
+tag := "lake-cache-download-services"
+file := "Download-Cache-Services"
+%%%
+
+每个包都可以声明一个{deftech (key := "download cache service")}_下载缓存服务_，作为该包构建工件的默认来源。
+如果工作区的某个依赖配置了下载缓存服务，Lake 在首次构建该包之前会自动从服务获取{tech (key := "mappings file")}[映射]。
+获得映射后，Lake 会按需下载可用的工件。
+此外，如果包配置了下载缓存服务，{lake}`cache get` 就将其用作该包的默认缓存。
+如果包将 {tomlField Lake.PackageConfig}`preferReleaseBuild` 设为 {lean}`true`，同时配置了下载缓存，则优先使用 GitHub 发布版本构建。
 
 # GitHub 发布版本构建
 %%%

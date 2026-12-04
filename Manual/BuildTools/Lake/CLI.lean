@@ -76,7 +76,8 @@ BASIC OPTIONS:
   --fail-fast           stop scheduling new build jobs after the first required failure
   --no-cache            build packages locally; do not download build caches
   --try-cache           attempt to download build caches for supported packages
-  --json, -J            output JSON-formatted results (in `lake query`)
+  --json, -J            output JSON-formatted results (in `lake query`,
+                        `lake check` and `lake comparator`)
   --text                output results as plain text (in `lake query`)
 
 OUTPUT OPTIONS:
@@ -236,18 +237,39 @@ using the form NAME=VALUE like the POSIX `env` command.
 *
   * {envVar +def}`LAKE_CACHE_KEY`
   * 为{ref "lake-cache-remote"}[远程工件缓存]定义认证密钥。
+    无论选择哪种{tech (key := "cache service")}[缓存服务]，{lake}`cache put` 都使用此密钥。
 
 *
   * {envVar +def}`LAKE_CACHE_ARTIFACT_ENDPOINT`
   * 用于工件上传的{ref "lake-cache-remote"}[远程工件缓存]的基准 URL。
     如果设置了此变量，则还必须设置 {envVar}`LAKE_CACHE_REVISION_ENDPOINT`。
-    如果两者都未设置，Lake 将使用 Reservoir。
-
+    此环境变量已弃用，改用 {lakeOpt}`--service` 选择缓存服务。
 *
   * {envVar +def}`LAKE_CACHE_REVISION_ENDPOINT`
   * 用于为每个工件上传 {tech (key := "mappings file")}[输入/输出映射]的{ref "lake-cache-remote"}[远程工件缓存]的基准 URL。
     如果设置了此变量，则还必须设置 {envVar}`LAKE_CACHE_ARTIFACT_ENDPOINT`。
-    如果两者都未设置，Lake 将使用 Reservoir。
+    此环境变量已弃用，改用 {lakeOpt}`--service` 选择缓存服务。
+
+*
+  * {envVar +def}`LAKE_CONFIG`
+  * {ref "lake-system-config"}[Lake 系统配置文件]的路径。
+    默认为用户主目录下的 `.lake/config.toml`。
+
+*
+  * {envVar +def}`LAKE_CACHE_DIR`
+  * {tech (key := "local cache")}[本地工件缓存]的目录。
+    若设为空字符串，则禁用系统缓存。
+    若未设置，则使用 Elan 目录中同一工具链共享的目录。
+
+*
+  * {envVar +def}`LAKE_RESTORE_ARTIFACTS`
+  * 若为真，则将 Lake 工件缓存中的工件复制到构建目录。
+    只要条件允许，就使用硬链接完成这一步。
+
+*
+  * {envVar +def}`LAKE_PKG_URL_MAP`
+  * 若已设置，其值应为将包名映射到 Git URL 的 JSON 对象。
+    这些 URL 会覆盖所有同名依赖的 URL，包括传递依赖。
 
 :::
 ::::
@@ -890,20 +912,36 @@ Judge a solution against a challenge
 USAGE:
   lake comparator [--config <FILE>] [--challenge-from-export <FILE>]
                   [--solution-from-export <FILE>] [--paranoid]
-                  [--inadvisably-no-sandbox]
+                  [--inadvisably-no-sandbox] [--json]
 
-Establishes that every named theorem in the solution proves the same statement
-as the challenge, uses no axiom outside the permitted list, and is accepted by
-the kernel.
+Establishes that every named theorem in a solution Lean file proves the same
+statement as in a challenge Lean file, uses no axiom outside the permitted
+list, and is accepted by the kernel.
 
-The project is untrusted input: its configuration is evaluated, and its code
-built and exported, inside a `bwrap` sandbox, and none of its `.olean` files
-is ever loaded into Lake's own address space. `bubblewrap` is required, and
-needs either unprivileged user namespaces or to be installed setuid root.
+Note, that comparator has no way to figure out whether the statements in
+the challenge file properly correspond to the meaning intended by their author.
+It can only establish that the statements as written down are correct with
+a very high degree of certainty.
 
-The project has to carry a `lake-manifest.json`, because dependencies are
-resolved inside the sandbox and it cannot write to the project directory.
-Building the project once, before distributing it, is enough to write one.
+REQUIREMENTS:
+  Comparator is only able to provide these guarantees under the following
+  assumptions:
+  1. Everything (transitively) imported by the challenge file is trusted.
+  2. `lakefile.toml`/`lakefile.lean` and `lake-manifest.json` as well as
+     all the dependencies they require are trusted.
+  3. The project operates from a clean build, that is, there is no
+     pre-existing `.lake` directory.
+  4. You have `bubblewrap` installed for sandboxing the, potentially
+     dangerous, build of the solution. `bubblewrap` is currently only
+     available on Linux systems so comparator can only be safely
+     used on Linux.
+  5. You are not running `lake comparator` as a privileged user.
+  6. The lean default kernel, or with `--paranoid` at least one of
+     the used kernels, does not have a soundness issue that causes
+     it to accept an incorrect proof.
+  7. The solution file does not make use of unknown exploits against
+     other software or hardware on the machine you are running this on.
+
 
 OPTIONS:
   --config=<file>            JSON file describing the challenge (see below)
@@ -921,6 +959,8 @@ OPTIONS:
   --inadvisably-no-sandbox   disable the built-in sandbox. This can compromise
                              the result fully and is only advised for expert
                              users.
+  --json                     print a JSON report of every step instead of
+                             progress
 
 CONFIGURATION:
   The challenge author writes the file and distributes it with the project, so
@@ -937,7 +977,8 @@ CONFIGURATION:
 
   `challenge_module`, `solution_module`, `theorem_names` and
   `permitted_axioms` are required; the rest may be omitted.
-  `definition_names` lists the challenge's definition holes.
+  `definition_names` lists the challenge's definition holes, each of which the
+  challenge has to define as `sorry`.
   `permitted_axioms` is deliberately not defaulted: it is what the verdict
   means, so the challenge author states it. The three above are the ones
   `#print axioms` treats as a clean proof.
@@ -955,6 +996,43 @@ EXIT CODES:
   2                     could not start: `bwrap` or the manifest is missing,
                         or the configuration is missing, unreadable or
                         malformed
+
+JSON REPORT:
+  With `--json` comparator only prints one final JSON report to stdout
+  instead of continous progress. An example output looks as follows:
+
+  {"version": "0.1.0",
+   "sandboxed": true,
+   "report":
+   {"resolve_dependencies":
+    {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+    "kernel_reports":
+    {"Lean default":
+     {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+    "export_solution":
+    {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+    "export_challenge":
+    {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+    "config":
+    {"theorem_names": ["comm"],
+     "solution_module": "Solution",
+     "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+     "definition_names": null,
+     "challenge_module": "Challenge"},
+    "compare_statements":
+    {"output": {"str": {"string": ""}}, "judgement": "success"},
+    "check_axioms": {"output": {"str": {"string": ""}}, "judgement": "success"},
+    "build_solution":
+    {"output":
+     {"proc":
+      {"stdout": "Build completed successfully (4 jobs).\n", "stderr": ""}},
+     "judgement": "success"},
+    "build_challenge":
+    {"output":
+     {"proc":
+      {"stdout": "Build completed successfully (4 jobs).\n", "stderr": ""}},
+     "judgement": "success"}},
+   "judgement": "accepted"}
 
 EXPORTS:
   The `--*-from-export` options take an NDJSON export as generated by
@@ -983,7 +1061,7 @@ HARDENING:
   network namespace.
 ```
 
-::::lake comparator "[\"--config=\" file] [\"--challenge-from-export=\" file] [\"--solution-from-export=\" file] [\"--paranoid\"] [\"--inadvisably-no-sandbox\"]"
+::::lake comparator "[\"--config=\" file] [\"--challenge-from-export=\" file] [\"--solution-from-export=\" file] [\"--paranoid\"] [\"--inadvisably-no-sandbox\"] [\"--json\"]"
 
 根据{deftech (key := "challenge")}_挑战_评判一个解答：挑战是可信配置，说明必须证明哪些定理，以及允许使用哪些公理。
 {lake}`comparator` 确认解答中的每个指定定理证明的陈述与挑战相同，解答仅使用允许的公理，并且能通过 Lean 内核及每个配置的外部内核的检查。
@@ -1019,6 +1097,9 @@ Lake 按原样评判提供的导出文件，不会将它与工作区中相应的
 虽然这样可以在 Linux 以外的平台上运行 {lake}`comparator`，但不可信项目的代码将拥有调用用户的全部权限，因此结果不可信。
 此选项仅供通过其他方式提供隔离的专家使用。
 
+使用 {lakeOptDef flag}`--json` 标志后，命令会在判定完成时向标准输出打印一份 JSON 报告，取代平时每一步的人类可读输出。
+报告记录各步的结果（解析依赖、构建、导出、比较陈述、检查公理，以及各内核重放解答）、所用的挑战配置和最终判定。
+
 退出码用于区分解答被接受（`0`）、被拒绝（`1`）以及运行环境导致评判根本无法执行（`2`）的情形。
 
 本命令是 [`comparator`](https://github.com/leanprover/comparator) 证明检查流程的前端；{ref "validating-comparator"}[验证证明一节]介绍了安全模型及仍需信任的假设。
@@ -1029,6 +1110,7 @@ Check this project against external checker(s)
 
 USAGE:
   lake check [--from-export <FILE>] [--paranoid] [--inadvisably-no-sandbox]
+             [--json]
 
 Builds the default build targets, exports them, and replays the result through
 the kernel, erroring on any use of non-standard axioms.
@@ -1051,6 +1133,8 @@ OPTIONS:
   --inadvisably-no-sandbox   disable the built-in sandbox. This can compromise
                              the result fully and is only advised for expert
                              users.
+  --json                     print a JSON report of every step instead of
+                             progress
 
 EXPORTS:
   The `--from-export` option takes an NDJSON export as generated by
@@ -1072,6 +1156,27 @@ EXIT CODES:
   2                     could not start: `bwrap` is missing, the project has
                         no `lake-manifest.json`, or it has no default targets
 
+JSON REPORT:
+  With `--json` check only prints one final JSON report to stdout
+  instead of continous progress. An example output looks as follows:
+
+
+  {"version": "0.1.0",
+   "sandboxed": true,
+   "report":
+   {"resolve_dependencies":
+    {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+    "kernel_reports":
+    {"Lean default":
+     {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+    "check_axioms":
+    {"output":
+     {"str": {"string": "Uses axioms: propext, Classical.choice, Quot.sound"}},
+     "judgement": "success"},
+    "build_report":
+    {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+   "judgement": "accepted"}
+
 ENVIRONMENT:
   COMPARATOR_BWRAP      sandbox executable (default: `bwrap` on PATH)
 
@@ -1087,7 +1192,7 @@ HARDENING:
 See `lake help comparator` to judge a solution against a challenge instead.
 ```
 
-::::lake check "[\"--from-export=\" file] [\"--paranoid\"] [\"--inadvisably-no-sandbox\"]"
+::::lake check "[\"--from-export=\" file] [\"--paranoid\"] [\"--inadvisably-no-sandbox\"] [\"--json\"]"
 
 {lake}`check` 构建{tech (key := "root package")}[根包]的{tech (key := "default targets")}[默认目标]，将其导出，并在 Lean 内核中重放结果。
 随后报告被检查代码使用的公理；若任何公理不属于{ref "standard-axioms"}[标准公理]，则检查失败。
@@ -1101,8 +1206,42 @@ See `lake help comparator` to judge a solution against a challenge instead.
 {lakeOptDef option}`--from-export=FILE` 选项检查现有的 `leanexport` 导出文件，而不构建和导出项目，此时无需清单文件。
 这仅表明检查器接受该导出文件，并不对工作区中的项目作出任何保证。
 
+使用 {lakeOptDef flag}`--json` 标志后，命令会在检查结束时向标准输出打印一份 JSON 报告，取代平时每一步的人类可读输出。
+报告记录各步的结果（解析依赖、构建、检查公理，以及各内核重放导出文件）和最终判定。
+
 若所有检查器均接受项目且只使用标准公理，退出码为 `0`；若检查器拒绝项目、使用了非标准公理或构建失败，退出码为 `1`；若检查根本无法运行，则为 `2`。
 ::::
+
+## 使用条件
+%%%
+tag := "lake-comparator-requirements"
+file := "Requirements"
+%%%
+
+:::paragraph
+`comparator` 检查{ref "lake-comparator-config"}[配置]中每个定理在挑战与解答中的陈述一致、解答中的证明只使用允许的公理，且 Lean 内核接受该证明。
+若给出 {lakeOpt}`--paranoid` 选项，或在配置中设置了 `external_kernels` 字段，它还会确认外部内核接受该证明。
+`comparator` 提供上述保证有以下前提：
+
+1. 挑战文件直接及间接导入的全部内容都可信。
+   如果挑战依赖错误的定义或题目陈述，即使证明被接受，意义也很有限。
+
+2. Lake 配置文件 `lakefile.toml` 或 `lakefile.lean`、清单文件 `lake-manifest.json`，以及它们要求的全部{tech (key := "dependencies")}[依赖]均可信。
+
+3. 从干净状态开始构建。
+   此时没有已存在的 `.lake` 目录。
+
+4. 可以使用 `bubblewrap` 在{ref "lake-comparator-sandbox"}[沙箱]中构建解答。
+   构建{tech (key := "malicious")}[恶意]行为者编写的代码可能有危险。
+   `bubblewrap` 仅在 Linux 系统上可用，因此只有在 Linux 上才能安全使用 `comparator`。
+
+5. {lake}`comparator` 以非特权用户身份运行。
+
+6. 检查证明的各内核不会因健全性问题而全都接受同一个错误证明。
+   Lean 随附的{ref "external-kernels"}[内核]有一些是独立实现的；`con-leche` 还有一个经机器检查的证明，表明它接受的每个结果在集合论中都有模型。使用它们有助于防范程序错误及未知的逻辑问题。
+
+7. 解答文件没有利用验证机器上其他软件或硬件中未知的漏洞。
+:::
 
 ## 配置
 %%%
@@ -1133,6 +1272,8 @@ tag := "lake-comparator-config"
 : `definition_names`
 
   解答中需要补全的定义的名称数组。
+  在挑战中，这些定义可以绑定参数，但其整个定义体必须是 {lean}`sorry`。
+  在解答中使用 {lean}`sorry` 会引入 {name}`sorryAx`，而允许的公理中不应包含它。
 
 : `external_kernels`
 
@@ -1640,7 +1781,7 @@ the package's `buildArchive` in its Lake directory (`.lake`).
 # 本地缓存
 %%%
 file := "Local-Caches"
-tag := "The-Lean-Language-Reference--Build-Tools-and-Distribution--Lake--Command-Line-Interface--Local-Caches"
+tag := "lake-cli-cache"
 %%%
 
 {lake}`cache get`、{lake}`cache put` 和 {lake}`cache add` 用于与远程缓存服务器交互。
@@ -1684,10 +1825,10 @@ OPTIONS:
   --rev=<commit-hash>             lookup artifacts only for set revision
   --package=<name>                fetch outputs for set package
   --service=<name>                fetch outputs from set cache service
-  --repo=<github-repo>            GitHub repository of the package or its fork
-  --platform=<target-triple>      with Reservoir or --repo, set the platform
-  --toolchain=<name>              with Reservoir or --repo, set the toolchain
   --scope=<remote-scope>          verbatim scope for a custom endpoint
+  --repo=<github-repo>            GitHub repository of the package or its fork
+  --platform=<target-triple>      without --scope, set the platform
+  --toolchain=<name>              without --scope, set the toolchain
   --mappings-only                 only download mappings, delay artifacts
   --force-download                redownload existing files
 
@@ -1696,18 +1837,20 @@ service. The cache service used can be specified via the `--service` option.
 Otherwise, Lake will use the configured default or, if none, Reservoir. See
 `lake cache services` for more information on how to configure services.
 
-By default, Lake will use Reservoir to download outputs for each
-dependency in the workspace (in order). Non-Reservoir dependencies will be
-skipped. If instead an input-to-outputs mappings file, `--scope`, or `--repo`
-is provided, Lake will default to downloading build outputs for the root
-package. In either case, if `--package` is specified, Lake will switch to
-only downloading outputs for it.
+If an input-to-outputs mappings file, `--scope`, `--repo`, or `--package`
+is provided, Lake will download outputs for a single package (by default,
+without `--package`, the workspace root). Otherwise (e.g., on a bare
+`lake cache get`), Lake will download outputs for each package in the
+workspace (in order). For a multi-package `get`, if a package has configured
+a `downloadCacheService`, that service will be used. Otherwise, by default,
+Lake uses Reservoir. Packages without a `downloadCacheService` that are not
+Reservoir dependencies will be skipped.
 
 To determine what to download, Lake searches for input-to-output mappings for
 a given build of a package via the cache service. This mapping is identified
 by a Git revision and prefixed with a scope derived from the package's name,
-GitHub repository, Lean toolchain, and current platform. The exact configuration
-can be customized using options.
+GitHub repository, Lean toolchain, and current platform. The specifics can be
+customized using options.
 
 For Reservoir, setting `--repo` will cause Lake to lookup outputs for the
 package by a repository name, rather than the package's. This can be used to
@@ -1730,11 +1873,21 @@ package fails, Lake will report this and continue on to the next. Once done,
 if any download failed, Lake will exit with a nonzero status code.
 ```
 
-:::lake cache get "[mappings] [\"--max-revs=\" cn] [\"--rev=\" «commit-hash»] [\"--package=\" «name»] [\"--service=\" «name»] [\"--repo=\" «github-repo»] [\"--platform=\" «target-triple»] [\"--toolchain=\"«name»] [\"--scope=\" «remote-scope»] [\"--mappings-only\"] [\"--force-download\"]"
+::::lake cache get "[mappings] [\"--max-revs=\" cn] [\"--rev=\" «commit-hash»] [\"--package=\" «name»] [\"--service=\" «name»] [\"--repo=\" «github-repo»] [\"--platform=\" «target-triple»] [\"--toolchain=\"«name»] [\"--scope=\" «remote-scope»] [\"--mappings-only\"] [\"--force-download\"]"
 从远程缓存服务向本地 Lake {tech (key:="local cache")}[工件缓存]下载工作区中包的构建输出。
 可以通过 {lakeOpt}`--service` 选项指定使用的缓存服务。
 否则，Lake 将使用系统默认服务；如果未配置任何服务，则使用 Reservoir。
 参阅 {lake}`cache services` 了解如何配置服务的更多信息。
+
+:::paragraph
+用 {lakeOpt}`--service` 选项指定所使用的缓存服务。
+否则 Lake 使用系统默认服务；如未配置，则使用 Reservoir。
+服务可以是以下任意一种：
+* `reservoir`
+* 由{ref "lake-config-cache-services"}[依赖提供]的服务
+* 通过 {ref "lake-system-config"}[Lake 系统配置]设置的服务（详见 {lake}`cache services`）。
+:::
+
 
 默认情况下，Lake 将使用 Reservoir 按顺序下载根依赖项树中每个包的输出。
 非 Reservoir 依赖将被跳过。
@@ -1757,7 +1910,7 @@ Lake 将为具有可用映射的最新提交下载工件。
 
 在下载期间，当某工件的下载失败或整个包的下载过程失败时，Lake 将继续执行。
 但是，在这种情况下，它将报告该情况，并以非零状态码退出。
-:::
+::::
 
 
 ```lakeCacheHelp put
@@ -1771,8 +1924,8 @@ OPTIONS:
   --service=<name>                upload to set cache service
   --scope=<remote-scope>          upload under set scope verbatim
   --repo=<github-repo>            scope w/ repository + toolchain & platform
-  --toolchain=<name>              with --repo, sets the toolchain
-  --platform=<target-triple>      with --repo, sets the platform
+  --toolchain=<name>              without --scope, sets the toolchain
+  --platform=<target-triple>      without --scope, sets the platform
 
 Uploads the input-to-output mappings contained in the specified file along
 with the corresponding output artifacts to a remote cache. The cache service
@@ -1785,18 +1938,18 @@ via `curl`. Thus, the service should generally be an S3-compatible bucket.
 The authentication key is set via the `LAKE_CACHE_KEY` environment variable.
 
 Since Lake does not currently use cryptographically secure hashes for
-artifacts and outputs, uploads to the cache are prefixed with a scope to
-avoid clashes. This is controlled by `--scope` or `--repo`. With `--repo`,
-Lake will produce a scope by augmenting the repository with toolchain and
-platform information as it deems necessary. With `--scope`, Lake will use
-the specified scope verbatim.
+artifacts and outputs, uploads to a multi-package cache are prefixed with a
+scope to avoid clashes. This is controlled by `--scope` or `--repo`.
+With `--repo`, Lake will produce a scope by augmenting the repository with
+toolchain and platform information as it deems necessary. With `--scope`,
+Lake will use the specified scope verbatim.
 
 Artifacts are uploaded to the artifact endpoint with a file name derived
-from their Lake content hash (and prefixed by the repository or scope).
-The mappings file is uploaded to the revision endpoint with a file name
-derived from the package's current Git revision (and prefixed by the
-full scope). As such, the command will warn if the work tree currently
-has changes.
+from their Lake content hash and, in a multi-package cache, prefixed by
+the repository or scope. The mappings file is uploaded to the revision
+endpoint with a file name derived from the package's current Git revision
+(and prefixed by the full scope). As such, the command will warn if the work
+tree currently has changes.
 ```
 
 ::::lake cache put "mappings [\"--package=\" «name»] [\"--service=\" «name»] [\"--scope=\" «remote-scope»] [\"--repo=\" «github-repo»] [\"--toolchain=\" «name»] [\"--platform=\" «target-triple»]"
@@ -1863,10 +2016,10 @@ or be configured through the Lake system configuration (see the help page of
 `lake cache services` for details).
 
 Since Lake does not currently use cryptographically secure hashes for
-artifacts and outputs, artifacts in a cache service are prefixed with a scope
-to avoid clashes. For Reservoir, this scope can either be a package (set via
-`--scope`) or a repository (set via `--repo`). For S3 services, both options
-are synonymous.
+artifacts and outputs, artifacts in a multi-package cache service are prefixed
+with a scope to avoid clashes. For Reservoir, this scope can either be a
+package (set via `--scope`) or a repository (set via `--repo`). For S3
+services, both options are synonymous.
 ```
 
 ::::lake cache add "mappings [\"--package=\" «name»] [\"--service=\" «name»] [\"--scope=\" «remote-scope»] [\"--repo=\" «github-repo»] [\"--no-overwrite\"]"
@@ -1874,8 +2027,14 @@ are synonymous.
 除非指定了 {lakeOptDef flag}`--no-overwrite`，否则缓存中已经存在的映射将被覆盖。
 除非指定了 {lakeOpt}`--package`，否则映射将被添加到根包中。
 
+:::paragraph
 如果提供了 {lakeOpt}`--service`，那么输出工件可以在 Lake 构建期间从该服务延迟获取。
-服务必须是 `reservoir`，或者是通过 Lake 系统配置进行配置的（请参阅 {lake}`cache services` 了解详情）。
+服务可以是以下任意一种：
+* `reservoir`
+* 由{ref "lake-config-cache-services"}[依赖提供]的服务
+* 通过 {ref "lake-system-config"}[Lake 系统配置]设置的服务（详见 {lake}`cache services`）。
+:::
+
 
 由于 Lake 目前不对工件和输出使用密码安全哈希，因此缓存服务中的工件会添加作用域前缀，以避免冲突。
 对于 Reservoir，该作用域可以是包（通过 {lakeOpt}`--scope` 设置）或仓库（通过 {lakeOpt}`--repo` 设置）。
@@ -1906,11 +2065,12 @@ USAGE:
   lake cache services
 
 Prints the name of each configured remote cache services (one per line).
-Additional services can be added by modifying the system Lake configuration.
-The exact location of the this configuration file is system dependent and can
+Additional services can be added by modifying the system Lake configuration
+or by declaring them in a package configuration file with `cache_service`.
+The exact location of the system configuration file is system dependent and can
 be set by `LAKE_CONFIG`, but it is usually located at `~/.lake/config.toml`.
 
-The configuration of the system cache could look something like the following:
+A system configuration of the cache could look something like the following:
 
   cache.defaultService = "my-s3"
   cache.defaultUploadService = "my-s3"
@@ -1920,13 +2080,18 @@ The configuration of the system cache could look something like the following:
   kind = "s3"
   artifactEndpoint = "https://my-s3.com/a0"
   revisionEndpoint = "https://my-s3.com/r0"
+  hasPackageScopes = true
 
 If no `cache.defaultService` is configured, Lake will use Reservoir by default.
+If `hasPackageScopes = true` (the default), the service is a multi-package
+cache and requires `--scope` or `--repo` for uploads and downloads. Otherwise,
+it is assumed to hold a single package and does not accept the options.
 ```
 
 ::::lake cache services
 打印每个已配置的远程缓存服务的名称（每行一个）。
-可以通过修改系统 Lake 配置文件添加其他服务，该文件通常位于 `~/.lake/config.toml`，但也可以通过 {envVar}`LAKE_CONFIG` 环境变量进行设置。
+可以在{ref "lake-config-cache-services"}[包配置或依赖中添加]服务。
+也可以编辑{ref "lake-system-config"}[Lake 系统配置文件]添加服务。默认路径为 `~/.lake/config.toml`，可用环境变量 {envVar}`LAKE_CONFIG` 指定其他路径。
 
 :::paragraph
 系统缓存配置类似如下：
@@ -2000,8 +2165,8 @@ OPTIONS:
   --service=<name>                upload to set cache service
   --scope=<remote-scope>          upload under set scope verbatim
   --repo=<github-repo>            scope w/ repository + toolchain & platform
-  --toolchain=<name>              with --repo, set the toolchain
-  --platform=<target-triple>      with --repo, set the platform
+  --toolchain=<name>              without --scope, set the toolchain
+  --platform=<target-triple>      without --scope, set the platform
 
 Works like `lake cache put` but uploads outputs from the staging directory
 instead of the Lake cache.

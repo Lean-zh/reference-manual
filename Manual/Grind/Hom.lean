@@ -351,7 +351,7 @@ theorem toNat_add_eq_add (x y : Tiny) :
 ```
 给定这些定义，我们可能预期下面的示例成功，但它并未成功：
 ```lean +error (name := noLits)
-example : (2 : Tiny) + (1 : Tiny) = (3 : Tiny) := by grind
+example : (2 : Tiny) + (1 : Tiny) = (3 : Tiny) := by grind +verbose
 ```
 检查 {tactic}`grind` 的输出发现，问题在于它未能成功登记对 {lean}`(2 : Tiny) + (1 : Tiny) = (3 : Tiny)` 取反所产生的矛盾。
 原因是重写过程不会重写 {lean (type := "Tiny")}`2` 这样的字面量（即 {lean}`OfNat.ofNat (α := Tiny) 2`），而将它们原样保留：
@@ -532,20 +532,20 @@ example (h : a.toList = []) : a = .nil := by grind
 
 ```lean -show
 -- The examples fail without hom
-/-- error: `grind` failed -/
+/-- error: `grind` has failed -/
 #guard_msgs (substring := true) in
 example : (a ++ b) ++ c = a ++ (b ++ c) := by grind -hom
-/-- error: `grind` failed -/
+/-- error: `grind` has failed -/
 #guard_msgs (substring := true) in
 example : a ++ .nil = a := by grind -hom
-/-- error: `grind` failed -/
+/-- error: `grind` has failed -/
 #guard_msgs (substring := true) in
 example : .nil ++ a = a := by grind -hom
-/-- error: `grind` failed -/
+/-- error: `grind` has failed -/
 #guard_msgs (substring := true) in
 example (h₁ : a.toList = [1,2]) (h₂ : b.toList = [3]) :
     (a ++ b).toList = [1,2,3] := by grind -hom
-/-- error: `grind` failed -/
+/-- error: `grind` has failed -/
 #guard_msgs (substring := true) in
 example (h : a.toList = []) : a = .nil := by grind -hom
 ```

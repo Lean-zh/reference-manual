@@ -242,7 +242,7 @@ example [CommRing α] [NoNatZeroDivisors α] (a b : α) :
 example [CommRing α] (a b : α) :
     2 * a + 2 * b = 0 →
     b ≠ -a → False := by
-  grind
+  grind +verbose
 ```
 ```leanOutput NoNatZero
 `grind` failed
@@ -289,7 +289,7 @@ example [Field α] {x y z w : α} :
     x / y = z / w →
     y ≠ 0 → w ≠ 0 →
     x * w = z * y := by
-  grind (splits := 0)
+  grind (branches := 0)
 ```
 
 可以使用选项 `grind -ring` 禁用 `ring` 求解器。
@@ -299,7 +299,7 @@ example [CommRing α] (x y : α) :
     x ^ 2 * y = 1 →
     x * y ^ 2 = y →
     y * x = 1 := by
-  grind -ring
+  grind +verbose -ring
 ```
 ```leanOutput noRing
 `grind` failed
@@ -359,7 +359,7 @@ example [CommRing α] [IsCharP α 0] (d t c : α) (d_inv PSO3_inv : α) :
     d * d_inv = 1 →
     (d + t - d * t - 2) * PSO3_inv = 1 →
     t^2 = t + 1 := by
-  grind (ringSteps := 100)
+  grind +verbose (ringSteps := 100)
 ```
 ```leanOutput ring100
 `grind` failed

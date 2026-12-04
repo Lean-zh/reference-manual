@@ -73,7 +73,7 @@ theorem two_eq_five : 2 = 5 := false_is_true.elim
 
 与 Lean 的其他性质不相容的公理也可能导致不一致。
 例如，在支持参数化性的语言中，参数化性是一种强大的推理技术，但它与 Lean 的标准公理不相容。
-如果参数化性成立，那么 Wadler 的论文 [_Theorems for Free_](https://dl.acm.org/doi/pdf/10.1145/99370.99404)（1989）引言中的“自由定理”就会成立；该论文介绍了利用参数化性推导多态函数相关定理的技术。
+如果参数化性成立，那么 Wadler 的论文 [{title}[Theorems for Free]](https://dl.acm.org/doi/pdf/10.1145/99370.99404)（1989）引言中的“自由定理”就会成立；该论文介绍了利用参数化性推导多态函数相关定理的技术。
 将这个自由定理写成公理如下：
 ```lean
 axiom List.free_theorem {α β}

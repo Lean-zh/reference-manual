@@ -191,6 +191,7 @@ TARGET_PAGES = (
 UPSTREAM_TRANSLATED_PREFIXES = (
     "IO/Async/",
     "External-Kernels/",
+    "Lean-as-a-Library/",
     "Linters-and-Code-Quality/",
     "The--vcgen--tactic/",
     "The--mvcgen--tactic/",
@@ -202,6 +203,7 @@ UPSTREAM_TRANSLATED_PREFIXES = (
     "releases/v4.34.1/",
     "releases/v4.35.0/",
     "releases/v4.36.0/",
+    "releases/v4.37.0/",
 )
 
 HOVER_ATTR_RE = re.compile(r'data-verso-hover="([^"]+)"')
@@ -225,7 +227,10 @@ GENERATED_UI_REPLACEMENTS = (
     ('title="文档：tactic"', 'title="文档：策略"'),
     ('title="文档：conv tactic"', 'title="文档：conv 策略"'),
     ('title="文档：syntax"', 'title="文档：语法"'),
-    ('<span class="label">parser alias</span>', '<span class="label">解析器别名</span>'),
+    (
+        '<span class="label">parser alias</span>',
+        '<span class="label">解析器别名</span>',
+    ),
 )
 FORBIDDEN_TITLES = ("Documentation for ", "Definition of ", "Permalink")
 NO_ADDITIONAL_DOCS = "<span>无附加文档。</span>"
@@ -234,8 +239,20 @@ NAMEDOCS_TRANSLATIONS_PATHS = (
     Path(__file__).with_name("chapter23-namedocs-zh.json"),
 )
 VOID_TAGS = {
-    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
-    "param", "source", "track", "wbr",
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
 }
 
 
@@ -300,7 +317,9 @@ def load_namedocs_translations() -> dict[str, str]:
             source = record["source"]
             translation = record["translation"]
             if source in translations and translations[source] != translation:
-                raise SystemExit(f"conflicting generated-doc translation: {source[:80]!r}")
+                raise SystemExit(
+                    f"conflicting generated-doc translation: {source[:80]!r}"
+                )
             translations[source] = translation
     return translations
 
@@ -341,7 +360,10 @@ def localize_tactic_namedocs(text: str, translations: dict[str, str]) -> str:
             f'<span id="{html.escape(anchor, quote=True)}"></span>'
             for anchor in dict.fromkeys(re.findall(r'\bid="([^"]+)"', match.group(2)))
         )
-        body = anchors + f"\n                  <p>{html.escape(translation)}</p>\n                  "
+        body = (
+            anchors
+            + f"\n                  <p>{html.escape(translation)}</p>\n                  "
+        )
         return match.group(1) + body + match.group(3)
 
     localized = NAMEDOCS_TEXT_RE.sub(replace, text)
@@ -371,7 +393,9 @@ def load_upstream_inline_translations() -> dict[str, str]:
             key = record["source"].strip()
             value = record["translation"]
             if key in translations and translations[key] != value:
-                raise SystemExit(f"conflicting inline documentation translation: {key[:80]!r}")
+                raise SystemExit(
+                    f"conflicting inline documentation translation: {key[:80]!r}"
+                )
             translations[key] = value
     return translations
 
@@ -379,12 +403,23 @@ def load_upstream_inline_translations() -> dict[str, str]:
 def localize_upstream_inline_docstrings(text: str, translations: dict[str, str]) -> str:
     def replace(match: re.Match[str]) -> str:
         source = html.unescape(re.sub(r"<[^>]+>", "", match.group(0))).strip()
-        if re.search(r"[\u3400-\u9fff]", source) or not re.search(r"[A-Za-z]{3}", source):
+        if re.search(r"[\u3400-\u9fff]", source) or not re.search(
+            r"[A-Za-z]{3}", source
+        ):
             return match.group(0)
         if source not in translations:
-            raise SystemExit(f"untranslated upstream inline documentation: {source[:120]!r}")
-        separator = '<span class="sep"></span>' if match.group(0).startswith('<span') else ""
-        return separator + '<code class="docstring">' + html.escape(translations[source]) + '</code>'
+            raise SystemExit(
+                f"untranslated upstream inline documentation: {source[:120]!r}"
+            )
+        separator = (
+            '<span class="sep"></span>' if match.group(0).startswith("<span") else ""
+        )
+        return (
+            separator
+            + '<code class="docstring">'
+            + html.escape(translations[source])
+            + "</code>"
+        )
 
     return DOCSTRING_RE.sub(replace, text)
 
@@ -395,7 +430,9 @@ def add_stable_alias_anchor(text: str, stable_id: str, generated_id: str) -> str
         return text
     marker = f'<code class="env-var" id="{generated_id}">'
     if marker not in text:
-        raise SystemExit(f"cannot place stable alias for generated anchor {generated_id!r}")
+        raise SystemExit(
+            f"cannot place stable alias for generated anchor {generated_id!r}"
+        )
     replacement = f'<span id="{stable_id}"></span>' + marker
     return text.replace(marker, replacement, 1)
 
@@ -422,12 +459,18 @@ def localize_generated_html(root: Path) -> tuple[int, int, int, int]:
         if not path.is_file():
             raise SystemExit(f"missing translated page: {path}")
         text = path.read_text(encoding="utf-8")
-        text = text.replace(">Table of Contents<", ">目录<").replace(">Tutorials<", ">教程<")
+        text = text.replace(">Table of Contents<", ">目录<").replace(
+            ">Tutorials<", ">教程<"
+        )
         text = localize_link_metadata(text)
         text = add_stable_alias_anchor(text, "ELAN_HOME", "ELAN_HOME-next")
         if rel.startswith(UPSTREAM_TRANSLATED_PREFIXES):
-            text = localize_upstream_inline_docstrings(text, upstream_inline_translations)
-        if rel.startswith(("Tactic-Proofs/", "Notations-and-Macros/", *UPSTREAM_TRANSLATED_PREFIXES)):
+            text = localize_upstream_inline_docstrings(
+                text, upstream_inline_translations
+            )
+        if rel.startswith(
+            ("Tactic-Proofs/", "Notations-and-Macros/", *UPSTREAM_TRANSLATED_PREFIXES)
+        ):
             text = localize_tactic_namedocs(text, namedocs_translations)
         for source, replacement in GENERATED_UI_REPLACEMENTS:
             text = text.replace(source, replacement)
@@ -477,7 +520,9 @@ def localize_generated_html(root: Path) -> tuple[int, int, int, int]:
 
     for path, text in page_text.items():
         text = HOVER_ATTR_RE.sub(
-            lambda match: f'data-verso-hover="{redirects.get(match.group(1), match.group(1))}"',
+            lambda match: (
+                f'data-verso-hover="{redirects.get(match.group(1), match.group(1))}"'
+            ),
             text,
         )
         for forbidden in FORBIDDEN_TITLES:
@@ -495,7 +540,9 @@ def localize_generated_html(root: Path) -> tuple[int, int, int, int]:
         referenced.update(HOVER_ATTR_RE.findall(path.read_text(encoding="utf-8")))
     missing = referenced.difference(docs)
     if missing:
-        raise SystemExit(f"localized hover ids missing from table: {sorted(missing)[:5]}")
+        raise SystemExit(
+            f"localized hover ids missing from table: {sorted(missing)[:5]}"
+        )
     empty = [hover_id for hover_id in referenced if not docs[hover_id].strip()]
     if empty:
         raise SystemExit(f"empty localized hover payloads: {sorted(empty)[:5]}")

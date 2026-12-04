@@ -19,6 +19,7 @@ import Manual.BuildTools.Lake.Builds
 import Manual.BuildTools.Lake.Cache
 import Manual.BuildTools.Lake.CLI
 import Manual.BuildTools.Lake.Config
+import Manual.BuildTools.Lake.SystemConfig
 import Manual.BuildTools.Lake.Drivers
 import Manual.BuildTools.Lake.PackageOverrides
 import Manual.BuildTools.Lake.Scripts
@@ -198,6 +199,8 @@ Lean 还提供内置代码检查器。
 {include 2 Manual.BuildTools.Lake.Scripts}
 
 {include 0 Manual.BuildTools.Lake.CLI}
+
+{include 0 Manual.BuildTools.Lake.SystemConfig}
 
 {include 0 Manual.BuildTools.Lake.Config}
 

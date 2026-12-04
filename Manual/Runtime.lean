@@ -425,7 +425,7 @@ local macro "..." : term => ``(«...»)
 * {lean}`Char` 由 {C}`uint32_t` 表示。
 * {lean}`Float` 由 {C}`double` 表示。
 * {name}`Nat` 和 {name}`Int` 由 {C}`lean_object *` 表示。
-  它们的运行时值要么是指向不透明大整数对象的指针；要么在“指针”的最低位为 1（{C}`lean_is_scalar`）时，是经过编码的自然数或整数（{C}`lean_box`/{C}`lean_unbox`）。
+  它们的运行时值要么是指向不透明的任意精度整数对象的指针；要么在“指针”的最低位为 1（{C}`lean_is_scalar`）时，是经过编码的自然数或整数（{C}`lean_box`/{C}`lean_unbox`）。
 * 宇宙 {lean}`Sort u`、类型构造器 {lean}`... → Sort u` 或命题 {lean}`p`​` :`{lean}` Prop` 都是{tech (key := "irrelevant")}[不相关]的，它们要么被静态擦除（见上文），要么由运行时值为 {C}`lean_box(0)` 的 {C}`lean_object *` 表示。
 * 其他没有编译器特殊支持的归纳类型采用何种 ABI，取决于该类型的具体情况。
   其 ABI 与这些类型的{ref "run-time-inductives"}[运行时表示]相同。

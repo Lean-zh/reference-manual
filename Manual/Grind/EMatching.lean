@@ -119,7 +119,7 @@ theorem gf (x : Nat) : g (f x) = x := by
 在这个例子中，{tactic}`grind` 会失败，因为模式太严格：目标不包含函数符号 {lean}`g`。
 ```lean +error (name := restrictivePattern)
 example (h₁ : f b = a) (h₂ : f c = a) : b = c := by
-  grind
+  grind +verbose
 ```
 ```leanOutput restrictivePattern (expandTrace := eqc)
 `grind` failed
@@ -442,7 +442,7 @@ example (p : Point) : p = ⟨p.x, p.y⟩ := by grind
 ```
 不过，它无法解决下面这种需要诉诸命题相等的目标：
 ```lean +error (name := noExt)
-example (p : Point) (a : Int) : a = p.x → p = ⟨a, p.y⟩ := by grind
+example (p : Point) (a : Int) : a = p.x → p = ⟨a, p.y⟩ := by grind +verbose
 ```
 ```leanOutput noExt
 `grind` failed
@@ -466,7 +466,7 @@ def Point.swap (p : Point) : Point := ⟨p.y, p.x⟩
 ```lean +error (name := noExt')
 theorem swap_swap_eq_id : Point.swap ∘ Point.swap = id := by
   unfold Point.swap
-  grind
+  grind +verbose
 ```
 ```leanOutput noExt'
 `grind` failed
@@ -557,7 +557,7 @@ def decreasing : List Int → Bool
 尝试用 {tactic}`fun_induction` 与 {tactic}`grind` 的组合来证明这一点，会立刻失败，三个分支一个也证不出来：
 ```lean +error (name := decreasingCorrect1)
 def decreasingCorrect : decreasing xs = Decreasing xs := by
-  fun_induction decreasing <;> grind
+  fun_induction decreasing <;> grind +verbose
 ```
 ```leanOutput decreasingCorrect1
 `grind` failed
@@ -841,7 +841,7 @@ s_eq: [s #0]
 如此继续，直到达到轮数上限。
 ```lean +error (name := ematchUnbounded)
 example : s 0 > 0 := by
-  grind
+  grind +verbose
 ```
 
 ```leanOutput ematchUnbounded (expandTrace := limits) (expandTrace := ematch) (expandTrace := facts)
@@ -870,7 +870,7 @@ h : s 0 = 0
 把轮数上限提高到 20 后，E-匹配会因为默认的生成层级上限 8 而终止：
 ```lean +error (name := ematchUnbounded2)
 example : s 0 > 0 := by
-  grind (ematch := 20)
+  grind +verbose (ematch := 20)
 ```
 ```leanOutput ematchUnbounded2 (expandTrace := limits) (expandTrace := ematch) (expandTrace := facts)
 `grind` failed
@@ -916,7 +916,7 @@ def iota : Nat → List Nat
 然而，{tactic}`grind` 默认并不会成功：
 ```lean +error (name := biggerGrindLimits)
 example : (iota 20).length > 10 := by
-  grind
+  grind +verbose
 ```
 ```leanOutput biggerGrindLimits (expandTrace := limits) (expandTrace := facts)
 `grind` failed
@@ -1020,7 +1020,7 @@ example (x y : Nat)
       0 < match x with
           | 0 => 0
           | _+1 => 1 := by
-  grind -matchEqs
+  grind +verbose -matchEqs
 ```
 ```leanOutput noMatchEqs
 `grind` failed

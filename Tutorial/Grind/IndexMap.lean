@@ -235,9 +235,9 @@ end IndexMap
 # Header 2
 
 Let's get started.
-We'll aspire to never writing a proof by hand, and the first step of that is to install auto-parameters for the `size_keys` and `WF` field,
-so we can omit these fields whenever `grind` can prove them.
-While we're modifying the definition of `IndexMap` itself, let's make all the fields private, since we're planning on having complete encapsulation.
+我们的目标是完全不用手写证明。第一步是为 {anchorName IndexMap}`size_keys'` 和 {anchorName IndexMap}`WF` 字段设置自动参数；这样，只要 {tactic}`grind` 能证明它们，就可以省略这两个字段。
+{tactic}`grind` 默认不显示目标诊断信息，因此我们在自动参数中启用 {name Lean.Grind.Config.verbose}`verbose` 标志，以便在 {tactic}`grind` 无法证明这些字段时查看它已经推导出的事实。
+既然要修改 {anchorName IndexMap}`IndexMap` 本身，又打算完全封装其实现，就把所有字段都设为私有。
 
 ```anchor IndexMap
 open Std
@@ -247,9 +247,9 @@ structure IndexMap
   private indices : HashMap α Nat
   private keys : Array α
   private values : Array β
-  private size_keys' : keys.size = values.size := by grind
+  private size_keys' : keys.size = values.size := by grind +verbose
   private WF : ∀ (i : Nat) (a : α),
-    keys[i]? = some a ↔ indices[a]? = some i := by grind
+    keys[i]? = some a ↔ indices[a]? = some i := by grind +verbose
 ```
 
 For the rest of this tutorial, the following namespace and variable declarations are in effect:
@@ -333,7 +333,7 @@ Because we've added {tactic}`grind` annotations for {anchorTerm size}`size` and 
 ```anchor getElem_indices_lt_init
 theorem getElem_indices_lt (m : IndexMap α β) (a : α) (h : a ∈ m) :
     m.indices[a] < m.size := by
-  grind
+  grind +verbose
 ```
 
 This fails, and looking at the `Goal diagnostics` section of the message from {tactic}`grind` we see that it hasn't done much:
@@ -788,9 +788,9 @@ structure IndexMap
   private indices : HashMap α Nat
   private keys : Array α
   private values : Array β
-  private size_keys' : keys.size = values.size := by grind
+  private size_keys' : keys.size = values.size := by grind +verbose
   private WF : ∀ (i : Nat) (a : α),
-    keys[i]? = some a ↔ indices[a]? = some i := by grind
+    keys[i]? = some a ↔ indices[a]? = some i := by grind +verbose
 
 namespace IndexMap
 

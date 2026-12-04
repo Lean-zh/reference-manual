@@ -442,7 +442,7 @@ tag := "The-Lean-Language-Reference--Release-Notes--Lean-4___21___0-_LPAR_2025-0
   在执行了一个并不相关的分支拆分之后，不需要继续处理无关分支。
   这不仅关系到性能，也关系到最终证明项的大小。
   新测试展示了这一特性的实际效果。
-  ```lean
+  ```
   -- In the following test, the first 8 case-splits are irrelevant,
   -- and non-choronological backtracking is used to avoid searching
   -- (2^8 - 1) irrelevant branches

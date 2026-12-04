@@ -216,6 +216,14 @@ structure PackageConfig (p : Name) (n : Name) extends WorkspaceConfig, LeanConfi
   preferReleaseBuild : Bool := false
 
   /--
+  托管此包构建缓存的服务。设置此字段后，`lake cache get` 默认从该服务获取此包的构建缓存。
+  此包作为依赖项时，Lake 会在构建其目标前尝试从该服务获取输出映射。若成功，构建时会按需下载工件。
+
+  **注意**：指定的服务必须配置 `hasPackageScopes = false`。
+  -/
+  downloadCacheService? : Option String := none
+
+  /--
   当此包是工作区根时，由 `lake test` 使用的脚本、可执行文件或库的名称。要指向另一包中的定义，
   请使用语法 `<pkg>/<def>`。
 

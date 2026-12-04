@@ -93,12 +93,12 @@ theorem map_both {x : α} {f : α → β} :
 ```
 ```leanOutput mapBoth
 Try these:
-  [apply] grind only [= get_def, = both_fst, = map_fst, = both_snd, = map_snd, #1362, #ba8b]
+  [apply] grind only [= get_def, = both_fst, = map_fst, = both_snd, = map_snd, #3f5e, #a186]
   [apply] grind only [= get_def, = both_fst, = map_fst, = both_snd, = map_snd]
   [apply] grind =>
-    cases #1362
+    cases #3f5e
     instantiate only [= get_def]
-    cases #ba8b
+    cases #a186
     · instantiate only [= both_fst, = map_fst]
       instantiate only [= both_fst]
     · instantiate only [= both_snd, = map_snd]
@@ -140,9 +140,9 @@ set_option diagnostics true in
 set_option diagnostics.threshold 1 in
 example {x : α} {f : α → β} : (both x).map f = both (f x) := by
   grind =>
-    cases #1362
+    cases #3f5e
     instantiate only [= get_def]
-    cases #ba8b
+    cases #a186
     · instantiate only [= both_fst, = map_fst]
       instantiate only [= both_fst]
     · instantiate only [= both_snd, = map_snd]
@@ -228,9 +228,11 @@ tag := "Lean-__________________--grind--______--Interactive-Mode--The--grind--Ta
 {grindTactic}`cases?` 和 {grindTactic}`show_cases` 会报告 {grindTactic}`cases` 可操作的锚点。
 
 锚点是所引用项的稳定哈希。
-它根据项的结构计算，并刻意忽略内部名称和实例实参等不稳定的实现细节。
-因此，许多无关的证明变化不会影响锚点；但被引用项的结构改变时，锚点仍可能变化。
-所以，只要引用候选项的结构保持不变，就可以将 {grindTactic}`cases?` 产生的锚点保存在脚本文件中。
+哈希函数的输入根据项的结构计算，有意忽略内部名称、隐式实参、证明和 {name}`Decidable` 实例等不稳定的实现细节。
+对目标初始上下文的局部变量，取变量名及此前同名变量的数量计算哈希，避免因遮蔽产生冲突。
+对 {tactic}`grind` 拆分情形时引入的变量，取被拆分项的锚点、引入变量的具体分支，以及变量在该分支各字段中的位置计算哈希。
+因此许多无关的证明修改不会影响锚点；但改变被引用项的结构或重命名其中的变量，仍可能改变锚点。
+所以，只要所引用的候选项保持不变，就可以把 {grindTactic}`cases?` 产生的锚点保存在脚本文件中。
 
 ```lean (name := anchorCanary) -show
 -- Regression test: the anchor of `p ∨ q` is a stable hash; this pins its value so that any change
@@ -244,7 +246,7 @@ example (p q : Prop) (h : p ∨ q) : q ∨ p := by
 ```
 ```leanOutput anchorCanary -show
 [splits] Case split candidates
-  [split] #4283 := p ∨ q
+  [split] #3a71 := p ∨ q
 ```
 
 某些情况下，多个项可能具有同一锚点。
@@ -255,26 +257,25 @@ example (p q : Prop) (h : p ∨ q) : q ∨ p := by
 由于按顺序分配，序号不如锚点稳定；调整假设顺序就可能改变序号。
 
 :::example "序号消歧标记" (file := "Ordinal-Disambiguators")
-该定理陈述：若存在两个值，函数将它们分别映射到 `0` 或 `1`，且两个函数值之和为 `2`，则存在一点被函数映射到 `1`。
-两个析取都映射到同一底层锚点 `#4f8c`。
-用 {tactic}`obtain` 将它们暴露后，{grindTactic}`cases?` 显示两个选项，各自带有序号消歧标记：
+锚点忽略隐式实参，因此只有隐式实参不同的两个拆分候选会得到相同的锚点。
+下列两个假设仅在使用 `lookup` 时选取的类型上有区别。
+该类型是隐式实参，因此 {grindTactic}`cases?` 显示两个共享锚点的选项，并以序号区分它们：
 ```lean +error (name := ordinals)
-example (f : Nat → Nat)
-    (h : ∃ a b,
-      (f a = 0 ∨ f a = 1) ∧
-      (f b = 0 ∨ f b = 1) ∧
-      f a + f b = 2) :
-    ∃ a, f a = 1 := by
-  obtain ⟨_, _, ha, hb, hab⟩ := h
+example (lookup : {α : Type} → String → Option α)
+    (h₁ : (lookup "host" : Option String) = none ∨
+      (lookup "port" : Option String) = none)
+    (h₂ : (lookup "host" : Option Nat) = none ∨
+      (lookup "port" : Option Nat) = none) :
+    False := by
   grind =>
     cases?
 ```
 ```leanOutput ordinals
 Try these:
-  [apply] cases #4f8c for
-    f w✝ = 0 ∨ f w✝ = 1
-  [apply] cases #4f8c/2 for
-    f w✝¹ = 0 ∨ f w✝¹ = 1
+  [apply] cases #3b86 for
+    lookup "host" = none ∨ lookup "port" = none
+  [apply] cases #3b86/2 for
+    lookup "host" = none ∨ lookup "port" = none
 ```
 :::
 
@@ -546,11 +547,11 @@ example (f : Nat → Nat) (h : ∀ n, f n ≤ n * n) :
     f 3 ≤ 9 := by
   grind =>
     show_local_thms
-    instantiate [#7468]
+    instantiate [#110a]
 ```
 ```leanOutput instAnchor
 [thms] Local theorems
-  [thm] #7468 := ∀ (n : Nat), f n ≤ n * n
+  [thm] #110a := ∀ (n : Nat), f n ≤ n * n
 ```
 
 ```lean -show
@@ -578,7 +579,7 @@ end A
 
 在命名空间外，该定理不会被使用：
 ```lean +error (name := nogrind)
-example : IsEmpty ([] : List String) := by grind
+example : IsEmpty ([] : List String) := by grind +verbose
 ```
 ```leanOutput nogrind
 `grind` failed

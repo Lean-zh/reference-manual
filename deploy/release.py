@@ -10,7 +10,12 @@ import tempfile
 from pathlib import Path
 from urllib.parse import quote
 
-from release_utils import compare_versions, find_latest_version, parse_version, run_git_command
+from release_utils import (
+    compare_versions,
+    find_latest_version,
+    parse_version,
+    run_git_command,
+)
 
 
 def publish_latest_links(version_dir, latest_dir):
@@ -40,7 +45,9 @@ def publish_latest_links(version_dir, latest_dir):
 """,
                 encoding="utf-8",
             )
-        elif source.name in ("xref.json", "-verso-docs.json") or source.suffix == ".zip":
+        elif (
+            source.name in ("xref.json", "-verso-docs.json") or source.suffix == ".zip"
+        ):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, destination)
 
@@ -56,17 +63,28 @@ def deploy_version(source_dir, version, commit_sha, branch):
     with tempfile.TemporaryDirectory() as temp_dir:
         site = Path(temp_dir) / "site"
         remote_branch = f"origin/{branch}"
-        run_git_command(["git", "worktree", "add", "--detach", str(site), remote_branch])
+        run_git_command(
+            ["git", "worktree", "add", "--detach", str(site), remote_branch]
+        )
         git = ["git", "-C", str(site)]
         try:
             previous = find_latest_version(site)
-            if previous and compare_versions(parse_version(version), parse_version(previous)) == -1:
-                raise ValueError(f"Cannot replace Lean {previous} with the older version {version}")
+            if (
+                previous
+                and compare_versions(parse_version(version), parse_version(previous))
+                == -1
+            ):
+                raise ValueError(
+                    f"Cannot replace Lean {previous} with the older version {version}"
+                )
 
             # This worktree contains the generated deployment branch. Keep other
             # root files such as any Pages domain configuration.
             for path in site.iterdir():
-                if path.name not in ("latest", "stable") and parse_version(path.name) is None:
+                if (
+                    path.name not in ("latest", "stable")
+                    and parse_version(path.name) is None
+                ):
                     continue
                 if path.is_dir() and not path.is_symlink():
                     shutil.rmtree(path)
@@ -75,11 +93,15 @@ def deploy_version(source_dir, version, commit_sha, branch):
 
             version_dir = site / version
             shutil.copytree(source_dir, version_dir)
-            timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            timestamp = datetime.datetime.now(datetime.timezone.utc).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            )
             stamp = f"<!-- Generated from commit {commit_sha} at {timestamp} -->\n"
             for page in version_dir.rglob("*"):
                 if page.is_file() and page.suffix.lower() in (".html", ".htm"):
-                    page.write_text(stamp + page.read_text(encoding="utf-8"), encoding="utf-8")
+                    page.write_text(
+                        stamp + page.read_text(encoding="utf-8"), encoding="utf-8"
+                    )
 
             publish_latest_links(version_dir, site / "latest")
             shutil.copyfile(landing_page, site / "index.html")
@@ -87,7 +109,14 @@ def deploy_version(source_dir, version, commit_sha, branch):
 
             run_git_command([*git, "add", "--all"])
             if run_git_command([*git, "status", "--porcelain"]):
-                run_git_command([*git, "commit", "-m", f"Deploy Lean {version} as the latest manual"])
+                run_git_command(
+                    [
+                        *git,
+                        "commit",
+                        "-m",
+                        f"Deploy Lean {version} as the latest manual",
+                    ]
+                )
             deployed_commit = run_git_command([*git, "rev-parse", "HEAD"])
             run_git_command(["git", "branch", "--force", branch, deployed_commit])
         finally:
@@ -95,10 +124,16 @@ def deploy_version(source_dir, version, commit_sha, branch):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Publish the latest build of the Chinese Lean manual")
-    parser.add_argument("source_dir", type=Path, help="Generated site, such as html/site/reference")
+    parser = argparse.ArgumentParser(
+        description="Publish the latest build of the Chinese Lean manual"
+    )
+    parser.add_argument(
+        "source_dir", type=Path, help="Generated site, such as html/site/reference"
+    )
     parser.add_argument("version", help="Lean release version used to build the site")
-    parser.add_argument("commit_sha", help="Full SHA of the source commit being deployed")
+    parser.add_argument(
+        "commit_sha", help="Full SHA of the source commit being deployed"
+    )
     parser.add_argument("branch", help="Git branch for the generated site")
     args = parser.parse_args()
     deploy_version(args.source_dir, args.version, args.commit_sha, args.branch)

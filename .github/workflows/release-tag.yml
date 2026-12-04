@@ -9,6 +9,9 @@ on:
 concurrency:
     group: deploy-reference-manual
 
+permissions:
+    contents: read
+
 jobs:
     deploy:
         runs-on: ubuntu-latest
@@ -19,12 +22,12 @@ jobs:
             PUBLIC_URL: "https://www.leanprover.cn/reference-manual/latest/"
         steps:
             - name: Checkout repository
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7.0.1
               with:
                   fetch-depth: 0
 
             - name: Set up Python
-              uses: actions/setup-python@v5
+              uses: actions/setup-python@v7.1.0
               with:
                   python-version: "3.10"
 
@@ -39,7 +42,7 @@ jobs:
             - name: Install elan
               run: |
                   set -o pipefail
-                  curl -sSfL https://github.com/leanprover/elan/releases/download/v4.2.2/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
+                  curl -sSfL https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
                   ./elan-init -y --default-toolchain none
                   echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
@@ -60,7 +63,7 @@ jobs:
                   echo "Publishing Lean $VERSION to $PUBLIC_URL"
 
             - name: Restore Lake cache
-              uses: actions/cache/restore@v4
+              uses: actions/cache/restore@v6.1.0
               with:
                   path: |
                       .lake/packages
@@ -80,7 +83,7 @@ jobs:
               run: ./deploy/build.sh
 
             - name: Save Lake cache
-              uses: actions/cache/save@v4
+              uses: actions/cache/save@v6.1.0
               with:
                   path: |
                       .lake/packages

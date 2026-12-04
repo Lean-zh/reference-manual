@@ -459,7 +459,7 @@ tag := "inductive-types-trivial-wrappers"
 %%%
 
 :::paragraph
-An inductive type is a {deftech}[trivial wrapper] if it has has exactly one constructor and that constructor has exactly one run-time relevant parameter.
+如果一个归纳类型恰好只有一个构造子，且该构造子恰好只有一个与运行时相关的参数，就称它为{deftech (key := "trivial wrapper")}[平凡包装]。
 Trivial wrappers are represented identically to their constructor's parameter in the following circumstances:
 
  * The inductive type is private.
@@ -486,8 +486,8 @@ Subtype.mk.{u} {α : Sort u} {p : α → Prop}
 :::
 
 :::example "带符号整数"
-有符号整数类型 {lean}`Int8`、...、{lean}`Int64`、{lean}`ISize` 是只带唯一字段、该字段包装了对应无符号整数类型的结构体。
-因为结构体本身是平凡包装，它们分别表示为无符号 C 类型 {C}`uint8_t`、...、{C}`uint64_t`、{C}`size_t`。
+有符号整数类型 {lean}`Int8`、……、{lean}`Int64`、{lean}`ISize` 是只带唯一字段、该字段包装了对应无符号整数类型的结构体。
+因为结构体本身是平凡包装，它们分别表示为无符号 C 类型 {C}`uint8_t`、……、{C}`uint64_t`、{C}`size_t`。
 
 :::
 

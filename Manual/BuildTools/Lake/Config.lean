@@ -11,6 +11,7 @@ import Lake.Config.Monad
 import Lake.DSL
 
 import Manual.Meta
+import Manual.ZhDocString.Upstream
 import Manual.BuildTools.Lake.CLI
 import Manual.ZhDocString.BuildTools.Config
 import Manual.ZhDocString.BuildTools.Lake
@@ -27,9 +28,10 @@ open Lean.Elab.Tactic.GuardMsgs.WhitespaceMode
 
 open Lake.DSL
 
-#doc (Manual) "配置文件格式" =>
+#doc (Manual) "包配置文件格式" =>
 %%%
 tag := "lake-config"
+file := "Configuration-File-Format"
 %%%
 
 :::paragraph
@@ -182,6 +184,7 @@ name = "example-package"
       releaseRepo := none,
       buildArchive := ELIDED,
       preferReleaseBuild := false,
+      downloadCacheService? := none,
       testDriver := "",
       testDriverArgs := #[],
       lintDriver := "",
@@ -213,6 +216,7 @@ name = "example-package"
   targetDecls := #[],
   targetDeclMap := {},
   defaultTargets := #[],
+  cacheServices := {},
   scripts := {},
   defaultScripts := #[],
   postUpdateHooks := #[],
@@ -275,6 +279,7 @@ name = "Sorting"
       releaseRepo := none,
       buildArchive := ELIDED,
       preferReleaseBuild := false,
+      downloadCacheService? := none,
       testDriver := "",
       testDriverArgs := #[],
       lintDriver := "",
@@ -386,6 +391,7 @@ name = "Sorting"
           name_eq := …},
       },
   defaultTargets := #[`Sorting],
+  cacheServices := {},
   scripts := {},
   defaultScripts := #[],
   postUpdateHooks := #[],
@@ -785,6 +791,87 @@ def main : List String → IO UInt32 := fun _ => pure 0
 可执行文件的 {lean}`main` 函数应位于包默认源文件路径下名为 `TrustworthyTool.lean` 的模块中。
 :::::
 
+## 缓存服务
+%%%
+tag := "lake-config-cache-services"
+file := "Cache-Services"
+%%%
+
+在 {toml}`[[cache_service]]` 表数组中添加条目即可为包声明缓存服务。
+数组的每个条目定义一个远程缓存服务，在当前工作区和下游包中均可访问。
+可以用该服务向用户提供已缓存的{tech (key := "artifact")}[构建工件]。
+这里定义的服务只读。要允许{ref "lake-cache-remote"}[推送]，向用户提供缓存服务的包开发者应在 {ref "lake-system-config"}[Lake 系统配置文件]中定义该服务。
+
+
+::::tomlTableDocs "cache_service" "S3 缓存服务" Lake.CacheServiceS3Config (variant := "S3")
+
+:::tomlField Lake.CacheServiceS3Config name "服务名称" "服务名称" String
+服务名称，用于 {lakeOpt}`--service`。必填。
+:::
+
+:::tomlField Lake.CacheServiceS3Config kind "服务种类" "服务种类" Lake.CacheServiceKind
+对于 S3 缓存服务，该字段始终为 {tomlValue Lake.CacheServiceKind}`"s3"`。
+对于 Reservoir 型缓存服务，应将 {tomlField Lake.CacheServiceReservoirConfig}`kind` 设为 {tomlValue Lake.CacheServiceKind}`"reservoir"`。
+此字段必填。
+:::
+
+:::tomlField Lake.CacheServiceS3Config artifactEndpoint "工件端点" "工件端点" String
+下载{tech (key := "artifact")}[构建工件]所用的基础 URL。
+必填。
+:::
+
+:::tomlField Lake.CacheServiceS3Config hasPackageScopes "布尔值" "布尔值" Bool
+是否在每个包各自的作用域下存放工件和修订。默认值为 {toml}`true`。
+:::
+
+:::tomlField Lake.CacheServiceS3Config revisionEndpoint "修订端点" "修订端点" String
+下载各 Git 提交的{tech (key := "mappings file")}[映射]所用的基础 URL。
+必填。
+:::
+
+::::
+
+::::tomlTableDocs "cache_service" "Reservoir 缓存服务" Lake.CacheServiceReservoirConfig (variant := "Reservoir")
+
+:::tomlField Lake.CacheServiceReservoirConfig name "服务名称" "服务名称" String
+服务名称，用于 {lakeOpt}`--service`。必填。
+:::
+
+:::tomlField Lake.CacheServiceReservoirConfig kind "服务种类" "服务种类" Lake.CacheServiceKind
+对于 Reservoir 型缓存服务，该字段始终为 {tomlValue Lake.CacheServiceKind}`"reservoir"`。
+对于 S3 缓存服务，应将 {tomlField Lake.CacheServiceS3Config}`kind` 设为 {tomlValue Lake.CacheServiceKind}`"s3"`。
+此字段必填。
+:::
+
+:::tomlField Lake.CacheServiceReservoirConfig apiEndpoint "API 端点" "API 端点" String
+服务提供的 Reservoir 兼容 API 的基础 URL。
+必填。
+:::
+
+::::
+
+::::::example "包的缓存服务"
+这个包声明了两个缓存服务：名为 `my-s3` 的 S3 服务和名为 `my-reservoir` 的 Reservoir 服务。
+
+```toml
+name = "example-package"
+
+[[cache_service]]
+name = "my-s3"
+kind = "s3"
+artifactEndpoint = "https://my-s3.example.com/a0"
+revisionEndpoint = "https://my-s3.example.com/r0"
+
+[[cache_service]]
+name = "my-reservoir"
+kind = "reservoir"
+apiEndpoint = "https://reservoir.example.com/api/v1"
+```
+
+在包含该包的工作区中，{lake}`cache services` 会列出这两个服务，两者均标有 `(from example-package)`。
+要从 S3 服务下载，用户可以为 {lake}`cache get` 传入 {lakeOpt}`--service` `my-s3`，并指定包维护者公布的{tech (key := "cache scope")}[作用域]。
+::::::
+
 # Lean 格式
 %%%
 tag := "lake-config-lean"
@@ -1152,6 +1239,36 @@ $_:name".+"
 {zhdocstring Lake.LeanOption ZhDoc.BuildTools.Config.LeanOption}
 
 {zhdocstring Lake.Backend ZhDoc.BuildTools.Config.Backend}
+
+## 缓存服务
+%%%
+tag := "lake-config-lean-cache-services"
+file := "Cache-Services"
+%%%
+
+使用 {keywordOf Lake.DSL.cacheServiceCommand}`cache_service` 声明缓存服务。
+声明体应使用以下三个智能构造子之一：{name Lake.CacheService.downloadService}`downloadService`、{name Lake.CacheService.downloadArtsService}`downloadArtsService` 或 {name Lake.CacheService.reservoirService}`reservoirService`。
+
+:::syntax command (title := "缓存服务声明")
+```grammar
+$[$_:docComment]?
+$[@[$_,*]]?
+cache_service $[$_:identOrStr]? :=
+  $_:term
+$[where
+  $_*]?
+```
+
+{zhincludeDocstringFrom Lake.DSL.cacheServiceCommand}
+
+:::
+
+{zhdocstringFrom Lake.CacheService.downloadService}
+
+{zhdocstringFrom Lake.CacheService.downloadArtsService}
+
+{zhdocstringFrom Lake.CacheService.reservoirService}
+
 
 ## 脚本
 %%%

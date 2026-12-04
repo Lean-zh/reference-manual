@@ -80,6 +80,14 @@ tag := "elan-channels"
 安装每夜发行版时，会向来源追加 `-nightly`，因此 `leanprover/lean4:nightly-2025-03-25` 会查询 [`leanprover/lean4-nightly`](https://github.com/leanprover/lean4-nightly/releases) 仓库以下载发行版。
 自定义工具链名称不使用来源。
 
+查找或安装来自非默认来源的工具链时，Elan 会在有可用令牌的情况下使用 GitHub 访问令牌。
+访问私有仓库来源必须提供令牌。
+使用令牌也可避免 GitHub 对未经身份验证的请求所施加的速率限制。
+若设置了环境变量 {envVar +def}`GH_TOKEN` 或 {envVar +def}`GITHUB_TOKEN`，Elan 就以其值作为令牌。
+若两者均已设置，则 {envVar}`GH_TOKEN` 优先。
+若两者均未设置，且已安装并登录 `gh`，Elan 就通过 `gh auth token` 向 [GitHub CLI](https://cli.github.com/) 请求令牌。
+若环境变量 {envVar}`ELAN_GITHUB_TOKEN_SOURCE` 设为 `none`，或 Elan 的{ref "elan-settings-file"}[配置文件]中 `github_token_source` 设为 `none`，Elan 就不会查询 GitHub CLI。
+
 ## 确定当前工具链
 %%%
 tag := "elan-toolchain-config"
@@ -111,6 +119,72 @@ tag := "elan-dir"
 默认情况下，Elan 将已安装的工具链存储在用户主目录的 `.elan/toolchains` 中，其代理则保存在 `.elan/bin` 中；安装 Elan 时会将后者添加到路径。
 可以使用环境变量 {envVar +def}`ELAN_HOME` 更改此位置。
 为确保能找到 Elan 的文件，应在安装 Elan 之前以及所有使用 Lean 的会话中设置它。
+
+# 配置文件
+%%%
+tag := "elan-settings-file"
+file := "Configuration-File"
+%%%
+
+Elan 的配置文件名为 `settings.toml`，位于 {ref "elan-dir"}[Elan 目录]中。
+该目录由环境变量 {envVar}`ELAN_HOME` 指定，默认为用户主目录下的 `.elan`。
+配置文件采用人类可读的 TOML 格式，通常由 Elan 自行维护。
+Elan 首次运行时创建此文件；{elan}`default`、{elan}`override set` 或 {elan}`override unset` 改变设置时，会重写此文件。
+重写时，Elan 会删除注释和未知键，并按字母顺序排列各键。
+通常应使用 Elan 命令更改设置。
+唯一的例外是 `github_token_source`，只能通过编辑文件设置。
+
+:::paragraph
+文件包含以下键：
+
+: `version`
+
+  `version` 是必填字段，表示文件格式的版本号。
+  最终用户不应编辑它。
+
+: `default_toolchain`
+
+  {tech (key := "default toolchain")}[默认工具链]。当前目录既无 `lean-toolchain` 文件又无{tech (key := "toolchain override")}[工具链覆盖]时使用它。
+  应使用 {elan}`default` 更改此值。
+
+: `telemetry`
+
+  一个 Elan 并不使用的布尔值。
+
+: `github_token_source`
+
+  当 {envVar}`GH_TOKEN` 和 {envVar}`GITHUB_TOKEN` 均未设置时，此项控制 Elan 是否向 GitHub CLI 请求访问令牌。
+  若取默认值 `"gh"`，Elan 就运行 `gh auth token`。
+  若取 `"none"`，Elan 就不查询 GitHub CLI。
+  环境变量 {envVar +def}`ELAN_GITHUB_TOKEN_SOURCE` 优先于此项设置。
+
+: `[overrides]`
+
+  此表将绝对目录路径映射到{tech (key := "toolchain overrides")}[工具链覆盖]使用的工具链标识符。
+  应使用 {elan}`override set` 和 {elan}`override unset` 管理此表。
+:::
+
+:::example "设置默认工具链"
+在没有已有配置的情况下，运行 {elan}`default leanprover/lean4:v4.17.0` 会生成如下 `settings.toml` 文件：
+```elanSettings "default" "leanprover/lean4:v4.17.0"
+default_toolchain = "leanprover/lean4:v4.17.0"
+telemetry = false
+version = "12"
+
+[overrides]
+```
+:::
+
+:::example "添加工具链覆盖"
+在没有已有配置的情况下，在 `/path/to/project` 项目目录中运行 {elan}`override set leanprover/lean4:v4.18.0` 会生成如下 `settings.toml` 文件：
+```elanSettings "override" "set" "leanprover/lean4:v4.18.0"
+telemetry = false
+version = "12"
+
+[overrides]
+"/path/to/project" = "leanprover/lean4:v4.18.0"
+```
+:::
 
 # 命令行界面
 %%%
@@ -300,7 +374,14 @@ DISCUSSION:
     the toolchain is downloaded from the archive for that date.
     'origin' can be used to refer to custom forks of Lean on Github;
     the default is 'leanprover/lean4'. For nightly versions, '-nightly'
-    is appended to the value of 'origin'.
+    is appended to the value of 'origin'. Such forks are accessed
+    using a GitHub access token if one is available, which is required
+    for forks in private repositories. The token is taken from the
+    environment variable 'GH_TOKEN' (or 'GITHUB_TOKEN') or else from
+    the GitHub CLI ('gh auth token') if it is installed and logged in.
+    To never ask the GitHub CLI, set 'github_token_source' to 'none'
+    in elan's 'settings.toml' or 'ELAN_GITHUB_TOKEN_SOURCE=none' in
+    the environment.
 
     elan can also manage symlinked local toolchain builds, which are
     often used to for developing Lean itself. For more information see
@@ -654,7 +735,7 @@ DISCUSSION:
         $ elan completions bash > /etc/bash_completion.d/elan.bash-completion
 
     This installs the completion script. You may have to log out and
-    log back in to your shell session for the changes to take affect.
+    log back in to your shell session for the changes to take effect.
 
     BASH (macOS/Homebrew):
 
@@ -671,7 +752,7 @@ DISCUSSION:
         $ elan completions fish > ~/.config/fish/completions/elan.fish
 
     This installs the completion script. You may have to log out and
-    log back in to your shell session for the changes to take affect.
+    log back in to your shell session for the changes to take effect.
 
     ZSH:
 
@@ -701,7 +782,7 @@ DISCUSSION:
 
         $ exec zsh
 
-    for the new completions to take affect.
+    for the new completions to take effect.
 
     CUSTOM LOCATIONS:
 

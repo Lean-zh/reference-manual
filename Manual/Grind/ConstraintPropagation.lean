@@ -235,7 +235,8 @@ grind_propagator ↑x(y) := _
 :::
 
 传播规则的集合会随着时间不断扩展和细化，因此 InfoView 中显示的 {lean}`True` 与 {lean}`False` 桶也会越来越丰富。
-完整的等价类只会在 {tactic}`grind` _失败时_自动显示，而且只针对它无法关闭的第一个子目标——可以利用这些输出来检查缺失的事实，并理解为什么该子目标仍然未解。
+只有在详细模式下 {tactic}`grind` 失败时才会显示完整等价类，而且只显示首个未能关闭的子目标的等价类。可借此检查缺少哪些事实，了解子目标为何仍未关闭。
+启用 {name Lean.Grind.Config.verbose}`verbose` 标志可显示等价类。
 
 :::example "识别缺失的事实"
 在这个例子中，{tactic}`grind` 失败了：
@@ -245,9 +246,9 @@ example :
     x = y ∧ y = z →
     w = x ∨ w = v →
     w = z := by
-  grind
+  grind +verbose
 ```
-生成的错误消息会给出识别到的等价类，以及为真和为假的命题：
+由于 {tactic}`grind` 启用了 {name Lean.Grind.Config.verbose}`verbose` 标志，以下错误消息列出了已识别的等价类以及已知真假的命题：
 ```leanOutput missing (expandTrace := eqc)
 `grind` failed
 case grind

@@ -6,6 +6,7 @@ Author: Joachim Breitner
 
 import VersoManual
 
+import Manual.Releases.«v4_37_0»
 import Manual.Releases.«v4_36_0»
 import Manual.Releases.«v4_35_0»
 import Manual.Releases.«v4_34_1»
@@ -70,6 +71,8 @@ searchPriority := 10
 本部分提供有关 Lean 最新版本的发行说明。更新到新版本时，请
 阅读相应的发行说明。它们可能包含有助于您理解的建议
 与以前版本的差异并升级您的项目。
+
+{include 0 Manual.Releases.«v4_37_0»}
 
 {include 0 Manual.Releases.«v4_36_0»}
 
