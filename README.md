@@ -68,6 +68,18 @@ Lean 源码中的 `{docstring ...}`
 `deploy/prep.sh`、`deploy/build.sh`、`deploy/generate.sh` 与
 `deploy/release.py` 接口。
 
+## 跟踪上游更新
+
+[`config/upstream-baseline`](config/upstream-baseline)
+记录已经同步并核对中文译文的上游提交。当前基线来自
+[#54](https://github.com/Lean-zh/reference-manual/pull/54)，对应 Lean
+4.36.0-rc2。
+
+[上游更新检查](https://github.com/Lean-zh/reference-manual/actions/workflows/check-upstream.yml)
+每周一北京时间 08:27 运行，也可在 Actions 手动运行。检查结果列出上游的 Lean 版本、待同步提交和改动文件。本地可以运行
+`bash scripts/check-upstream.sh`
+查看同样的报告。同步时按报告核对译文和可执行示例，完成后将基线更新为已核对的上游提交。
+
 ## 上游文档
 
 上游的详细开发与部署说明会持续变化。需要排查构建脚本或 nightly 机制时，请以当前仓库脚本及
