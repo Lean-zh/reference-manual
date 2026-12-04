@@ -1,0 +1,38 @@
+name: Compare public manual with GitHub Pages
+
+on:
+    push:
+        branches: [maintenance/check-pages-origin]
+
+permissions: {}
+
+jobs:
+    compare:
+        runs-on: ubuntu-latest
+        timeout-minutes: 3
+        steps:
+            - name: Read the same URLs from public DNS and the GitHub Pages origin
+              shell: bash
+              run: |
+                  host=www.leanprover.cn
+                  expected=dabb1bf69f3760973a5bd19edf118ea6dcda68c6e87e2c99de5a2fbe1cbd423a
+                  for route in public github-pages; do
+                      args=()
+                      if [[ $route == github-pages ]]; then
+                          args=(--resolve "$host:443:185.199.108.153")
+                      fi
+                      for path in /fp-lean-zh/ /reference-manual/ /reference-manual/4.36.0-rc2/index.html; do
+                          body=$(mktemp)
+                          if info=$(curl --silent --show-error --max-time 12 "${args[@]}" \
+                              --output "$body" --write-out '%{http_code} %{remote_ip}' "https://$host$path"); then
+                              digest=$(sha256sum "$body" | cut -d' ' -f1)
+                              echo "$route $path $info sha256=$digest"
+                              if [[ $digest == "$expected" ]]; then
+                                  echo "Verified the exact published manual homepage through $route"
+                              fi
+                          else
+                              echo "Connection failed through $route for $path"
+                          fi
+                          rm "$body"
+                      done
+                  done
