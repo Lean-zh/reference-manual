@@ -58,7 +58,11 @@ Lean 源码中的 `{docstring ...}`
 - `main` 跟踪最新 Lean 正式版或候选版。
 - 跟踪上游 nightly 兼容性 CI；上游已移除旧 Lean PR 测试工作流。
 - `v*` 标签触发 `.github/workflows/release-tag.yml`，构建后更新
-  `Lean-zh/reference-manual` 的 `deploy` 分支。
+  `Lean-zh/reference-manual` 的 `deploy` 分支并请求 GitHub
+  Pages 构建。也可以在 Actions 手动发布。
+- Pages 只提供最新已译版。`/latest/`
+  的页面链接跳转到当前版本的对应页面，旧译本保存在 `deploy`
+  分支的 Git 历史中。
 
 禁止在普通翻译 PR 中手工改写或删除上游 CI。发布工作流使用当前
 `deploy/prep.sh`、`deploy/build.sh`、`deploy/generate.sh` 与

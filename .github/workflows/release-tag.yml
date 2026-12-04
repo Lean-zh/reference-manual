@@ -4,12 +4,17 @@ on:
     push:
         tags:
             - "v*"
+    workflow_dispatch:
+
+concurrency:
+    group: deploy-reference-manual
 
 jobs:
     deploy:
         runs-on: ubuntu-latest
         permissions:
             contents: write
+            pages: write
         env:
             PUBLIC_URL: "https://www.leanprover.cn/reference-manual/latest/"
         steps:
@@ -97,3 +102,9 @@ jobs:
 
             - name: Push deploy branch to Lean-zh/reference-manual
               run: git push origin deploy
+
+            # The workflow token does not trigger a branch-based Pages build on push.
+            - name: Request GitHub Pages build
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

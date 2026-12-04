@@ -1,148 +1,108 @@
 #!/usr/bin/env python3
-import os
-import sys
-import shutil
-import tempfile
 import argparse
 import datetime
-from release_utils import run_git_command, find_latest_version, find_latest_stable_version, git_has_changes
+import html
+import json
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+from urllib.parse import quote
+
+from release_utils import compare_versions, find_latest_version, parse_version, run_git_command
 
 
-def stamp_html_files(source_dir, commit_sha):
-    """Prepend a commit stamp comment to every HTML file in source_dir."""
-    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    stamp = f"<!-- Generated from commit {commit_sha} at {timestamp} -->\n"
-    for root, _, files in os.walk(source_dir):
-        for filename in files:
-            if filename.lower().endswith((".html", ".htm")):
-                filepath = os.path.join(root, filename)
-                with open(filepath, "r", encoding="utf-8") as f:
-                    content = f.read()
-                with open(filepath, "w", encoding="utf-8") as f:
-                    f.write(stamp + content)
+def publish_latest_links(version_dir, latest_dir):
+    """Keep the latest page URLs and public exports available beside the versioned site."""
+    for source in version_dir.rglob("*"):
+        if not source.is_file():
+            continue
+
+        destination = latest_dir / source.relative_to(version_dir)
+        if source.suffix.lower() in (".html", ".htm"):
+            target = source.parent if source.name == "index.html" else source
+            url = quote(os.path.relpath(target, destination.parent))
+            if source.name == "index.html":
+                url += "/"
+
+            escaped_url = html.escape(url, quote=True)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(
+                f"""<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Lean 语言参考手册</title>
+<meta http-equiv="refresh" content="0; url={escaped_url}">
+<script>location.replace({json.dumps(url)} + location.search + location.hash);</script>
+<a href="{escaped_url}">阅读 Lean 语言参考手册</a>
+</html>
+""",
+                encoding="utf-8",
+            )
+        elif source.name in ("xref.json", "-verso-docs.json") or source.suffix == ".zip":
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, destination)
+
 
 def deploy_version(source_dir, version, commit_sha, branch):
-    """
-    Deploy a version by copying from source directory to versioned directory.
+    """Publish one manual version while retaining past deployments in Git history."""
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-rc[0-9]+)?", version):
+        raise ValueError(f"Invalid Lean release version: {version}")
+    if not (source_dir / "index.html").is_file():
+        raise ValueError(f"Missing generated index.html in {source_dir}")
 
-    Args:
-        source_dir (str): Source directory to copy content from
-        version (str): Version string (will be used as the directory name)
-        commit_sha (str): Full SHA of the commit being deployed
-        branch (str): Git branch to checkout
-    """
-    # Save current git commit to restore later
-    current_commit = run_git_command(["git", "rev-parse", "HEAD"])
-    # Read the landing page before switching away from the source branch.
-    with open(os.path.join(os.path.dirname(__file__), "index.html"), encoding="utf-8") as f:
-        landing_page = f.read()
+    landing_page = Path(__file__).with_name("index.html")
+    with tempfile.TemporaryDirectory() as temp_dir:
+        site = Path(temp_dir) / "site"
+        remote_branch = f"origin/{branch}"
+        run_git_command(["git", "worktree", "add", "--detach", str(site), remote_branch])
+        git = ["git", "-C", str(site)]
+        try:
+            previous = find_latest_version(site)
+            if previous and compare_versions(parse_version(version), parse_version(previous)) == -1:
+                raise ValueError(f"Cannot replace Lean {previous} with the older version {version}")
 
-    try:
-        # Create a temporary directory
-        with tempfile.TemporaryDirectory() as temp_dir:
-            print(f"Created temporary directory: {temp_dir}")
+            # This worktree contains the generated deployment branch. Keep other
+            # root files such as any Pages domain configuration.
+            for path in site.iterdir():
+                if path.name not in ("latest", "stable") and parse_version(path.name) is None:
+                    continue
+                if path.is_dir() and not path.is_symlink():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink()
 
-            # Copy source directory to temporary directory
-            temp_source = os.path.join(temp_dir, "source_copy")
-            shutil.copytree(source_dir, temp_source)
-            print(f"Copied {source_dir} to temporary directory")
+            version_dir = site / version
+            shutil.copytree(source_dir, version_dir)
+            timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            stamp = f"<!-- Generated from commit {commit_sha} at {timestamp} -->\n"
+            for page in version_dir.rglob("*"):
+                if page.is_file() and page.suffix.lower() in (".html", ".htm"):
+                    page.write_text(stamp + page.read_text(encoding="utf-8"), encoding="utf-8")
 
-            # Checkout the specified branch
-            print(f"Checking out branch: {branch}")
-            # Recreate the local deployment branch from its remote tip.  Do not
-            # require `origin/<branch>` to be present in the configured fetch
-            # refspec: Actions checkouts and single-branch clones may have the
-            # remote-tracking ref without advertising it as a trackable branch.
-            run_git_command(["git", "switch", "-C", branch, "origin/" + branch])
+            publish_latest_links(version_dir, site / "latest")
+            shutil.copyfile(landing_page, site / "index.html")
+            (site / ".nojekyll").touch()
 
-            # The target directory for this version
-            version_dir = version
+            run_git_command([*git, "add", "--all"])
+            if run_git_command([*git, "status", "--porcelain"]):
+                run_git_command([*git, "commit", "-m", f"Deploy Lean {version} as the latest manual"])
+            deployed_commit = run_git_command([*git, "rev-parse", "HEAD"])
+            run_git_command(["git", "branch", "--force", branch, deployed_commit])
+        finally:
+            run_git_command(["git", "worktree", "remove", "--force", str(site)])
 
-            # Remove existing version directory if it exists
-            if os.path.exists(version_dir):
-                print(f"Removing existing version directory: {version_dir}")
-                shutil.rmtree(version_dir)
-
-            # Copy from temporary directory to version directory
-            print(f"Copying content to version directory: {version_dir}")
-            shutil.copytree(temp_source, version_dir)
-            print(f"Stamping HTML files with commit {commit_sha}")
-            stamp_html_files(version_dir, commit_sha)
-
-            run_git_command(["git", "add", version_dir])
-
-            # GitHub Pages needs an index at the repository root. Serve generated
-            # files directly, including any paths Jekyll would otherwise ignore.
-            with open("index.html", "w", encoding="utf-8") as f:
-                f.write(landing_page)
-            with open(".nojekyll", "w", encoding="utf-8"):
-                pass
-            run_git_command(["git", "add", "index.html", ".nojekyll"])
-
-            # Update the "latest" pointer if needed
-            latest_link = "latest"
-            latest_version = find_latest_version(".")
-
-            if latest_version:
-                # If a symlink already exists, remove it
-                if os.path.islink(latest_link):
-                    os.unlink(latest_link)
-
-                # If it's a directory, delete it
-                if os.path.isdir(latest_link):
-                    shutil.rmtree(latest_link, ignore_errors=True)
-
-                # Copy the latest version (Netlify deploy doesn't work with symlinks)
-                shutil.copytree(latest_version, latest_link)
-                print(f"Updated 'latest' alias as a copy of: {latest_version}")
-
-                run_git_command(["git", "add", "latest"])
-
-
-            # Update the "stable" pointer if needed
-            stable_link = "stable"
-            latest_stable_version = find_latest_stable_version(".")
-
-            if latest_stable_version:
-                # If a symlink already exists, remove it
-                if os.path.islink(stable_link):
-                    os.unlink(stable_link)
-
-                # If it's a directory, delete it
-                if os.path.isdir(stable_link):
-                    shutil.rmtree(stable_link, ignore_errors=True)
-
-                # Copy the latest version (Netlify deploy doesn't work with symlinks)
-                shutil.copytree(latest_stable_version, stable_link)
-                print(f"Updated 'stable' alias as a copy of: {latest_stable_version}")
-
-                run_git_command(["git", "add", "stable"])
-
-
-            if git_has_changes():
-                run_git_command(["git", "commit", "-m", f"Deploy {version}"])
-            else:
-                print(f"Nothing changed, so no commit will be made.")
-
-    finally:
-        # Restore the original branch
-        print(f"Restoring original commit: {current_commit}")
-        run_git_command(["git", "switch", "--detach", current_commit])
-
-    print(f"Deployment of version {version} completed successfully.")
 
 def main():
-    parser = argparse.ArgumentParser(description="Deploys a build of the reference manual or tutorials to the deployment branch")
-    parser.add_argument("source_dir", help="Source directory to copy content from on the current branch (e.g., html/site/reference or html/site/tutorials)")
-    parser.add_argument("version", help="Lean version string (will be used as the directory name)")
-    parser.add_argument("commit_sha", help="Full SHA of the commit being deployed")
-    parser.add_argument("branch", help="Git branch for deployment (should be an orphan branch a la gh-pages)")
-
+    parser = argparse.ArgumentParser(description="Publish the latest build of the Chinese Lean manual")
+    parser.add_argument("source_dir", type=Path, help="Generated site, such as html/site/reference")
+    parser.add_argument("version", help="Lean release version used to build the site")
+    parser.add_argument("commit_sha", help="Full SHA of the source commit being deployed")
+    parser.add_argument("branch", help="Git branch for the generated site")
     args = parser.parse_args()
-
-    print(f"Deploying from {args.source_dir} as version {args.version} into {args.branch}")
-
     deploy_version(args.source_dir, args.version, args.commit_sha, args.branch)
+
 
 if __name__ == "__main__":
     main()
