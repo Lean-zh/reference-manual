@@ -132,6 +132,7 @@ jobs:
               run: npm ci
 
             - name: Build
+              shell: bash
               run: |
                   lake --no-ansi build 2>&1 | tee build.log
                   lake --no-ansi build Manual.ZhDocString.Smoke

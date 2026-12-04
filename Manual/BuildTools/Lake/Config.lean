@@ -821,7 +821,7 @@ file := "Cache-Services"
 :::
 
 :::tomlField Lake.CacheServiceS3Config hasPackageScopes "布尔值" "布尔值" Bool
-是否在每个包各自的作用域下存放工件和修订。默认值为 {toml}`true`。
+是否在每个包各自的作用域下存放工件和修订。默认值为 {tomlValue Bool}`true`。
 :::
 
 :::tomlField Lake.CacheServiceS3Config revisionEndpoint "修订端点" "修订端点" String

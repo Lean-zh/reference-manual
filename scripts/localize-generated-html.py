@@ -215,6 +215,12 @@ NAMEDOCS_TEXT_RE = re.compile(
 DOCSTRING_RE = re.compile(
     r'(?:<span class="sep"></span>)?<code class="docstring">.*?</code>', re.DOTALL
 )
+# Verso 4.37 renders the Markdown body at the end of a hover as a div. Older
+# tables and grammar annotations within the page use a code element instead.
+HOVER_DOCSTRING_RE = re.compile(
+    r'(?:<span class="sep"></span>)?(?:<code class="docstring">.*?</code>|<div class="docstring">.*</div>\Z)',
+    re.DOTALL,
+)
 TITLE_REPLACEMENTS = (
     (re.compile(r'title="Documentation for ([^"]*)"'), r'title="文档：\1"'),
     (re.compile(r'title="Definition of ([^"]*)"'), r'title="定义：\1"'),
@@ -446,6 +452,13 @@ def localize_generated_html(root: Path) -> tuple[int, int, int, int]:
     page_text: dict[Path, str] = {}
     namedocs_translations = load_namedocs_translations()
     upstream_inline_translations = load_upstream_inline_translations()
+    records = json.loads(
+        (
+            Path(__file__).resolve().parent.parent
+            / "Manual/ZhDocString/UpstreamDocs.json"
+        ).read_text(encoding="utf-8")
+    )
+    declaration_translations = {r["name"]: r["translation"] for r in records}
     title_count = 0
     hover_ids: set[str] = set()
     translated_hovers: dict[str, str] = {}
@@ -495,7 +508,21 @@ def localize_generated_html(root: Path) -> tuple[int, int, int, int]:
             if not payload.strip():
                 docs[hover_id] = NO_ADDITIONAL_DOCS
             continue
-        translated = translated_hovers.get(hover_id)
+        body = HOVER_DOCSTRING_RE.search(payload)
+        if body is None:
+            continue
+        signature = re.match(r"<code>([^\s:<]+)", payload)
+        translated = (
+            declaration_translations.get(html.unescape(signature[1]))
+            if signature
+            else None
+        )
+        if not translated:
+            translated = upstream_inline_translations.get(
+                normalized_visible_text(body[0])
+            )
+        if not translated:
+            translated = translated_hovers.get(hover_id)
         if translated and not re.search(r"[\u3400-\u9fff]", translated):
             translated = None
         replacement = ""
@@ -505,9 +532,7 @@ def localize_generated_html(root: Path) -> tuple[int, int, int, int]:
                 + html.escape(translated)
                 + "</code>"
             )
-        stripped, count = DOCSTRING_RE.subn(lambda _match: replacement, payload)
-        if count == 0:
-            continue
+        stripped = payload[: body.start()] + replacement + payload[body.end() :]
         if not stripped.strip():
             stripped = NO_ADDITIONAL_DOCS
         if translated:
@@ -549,7 +574,7 @@ def localize_generated_html(root: Path) -> tuple[int, int, int, int]:
     english_docstrings = sum(
         1
         for hover_id in referenced
-        if DOCSTRING_RE.search(docs[hover_id])
+        if HOVER_DOCSTRING_RE.search(docs[hover_id])
         and not re.search(r"[\u3400-\u9fff]", docs[hover_id])
     )
     if english_docstrings:
