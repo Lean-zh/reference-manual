@@ -24,9 +24,9 @@ local_toolchain=$(cat lean-toolchain)
 upstream_toolchain=$(git show "$upstream:lean-toolchain")
 
 printf '## Lean 手册上游更新\n\n'
-printf -- '- 翻译基线 [`%s`](%s/commit/%s)，本仓库工具链 `%s`\n' \
+printf -- "- 翻译基线 [\`%s\`](%s/commit/%s)，本仓库工具链 \`%s\`\n" \
     "${baseline:0:12}" "$upstream_url" "$baseline" "$local_toolchain"
-printf -- '- 上游 `main` [`%s`](%s/commit/%s)，上游工具链 `%s`\n' \
+printf -- "- 上游 \`main\` [\`%s\`](%s/commit/%s)，上游工具链 \`%s\`\n" \
     "${upstream:0:12}" "$upstream_url" "$upstream" "$upstream_toolchain"
 
 if [[ "$pending" == 0 ]]; then
@@ -37,8 +37,8 @@ fi
 printf -- '- 待同步 %s 个提交。[查看完整差异](%s/compare/%s...%s)\n' \
     "$pending" "$upstream_url" "$baseline" "$upstream"
 
-printf '\n### 待同步提交\n\n```text\n'
+printf "\n### 待同步提交\n\n\`\`\`text\n"
 git --no-pager log --topo-order --reverse --format='%h %s' "$baseline..$upstream"
-printf '```\n\n### 改动文件\n\n```text\n'
+printf "\`\`\`\n\n### 改动文件\n\n\`\`\`text\n"
 git --no-pager diff --name-status "$baseline" "$upstream"
-printf '```\n'
+printf "\`\`\`\n"
